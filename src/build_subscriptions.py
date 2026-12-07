@@ -809,12 +809,32 @@ def main() -> None:
             print(f"{source_name} fetch failed; continuing with other sources: {exc}")
             per_channel[source_name] = defaultdict(list)
 
-    # Merge sources fairly in round-robin order, deduplicating globally and
+        # Retain previously published candidates as a fallback source. This cache is
+    # fetched before the build; temporary Telegram/raw-feed outages must not
+    # silently erase configurations that were published in the previous cycle.
+    previous_found: dict[str, list[str]] = defaultdict(list)
+    previous_dir = Path("data/previous")
+    for protocol in SCHEMES:
+        cache_path = previous_dir / f"{protocol}.txt"
+        if not cache_path.exists():
+            continue
+        try:
+            cached_text = decode_b64(cache_path.read_text(encoding="ascii").strip())
+        except (ValueError, UnicodeError):
+            print(f"Previous {protocol} cache is invalid; ignoring it.")
+            continue
+        for line in cached_text.splitlines():
+            uri = line.strip()
+            if protocol_of(uri) == protocol and plausible_uri(uri) and uri not in previous_found[protocol]:
+                previous_found[protocol].append(uri)
+    per_channel["PreviousPublished"] = previous_found
+
+# Merge sources fairly in round-robin order, deduplicating globally and
     # enforcing the final cap only after every channel has been collected.
     found: dict[str, list[str]] = defaultdict(list)
     seen: dict[str, set[str]] = defaultdict(set)
     for protocol in SCHEMES:
-        source_lists = [per_channel[channel].get(protocol, []) for channel in (*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime")]
+        source_lists = [per_channel[channel].get(protocol, []) for channel in (*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "PreviousPublished")]
         max_source_count = max((len(items) for items in source_lists), default=0)
         for index in range(max_source_count):
             for items in source_lists:
@@ -978,10 +998,10 @@ def main() -> None:
     # Structural collection health; live verification is reported separately.
     build_health = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "sources": [*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime"],
+        "sources": [*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "PreviousPublished"],
         "protocol_counts": {p: len(found.get(p, [])) for p in SCHEMES},
         "total_unique_structurally_valid": sum(len(found.get(p, [])) for p in SCHEMES),
-        "duplicates_removed": {p: sum(len(per_channel[source].get(p, [])) for source in (*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime")) - len(found.get(p, [])) for p in SCHEMES},
+        "duplicates_removed": {p: sum(len(per_channel[source].get(p, [])) for source in (*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "PreviousPublished")) - len(found.get(p, [])) for p in SCHEMES},
         "max_per_protocol": MAX_PER_PROTOCOL,
         "live_verified": False,
     }
