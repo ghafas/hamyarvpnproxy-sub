@@ -9,7 +9,7 @@ import time
 import unicodedata
 from collections import defaultdict
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import parse_qs, parse_qsl, unquote, urlencode, urlsplit, urlunsplit
 
 import requests
 import yaml
@@ -157,6 +157,56 @@ def node_name(uri: str, host: str) -> str:
 
 def query_options(parts):
     return {k: v[-1] for k, v in parse_qs(parts.query, keep_blank_values=True).items()}
+
+
+def remove_unsupported_finalmask(uri: str) -> tuple[str, int]:
+    """Remove Xray TCP/UDP merge masks from share links for older client cores.
+
+    Keep the canonical protocol feeds untouched; only the combined Xray-safe
+    feeds use this compatibility-normalized URI.
+    """
+    parts = urlsplit(uri)
+    query_items = parse_qsl(parts.query, keep_blank_values=True)
+    safe_items = []
+    removed = 0
+    for key, value in query_items:
+        if key != "fm":
+            safe_items.append((key, value))
+            continue
+        try:
+            finalmask = json.loads(value)
+        except (TypeError, ValueError, json.JSONDecodeError):
+            safe_items.append((key, value))
+            continue
+        if not isinstance(finalmask, dict):
+            safe_items.append((key, value))
+            continue
+        removed_here = 0
+        for transport in ("tcp", "udp"):
+            masks = finalmask.get(transport)
+            if not isinstance(masks, list):
+                continue
+            kept = [
+                mask for mask in masks
+                if not (
+                    isinstance(mask, dict)
+                    and str(mask.get("type", "")).strip().lower() == "merge"
+                )
+            ]
+            removed_here += len(masks) - len(kept)
+            if kept:
+                finalmask[transport] = kept
+            else:
+                finalmask.pop(transport, None)
+        removed += removed_here
+        if removed_here:
+            if finalmask:
+                safe_items.append((key, json.dumps(finalmask, ensure_ascii=False, separators=(",", ":"))))
+        else:
+            safe_items.append((key, value))
+    if not removed:
+        return uri, 0
+    return urlunsplit(parts._replace(query=urlencode(safe_items))), removed
 
 
 def add_transport(node: dict, q: dict, default_network: str = "tcp") -> None:
@@ -875,14 +925,18 @@ def main() -> None:
             "\n".join(protocol_items) + ("\n" if protocol_items else ""),
             encoding="utf-8",
         )
-    # Xray-based clients reject legacy Shadowsocks CFB ciphers. Keep the
-    # original SS-only feed intact, but omit CFB nodes from combined feeds so
-    # one unsupported outbound cannot prevent the entire Xray profile starting.
+    # Xray-based clients reject some legacy Shadowsocks ciphers and older
+    # client cores do not register the newer Xray TCP/UDP "merge" finalmask.
+    # Keep canonical per-protocol feeds untouched, but normalize only the
+    # combined Xray-safe feeds so one unsupported mask cannot stop the profile.
     combined = [uri for protocol in SCHEMES for uri in found.get(protocol, [])]
     XRAY_UNSUPPORTED_SS_CIPHERS = {"aes-128-cfb", "aes-192-cfb", "aes-256-cfb"}
     xray_safe_combined = []
     excluded_xray_ss = 0
+    removed_merge_masks = 0
     for uri in (uri for protocol in SCHEMES for uri in found.get(protocol, [])):
+        uri, removed = remove_unsupported_finalmask(uri)
+        removed_merge_masks += removed
         if protocol_of(uri) == "ss":
             ss_node = parse_ss(uri)
             if ss_node is None or ss_node.get("cipher") in XRAY_UNSUPPORTED_SS_CIPHERS:
@@ -890,7 +944,8 @@ def main() -> None:
                 continue
         xray_safe_combined.append(uri)
     (OUTPUT_DIR / "all.txt").write_text(to_base64(xray_safe_combined), encoding="ascii")
-    # Generic plain-text feed for Xray clients: excludes legacy SS CFB methods.
+    # Generic plain-text feed for Xray clients: excludes legacy SS CFB methods
+    # and removes unsupported "merge" finalmask entries while preserving the node.
     (OUTPUT_DIR / "all-plain.txt").write_text(
         "\n".join(xray_safe_combined) + ("\n" if xray_safe_combined else ""),
         encoding="utf-8",
@@ -1078,6 +1133,7 @@ def main() -> None:
     print(counts)
     print(f"Clash/Mihomo nodes: {len(clash_nodes)}; skipped unsupported/unparsed: {skipped or 'none'}.")
     print(f"Excluded {excluded_xray_ss} Shadowsocks nodes from Xray-safe combined feeds.")
+    print(f"Removed {removed_merge_masks} unsupported Xray merge-mask entries from combined feeds.")
     print(f"Wrote no-SS combined feeds with {len(no_ss_combined)} configurations.")
     print(f"Sing-box outbounds: {singbox_count}; skipped: {singbox_skipped or 'none'}.")
     print(f"Sing-box no-SS outbounds: {singbox_no_ss_count}; skipped: {singbox_no_ss_skipped or 'none'}.")
