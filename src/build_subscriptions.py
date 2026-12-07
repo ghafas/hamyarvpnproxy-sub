@@ -6,6 +6,7 @@ import base64
 import json
 import re
 import time
+import unicodedata
 from collections import defaultdict
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -28,6 +29,23 @@ CLASH_SCHEMES = {"vless", "vmess", "trojan", "ss", "hysteria", "hysteria2", "tui
 SUPPORTED_SS_CIPHERS = set("""aes-128-ctr aes-192-ctr aes-256-ctr aes-128-cfb aes-192-cfb aes-256-cfb aes-128-gcm aes-192-gcm aes-256-gcm aes-128-ccm aes-192-ccm aes-256-ccm aes-128-gcm-siv aes-256-gcm-siv chacha20-ietf chacha20 xchacha20 chacha20-ietf-poly1305 xchacha20-ietf-poly1305 chacha8-ietf-poly1305 xchacha8-ietf-poly1305 2022-blake3-aes-128-gcm 2022-blake3-aes-256-gcm 2022-blake3-chacha20-poly1305 lea-128-gcm lea-192-gcm lea-256-gcm rabbit128-poly1305 aegis-128l aegis-256 aez-384 deoxys-ii-256-128 rc4-md5 none""".split())
 URI_RE = re.compile(r"(?i)(?:" + "|".join(map(re.escape, SCHEMES)) + r")://(?:(?!(?:" + "|".join(map(re.escape, SCHEMES)) + r")://)\S)+")
 TRAILING = ".,;!)]}،؛" + chr(34) + chr(39)
+
+
+def sanitize_control_chars(value):
+    """Remove non-printable control characters from parsed remote proxy metadata."""
+    if isinstance(value, str):
+        return "".join(
+            ch for ch in value
+            if ch in "\\t\\n\\r" or not unicodedata.category(ch).startswith("C")
+        )
+    if isinstance(value, list):
+        return [sanitize_control_chars(item) for item in value]
+    if isinstance(value, dict):
+        return {
+            sanitize_control_chars(key): sanitize_control_chars(item)
+            for key, item in value.items()
+        }
+    return value
 
 
 def clean_uri(value: str) -> str:
@@ -905,6 +923,7 @@ def main() -> None:
             if node is None:
                 clash_skipped[protocol] += 1
                 continue
+            node = sanitize_control_chars(node)
             key = (node.get("type"), node.get("server"), node.get("port"), node.get("name"))
             if key in clash_seen:
                 continue
