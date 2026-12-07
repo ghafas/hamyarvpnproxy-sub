@@ -82,13 +82,44 @@ def main() -> None:
         link(f"top-{p}.txt", f"برترین‌های {PROTOCOL_LABELS[p]}", int(speed_counts.get(p, 0)), "بر اساس سرعت واقعی")
         for p in PROTOCOLS if int(speed_counts.get(p, 0)) > 0
     )
-    main_links = "".join([
-        link("all.txt", "اشتراک کامل · Base64", read_count("all.txt"), "همه پروتکل‌ها؛ بدون فیلتر تست"),
-        link("all-plain.txt", "اشتراک کامل · متن ساده", read_count("all-plain.txt"), "برای مشاهده و ویرایش دستی"),
-        link("all-no-ss.txt", "همه به‌جز Shadowsocks", read_count("all-no-ss.txt"), "نسخه سازگارتر با برخی کلاینت‌ها"),
-        link("clash.yaml", "Clash / Mihomo", hint="فایل پیکربندی"),
-        link("singbox.json", "Sing-box", hint="پیکربندی کامل و انتخاب‌گر"),
-    ])
+    def client_panel(title: str, description: str, links: str) -> str:
+        return (
+            '<section class="client-panel">'
+            f'<h3>{html.escape(title)}</h3>'
+            f'<p class="client-description">{html.escape(description)}</p>'
+            f'<div class="grid">{links}</div>'
+            '</section>'
+        )
+
+    clash_links = link("clash.yaml", "پروفایل کامل Clash / Mihomo", hint="فایل YAML آماده افزودن") + "".join(
+        link(f"clash-{p}.yaml", PROTOCOL_LABELS[p], hint="پروفایل اختصاصی پروتکل")
+        for p in PROTOCOLS
+    )
+    singbox_links = link("singbox.json", "پروفایل کامل Sing-box", hint="پیکربندی کامل با انتخاب‌گر خودکار") + link(
+        "singbox-no-ss.json", "Sing-box بدون Shadowsocks", hint="نسخه جایگزین"
+    ) + "".join(
+        link(f"singbox-{p}.json", PROTOCOL_LABELS[p], hint="پروفایل اختصاصی پروتکل")
+        for p in PROTOCOLS
+    )
+    xray_links = (
+        link("all.txt", "همه پروتکل‌ها · Base64", read_count("all.txt"), "ساب ترکیبی اصلی")
+        + link("all-plain.txt", "همه پروتکل‌ها · متن ساده", read_count("all-plain.txt"), "نسخه قابل مشاهده")
+        + link("all-no-ss.txt", "بدون Shadowsocks · Base64", read_count("all-no-ss.txt"))
+        + link("all-no-ss-plain.txt", "بدون Shadowsocks · متن ساده", read_count("all-no-ss-plain.txt"))
+        + "".join(
+            link(f"{p}.txt", f"{PROTOCOL_LABELS[p]} · Base64", read_count(f"{p}.txt"))
+            + link(f"{p}-plain.txt", f"{PROTOCOL_LABELS[p]} · متن ساده", read_count(f"{p}-plain.txt"))
+            for p in PROTOCOLS
+        )
+        + link("xray-iran-routing.json", "قوانین مسیریابی ایران", hint="افزودنی جداگانه برای Xray / v2ray")
+    )
+    client_sections = (
+        '<div class="client-grid">'
+        + client_panel("Clash / Mihomo", "فایل کامل و خروجی جداگانه برای هر پروتکل", clash_links)
+        + client_panel("Sing-box", "فایل JSON کامل و فایل‌های اختصاصی هر پروتکل", singbox_links)
+        + client_panel("Xray / v2ray", "ساب ترکیبی و لینک‌های Base64 و متن ساده برای هر پروتکل", xray_links)
+        + '</div>'
+    )
     test_links = "".join([
         link("tested.txt", "اتصال‌سنجی · Base64", conn_total),
         link("tested-plain.txt", "اتصال‌سنجی · متن ساده"),
@@ -125,6 +156,11 @@ h2{{font-size:18px;margin:0}}.section-note{{font-size:12px;color:var(--muted)}}
 .stat{{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 15px;min-width:0}}
 .stat-label{{font-size:12px;color:var(--muted);display:block}}.stat-value{{font-size:clamp(22px,4vw,30px);font-weight:800;display:block;direction:ltr;text-align:right;line-height:1.4}}
 .grid{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
+.client-grid{{display:grid;grid-template-columns:1fr;gap:14px}}
+.client-panel{{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:15px}}
+.client-panel h3{{font-size:17px;margin:0 0 3px}}
+.client-description{{font-size:12px;color:var(--muted);margin:0 0 12px}}
+.client-panel .grid{{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .link-card{{position:relative;display:flex;flex-direction:column;gap:3px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;transition:border-color .15s,background .15s}}
 .link-card:hover{{background:var(--panel2);border-color:#39728c;text-decoration:none}}
 .link-card>span:first-child{{font-weight:700;color:var(--text);padding-left:45px}}
@@ -134,7 +170,7 @@ table{{width:100%;border-collapse:collapse;min-width:500px}}th,td{{padding:10px 
 .chips{{display:flex;flex-wrap:wrap;gap:7px}}.chip{{background:#172438;border:1px solid var(--line);color:#bac9dc;border-radius:30px;padding:3px 10px;font-size:11px}}
 footer{{margin-top:25px;padding:15px 3px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}}
 .times{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}}.time{{background:#111c2d;border:1px solid var(--line);padding:10px 12px;border-radius:10px;overflow-wrap:anywhere}}.time b{{display:block;color:#c5d5e8;font-size:12px}}.time span{{font-size:11px;color:var(--muted);direction:ltr;display:block;text-align:right}}
-@media(max-width:720px){{main{{width:min(100% - 20px,1040px);margin:12px auto 30px}}header{{padding:16px}}.stats{{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}.grid{{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}.stat{{padding:11px}}.times{{grid-template-columns:1fr}}}}
+@media(max-width:720px){{main{{width:min(100% - 20px,1040px);margin:12px auto 30px}}header{{padding:16px}}.stats{{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}.grid,.client-panel .grid{{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}.stat{{padding:11px}}.times{{grid-template-columns:1fr}}}}
 @media(max-width:390px){{.grid{{grid-template-columns:1fr}}.status{{display:none}}}}
 </style>
 </head>
@@ -153,8 +189,8 @@ footer{{margin-top:25px;padding:15px 3px;border-top:1px solid var(--line);color:
 </section>
 
 <section class="section">
- <div class="section-head"><h2>اشتراک‌های اصلی</h2><span class="section-note">بدون حذف بر اساس تست اتصال یا سرعت</span></div>
- <div class="grid">{main_links}</div>
+ <div class="section-head"><h2>لینک‌های جداگانه کلاینت‌ها</h2><span class="section-note">هر کلاینت در بخش مستقل؛ ساب‌های اصلی بدون فیلتر تست</span></div>
+ {client_sections}
 </section>
 
 <section class="section">
