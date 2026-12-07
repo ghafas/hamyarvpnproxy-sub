@@ -84,7 +84,7 @@ CHANNELS = ("SOSkeyNET", "meliproxyy", "persianvpnhub", "NewVPNChannel")
 
 GitHub Actions refreshes the subscriptions every three hours and can also be started manually from the Actions tab. The collector scans up to 200 Telegram history pages per channel and keeps up to 300 unique configurations per protocol after merging all sources.
 
-The combined Xray-friendly feeds omit legacy Shadowsocks CFB entries that can prevent some Xray clients from loading the subscription. The dedicated `ss.txt` feed remains available separately. The no-SS feeds remove the `ss://` protocol while retaining other protocols, including SSR.
+The combined Xray-friendly feeds omit legacy Shadowsocks CFB entries and remove unsupported TCP/UDP `merge` entries from the `fm` (finalmask) share-link parameter, which can stop older Xray cores such as the one bundled with ZedSecure from loading the entire subscription. The affected proxy URI itself is retained with that mask entry removed; the canonical protocol-specific feeds (for example `vless.txt`) remain unchanged and preserve the original source links. The dedicated `ss.txt` feed remains available separately. The no-SS feeds remove the `ss://` protocol while retaining other protocols, including SSR.
 
 The Clash/Mihomo YAML is generated from supported protocols. Some protocol URI variants or unsupported Shadowsocks methods may be skipped if they cannot be translated safely.
 
