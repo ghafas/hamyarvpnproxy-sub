@@ -829,7 +829,7 @@ def main() -> None:
                 previous_found[protocol].append(uri)
     per_channel["PreviousPublished"] = previous_found
 
-# Merge sources fairly in round-robin order, deduplicating globally and
+    # Merge sources fairly in round-robin order, deduplicating globally and
     # enforcing the final cap only after every channel has been collected.
     found: dict[str, list[str]] = defaultdict(list)
     seen: dict[str, set[str]] = defaultdict(set)
