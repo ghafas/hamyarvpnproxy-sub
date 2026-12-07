@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import json
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import yaml
 
@@ -29,6 +30,26 @@ def read_b64(path: Path) -> list[str]:
     except (ValueError, UnicodeError) as exc:
         raise SystemExit(f"Invalid Base64 subscription {path}: {exc}")
     return [line.strip() for line in decoded.splitlines() if line.strip()]
+
+
+def contains_merge_finalmask(uri: str) -> bool:
+    """Return whether a share link still carries an Xray merge mask."""
+    for value in parse_qs(urlsplit(uri).query, keep_blank_values=True).get("fm", []):
+        try:
+            finalmask = json.loads(value)
+        except (TypeError, ValueError, json.JSONDecodeError):
+            continue
+        if not isinstance(finalmask, dict):
+            continue
+        for transport in ("tcp", "udp"):
+            masks = finalmask.get(transport, [])
+            if isinstance(masks, list) and any(
+                isinstance(mask, dict)
+                and str(mask.get("type", "")).strip().lower() == "merge"
+                for mask in masks
+            ):
+                return True
+    return False
 
 
 def main() -> None:
@@ -59,6 +80,8 @@ def main() -> None:
         raise SystemExit("all.txt and all-plain.txt differ")
     if any(uri not in set(canonical) for uri in all_plain):
         raise SystemExit("Combined feed contains a URI absent from protocol feeds")
+    if any(contains_merge_finalmask(uri) for uri in all_plain):
+        raise SystemExit("Xray-safe combined feed still contains an unsupported merge finalmask")
 
     clash = yaml.safe_load((PUBLIC / "clash.yaml").read_text(encoding="utf-8"))
     names = [item.get("name") for item in clash.get("proxies", [])]
