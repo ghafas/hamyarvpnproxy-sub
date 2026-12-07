@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
-"""Render a compact dashboard from generated collection and test reports."""
+"""Render a compact, responsive Persian RTL dashboard from real pipeline reports."""
 from __future__ import annotations
 
+import base64
 import html
 import json
 from pathlib import Path
 
 PUBLIC = Path("public")
 PROTOCOLS = ("vless", "vmess", "trojan", "ss", "ssr", "hysteria", "hysteria2", "tuic", "wireguard", "socks")
+PROTOCOL_LABELS = {
+    "vless": "VLESS", "vmess": "VMess", "trojan": "Trojan", "ss": "Shadowsocks",
+    "ssr": "ShadowsocksR", "hysteria": "Hysteria", "hysteria2": "Hysteria 2",
+    "tuic": "TUIC", "wireguard": "WireGuard", "socks": "SOCKS",
+}
 
 
 def load_json(name: str) -> dict:
@@ -15,14 +21,33 @@ def load_json(name: str) -> dict:
     if not path.exists():
         return {}
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        value = json.loads(path.read_text(encoding="utf-8"))
+        return value if isinstance(value, dict) else {}
     except (ValueError, OSError):
         return {}
 
 
-def link(name: str, label: str, count: int | None = None) -> str:
-    suffix = f" <small>({count})</small>" if count is not None else ""
-    return f'<a href="{html.escape(name, quote=True)}">{html.escape(label)}{suffix}</a>'
+def read_count(name: str) -> int:
+    path = PUBLIC / name
+    if not path.exists():
+        return 0
+    try:
+        raw = path.read_text(encoding="ascii").strip()
+        if not raw:
+            return 0
+        decoded = base64.b64decode(raw + "=" * (-len(raw) % 4), validate=True).decode("utf-8")
+        return sum(1 for line in decoded.splitlines() if line.strip())
+    except (ValueError, UnicodeError, OSError):
+        return 0
+
+
+def link(name: str, label: str, count: int | None = None, hint: str = "") -> str:
+    suffix = f'<span class="count">{count:,}</span>' if count is not None else ""
+    description = f'<small>{html.escape(hint)}</small>' if hint else ""
+    return (
+        f'<a class="link-card" href="{html.escape(name, quote=True)}">'
+        f'<span>{html.escape(label)}</span>{suffix}{description}</a>'
+    )
 
 
 def main() -> None:
@@ -30,91 +55,144 @@ def main() -> None:
     connectivity = load_json("tested.json")
     speed = load_json("speedtest.json")
     protocol_counts = health.get("protocol_counts", {})
+    conn_counts = connectivity.get("protocol_counts", {})
     speed_counts = speed.get("protocol_counts", {})
     total = int(health.get("total_unique_structurally_valid", 0))
+    conn_total = int(connectivity.get("passed_count", 0))
+    speed_total = int(speed.get("passed_count", 0))
+    fast_total = int(speed.get("fast_count", 0))
     sources = health.get("sources", [])
-    updated = html.escape(str(health.get("generated_at", "unknown")))
-    conn_time = html.escape(str(connectivity.get("tested_at", "not run")))
-    speed_time = html.escape(str(speed.get("tested_at", "not run")))
+    updated = html.escape(str(health.get("generated_at", "هنوز ثبت نشده")))
+    conn_time = html.escape(str(connectivity.get("tested_at", "هنوز اجرا نشده")))
+    speed_time = html.escape(str(speed.get("tested_at", "هنوز اجرا نشده")))
 
     protocol_rows = "".join(
-        f"<tr><td>{p.upper()}</td><td>{int(protocol_counts.get(p, 0))}</td>"
-        f"<td>{int(connectivity.get('protocol_counts', {}).get(p, 0))}</td>"
-        f"<td>{int(speed_counts.get(p, 0))}</td></tr>"
+        "<tr>"
+        f'<td><a href="{html.escape(p + ".txt", quote=True)}">{html.escape(PROTOCOL_LABELS[p])}</a></td>'
+        f'<td>{int(protocol_counts.get(p, 0)):,}</td>'
+        f'<td>{int(conn_counts.get(p, 0)):,}</td>'
+        f'<td>{int(speed_counts.get(p, 0)):,}</td>'
+        "</tr>"
         for p in PROTOCOLS
     )
-    source_names = " · ".join(html.escape(str(name)) for name in sources)
-    speed_links = "".join(
-        link(f"top-{p}.txt", f"Top {p.upper()}", int(speed_counts.get(p, 0)))
+    source_chips = "".join(
+        f'<span class="chip">{html.escape(str(source))}</span>' for source in sources
+    )
+    protocol_speed_links = "".join(
+        link(f"top-{p}.txt", f"برترین‌های {PROTOCOL_LABELS[p]}", int(speed_counts.get(p, 0)), "بر اساس سرعت واقعی")
         for p in PROTOCOLS if int(speed_counts.get(p, 0)) > 0
     )
+    main_links = "".join([
+        link("all.txt", "اشتراک کامل · Base64", read_count("all.txt"), "همه پروتکل‌ها؛ بدون فیلتر تست"),
+        link("all-plain.txt", "اشتراک کامل · متن ساده", read_count("all-plain.txt"), "برای مشاهده و ویرایش دستی"),
+        link("all-no-ss.txt", "همه به‌جز Shadowsocks", read_count("all-no-ss.txt"), "نسخه سازگارتر با برخی کلاینت‌ها"),
+        link("clash.yaml", "Clash / Mihomo", hint="فایل پیکربندی"),
+        link("singbox.json", "Sing-box", hint="پیکربندی کامل و انتخاب‌گر"),
+    ])
+    test_links = "".join([
+        link("tested.txt", "اتصال‌سنجی · Base64", conn_total),
+        link("tested-plain.txt", "اتصال‌سنجی · متن ساده"),
+        link("tested.json", "گزارش جزئیات اتصال"),
+        link("speedtest.txt", "تست سرعت · Base64", speed_total),
+        link("speedtest-plain.txt", "تست سرعت · متن ساده"),
+        link("speedtest.json", "گزارش جزئیات سرعت"),
+        link("fast.txt", "سریع‌تر از ۵ مگابیت", fast_total),
+        link("top10.txt", "۱۰ کانفیگ برتر"),
+        link("top25.txt", "۲۵ کانفیگ برتر"),
+    ])
+
     html_doc = f"""<!doctype html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HamyarVPNProxy · Live dashboard</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="اشتراک‌های عمومی VPN، آمار جمع‌آوری، تست اتصال و سرعت واقعی HamyarVPNProxy">
+<title>همیار وی‌پی‌ان پروکسی | داشبورد</title>
 <style>
-:root{{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--muted:#9aabc2;--line:#26364d;--link:#7dd3fc}}
-*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:#e7eef8;font:15px/1.65 system-ui,sans-serif}}
-main{{max-width:980px;margin:36px auto;padding:0 18px}}h1{{font-size:clamp(26px,5vw,38px);margin:0}}
-h2{{font-size:20px;margin:26px 0 10px}}p,.muted{{color:var(--muted)}}a{{color:var(--link);text-decoration:none}}
-a:hover{{text-decoration:underline}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:22px 0}}
-.card{{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}}
-.value{{font-size:27px;font-weight:700;display:block}}small{{color:var(--muted)}}
-.links{{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}}
-.links a{{background:var(--panel);padding:10px 12px;border-radius:9px;border:1px solid var(--line)}}
-table{{width:100%;border-collapse:collapse;background:var(--panel);border-radius:12px;overflow:hidden}}
-th,td{{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}}th{{color:var(--muted)}}
-.note{{font-size:13px;color:var(--muted);margin-top:22px}}
-</style></head>
-<body><main>
-<h1>HamyarVPNProxy</h1>
-<p>آمار از خروجی واقعی جمع‌آوری و تست ساخته می‌شود؛ تست‌ها ساب اصلی را فیلتر یا بازنویسی نمی‌کنند.</p>
-<div class="grid">
-<div class="card"><small>کانفیگ ساختاری معتبر</small><span class="value">{total}</span></div>
-<div class="card"><small>تست اتصال موفق</small><span class="value">{int(connectivity.get("passed_count", 0))}</span></div>
-<div class="card"><small>تست سرعت واقعی موفق</small><span class="value">{int(speed.get("passed_count", 0))}</span></div>
-<div class="card"><small>سرعت ۵ مگابیت یا بیشتر</small><span class="value">{int(speed.get("fast_count", 0))}</span></div>
-<div class="card"><small>منابع پیکربندی‌شده</small><span class="value">{len(sources)}</span></div>
-</div>
-<h2>ساب‌های اصلی (بدون فیلتر تست)</h2><div class="links">
-{link("all.txt","همه پروتکل‌ها · Base64",len(read_count("all.txt")))}
-{link("all-plain.txt","همه پروتکل‌ها · متن ساده",len(read_count("all-plain.txt")))}
-{link("all-no-ss.txt","همه به‌جز Shadowsocks",len(read_count("all-no-ss.txt")))}
-{link("clash.yaml","Clash / Mihomo")}
-{link("singbox.json","Sing-box")}
-</div>
-<h2>گزارش تست‌ها</h2><div class="links">
-{link("tested.txt","اتصال‌سنجی · Base64",int(connectivity.get("passed_count",0)))}
-{link("tested-plain.txt","اتصال‌سنجی · متن ساده")}
-{link("tested.json","گزارش اتصال")}
-{link("speedtest.txt","تست سرعت واقعی · Base64",int(speed.get("passed_count",0)))}
-{link("speedtest-plain.txt","تست سرعت واقعی · متن ساده")}
-{link("speedtest.json","گزارش سرعت")}
-{link("fast.txt","سریع‌تر از ۵ Mbps",int(speed.get("fast_count",0)))}
-{link("top10.txt","۱۰ کانفیگ برتر")}
-{link("top25.txt","۲۵ کانفیگ برتر")}
-</div>
-<h2>تفکیک پروتکل</h2><table><thead><tr><th>پروتکل</th><th>جمع‌آوری‌شده</th><th>اتصال موفق</th><th>سرعت‌سنجی موفق</th></tr></thead><tbody>{protocol_rows}</tbody></table>
-<h2>رتبه‌بندی سرعت بر اساس پروتکل</h2><div class="links">{speed_links}</div>
-<h2>منابع</h2><p>{source_names}</p>
-<p class="note">آخرین جمع‌آوری: {updated}<br>آخرین تست اتصال: {conn_time}<br>آخرین تست سرعت: {speed_time}<br>سرعت‌ها روی GitHub-hosted runner اندازه‌گیری شده‌اند و معادل سرعت همراه اول، ایرانسل، مخابرات یا اینترنت محل کاربر نیستند. تست سرعت سه دانلود واقعی از داخل تونل هر کانفیگ انجام می‌دهد.</p>
-</main></body></html>"""
+:root{{--bg:#0b1220;--panel:#131e30;--panel2:#18263b;--muted:#9aabc2;--line:#26364d;--link:#7dd3fc;--text:#e7eef8;--accent:#38bdf8}}
+*{{box-sizing:border-box}}
+body{{margin:0;background:radial-gradient(ellipse at 85% -15%,#183653 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.8 Tahoma,Arial,sans-serif}}
+a{{color:var(--link);text-decoration:none}}a:hover{{color:#bae6fd}}
+main{{width:min(100% - 28px,1040px);margin:28px auto 50px}}
+header{{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:20px 22px;background:linear-gradient(120deg,#172b43,#111c2d);border:1px solid var(--line);border-radius:18px}}
+.brand{{display:flex;align-items:center;gap:13px}}.logo{{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#0e7490;color:#e0f2fe;font-size:23px;font-weight:bold}}
+h1{{font-size:clamp(22px,4vw,30px);margin:0;line-height:1.35}}.subtitle{{color:var(--muted);font-size:13px;margin:5px 0 0}}
+.status{{border:1px solid #28546a;background:#103047;color:#a5e5ff;border-radius:30px;padding:5px 12px;font-size:12px;white-space:nowrap}}
+.section{{margin-top:24px}}.section-head{{display:flex;align-items:end;justify-content:space-between;gap:10px;margin-bottom:10px}}
+h2{{font-size:18px;margin:0}}.section-note{{font-size:12px;color:var(--muted)}}
+.stats{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-top:16px}}
+.stat{{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 15px;min-width:0}}
+.stat-label{{font-size:12px;color:var(--muted);display:block}}.stat-value{{font-size:clamp(22px,4vw,30px);font-weight:800;display:block;direction:ltr;text-align:right;line-height:1.4}}
+.grid{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
+.link-card{{position:relative;display:flex;flex-direction:column;gap:3px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;transition:border-color .15s,background .15s}}
+.link-card:hover{{background:var(--panel2);border-color:#39728c;text-decoration:none}}
+.link-card>span:first-child{{font-weight:700;color:var(--text);padding-left:45px}}
+.link-card small{{font-size:11px;color:var(--muted)}}.count{{position:absolute;left:12px;top:11px;font-size:12px;color:#a5e5ff;background:#12354a;padding:1px 8px;border-radius:20px;direction:ltr}}
+.table-wrap{{overflow-x:auto;border:1px solid var(--line);border-radius:13px;background:var(--panel)}}
+table{{width:100%;border-collapse:collapse;min-width:500px}}th,td{{padding:10px 13px;text-align:right;border-bottom:1px solid var(--line)}}th{{font-size:12px;color:var(--muted);background:#172438}}td{{font-size:13px}}tr:last-child td{{border-bottom:0}}
+.chips{{display:flex;flex-wrap:wrap;gap:7px}}.chip{{background:#172438;border:1px solid var(--line);color:#bac9dc;border-radius:30px;padding:3px 10px;font-size:11px}}
+footer{{margin-top:25px;padding:15px 3px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}}
+.times{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}}.time{{background:#111c2d;border:1px solid var(--line);padding:10px 12px;border-radius:10px;overflow-wrap:anywhere}}.time b{{display:block;color:#c5d5e8;font-size:12px}}.time span{{font-size:11px;color:var(--muted);direction:ltr;display:block;text-align:right}}
+@media(max-width:720px){{main{{width:min(100% - 20px,1040px);margin:12px auto 30px}}header{{padding:16px}}.stats{{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}.grid{{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}.stat{{padding:11px}}.times{{grid-template-columns:1fr}}}}
+@media(max-width:390px){{.grid{{grid-template-columns:1fr}}.status{{display:none}}}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><div class="logo">H</div><div><h1>همیار وی‌پی‌ان پروکسی</h1><p class="subtitle">اشتراک‌های عمومی، آمار جمع‌آوری و سنجش کیفیت کانفیگ‌ها</p></div></div>
+ <span class="status">● داشبورد آمار واقعی</span>
+</header>
+
+<section class="stats" aria-label="آمار کلی">
+ <div class="stat"><span class="stat-label">کانفیگ‌های جمع‌آوری‌شده</span><span class="stat-value">{total:,}</span></div>
+ <div class="stat"><span class="stat-label">اتصال موفق</span><span class="stat-value">{conn_total:,}</span></div>
+ <div class="stat"><span class="stat-label">تست سرعت موفق</span><span class="stat-value">{speed_total:,}</span></div>
+ <div class="stat"><span class="stat-label">سرعت بالاتر از ۵ Mbps</span><span class="stat-value">{fast_total:,}</span></div>
+</section>
+
+<section class="section">
+ <div class="section-head"><h2>اشتراک‌های اصلی</h2><span class="section-note">بدون حذف بر اساس تست اتصال یا سرعت</span></div>
+ <div class="grid">{main_links}</div>
+</section>
+
+<section class="section">
+ <div class="section-head"><h2>خروجی‌های تست</h2><span class="section-note">نتایج مستقل از ساب اصلی</span></div>
+ <div class="grid">{test_links}</div>
+</section>
+
+<section class="section">
+ <div class="section-head"><h2>آمار تفکیکی پروتکل‌ها</h2><span class="section-note">برای دریافت، روی نام پروتکل بزنید</span></div>
+ <div class="table-wrap"><table>
+ <thead><tr><th>پروتکل</th><th>جمع‌آوری</th><th>اتصال موفق</th><th>سرعت‌سنجی موفق</th></tr></thead>
+ <tbody>{protocol_rows}</tbody>
+ </table></div>
+</section>
+
+<section class="section">
+ <div class="section-head"><h2>برترین کانفیگ‌ها بر اساس پروتکل</h2><span class="section-note">رتبه‌بندی با سرعت دانلود واقعی</span></div>
+ <div class="grid">{protocol_speed_links or '<p class="section-note">هنوز نتیجه تست سرعتی ثبت نشده است.</p>'}</div>
+</section>
+
+<section class="section">
+ <div class="section-head"><h2>منابع دریافت</h2><span class="section-note">{len(sources)} منبع پیکربندی‌شده</span></div>
+ <div class="chips">{source_chips}</div>
+</section>
+
+<footer>
+ <div>زمان به‌روزرسانی گزارش‌ها</div>
+ <div class="times">
+  <div class="time"><b>آخرین جمع‌آوری</b><span>{updated}</span></div>
+  <div class="time"><b>آخرین تست اتصال</b><span>{conn_time}</span></div>
+  <div class="time"><b>آخرین تست سرعت</b><span>{speed_time}</span></div>
+ </div>
+ <p>سرعت‌ها روی سرور GitHub Actions اندازه‌گیری می‌شوند و لزوماً سرعت اینترنت اپراتور یا دستگاه شما را نشان نمی‌دهند. تست سرعت از داخل تونل هر کانفیگ انجام می‌شود.</p>
+</footer>
+</main>
+</body>
+</html>"""
     (PUBLIC / "index.html").write_text(html_doc, encoding="utf-8")
-
-
-def read_count(name: str) -> list[str]:
-    path = PUBLIC / name
-    if not path.exists():
-        return []
-    import base64
-    raw = path.read_text(encoding="ascii").strip()
-    if not raw:
-        return []
-    try:
-        return [x for x in base64.b64decode(raw + "=" * (-len(raw) % 4)).decode("utf-8").splitlines() if x.strip()]
-    except (ValueError, UnicodeError):
-        return []
 
 
 if __name__ == "__main__":
