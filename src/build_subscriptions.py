@@ -36,7 +36,7 @@ def sanitize_control_chars(value):
     if isinstance(value, str):
         return "".join(
             ch for ch in value
-            if ch in "\\t\\n\\r" or not unicodedata.category(ch).startswith("C")
+            if not unicodedata.category(ch).startswith("C")
         )
     if isinstance(value, list):
         return [sanitize_control_chars(item) for item in value]
