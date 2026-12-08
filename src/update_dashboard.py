@@ -138,9 +138,15 @@ def main() -> None:
         + '</div>'
     )
     def app_card(name: str, description: str, repo_url: str, releases_url: str) -> str:
+        # Use the repository owner's GitHub avatar as a stable project/maintainer icon.
+        owner = repo_url.rstrip("/").split("/")[-2]
+        icon_url = f"https://github.com/{owner}.png?size=96"
         return (
             '<article class="app-card">'
+            '<div class="app-card-heading">'
+            f'<img class="app-icon" src="{html.escape(icon_url, quote=True)}" alt="آیکن {html.escape(name, quote=True)}" loading="lazy" decoding="async">'
             f'<b>{html.escape(name)}</b>'
+            '</div>'
             f'<p>{html.escape(description)}</p>'
             '<div class="app-actions">'
             f'<a href="{html.escape(repo_url, quote=True)}" target="_blank" rel="noopener">مخزن GitHub</a>'
@@ -226,7 +232,7 @@ table{{width:100%;border-collapse:collapse;min-width:500px}}th,td{{padding:10px 
 .chips{{display:flex;flex-wrap:wrap;gap:7px}}.chip{{background:#172438;border:1px solid var(--line);color:#bac9dc;border-radius:30px;padding:3px 10px;font-size:11px}}
 footer{{margin-top:25px;padding:15px 3px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}}
 .times{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}}.time{{background:#111c2d;border:1px solid var(--line);padding:10px 12px;border-radius:10px;overflow-wrap:anywhere}}.time b{{display:block;color:#c5d5e8;font-size:12px}}.time span{{font-size:11px;color:var(--muted);direction:ltr;display:block;text-align:right}}
-.app-groups{{display:grid;grid-template-columns:1fr;gap:14px}}.app-group{{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:15px}}.app-group h3{{margin:0 0 4px;font-size:16px}}.app-note{{color:var(--muted);font-size:12px;margin:0 0 12px}}.app-grid{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}.app-card{{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}}.app-card b{{display:block;color:var(--text);font-size:14px}}.app-card p{{margin:4px 0 10px;color:var(--muted);font-size:12px;line-height:1.7}}.app-actions{{display:flex;flex-wrap:wrap;gap:8px}}.app-actions a{{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:11px;background:var(--panel2)}}@media(max-width:520px){{.app-grid{{grid-template-columns:1fr}}}}
+.app-groups{{display:grid;grid-template-columns:1fr;gap:14px}}.app-group{{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:15px}}.app-group h3{{margin:0 0 4px;font-size:16px}}.app-note{{color:var(--muted);font-size:12px;margin:0 0 12px}}.app-grid{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}.app-card{{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}}.app-card-heading{{display:flex;align-items:center;gap:10px;min-height:44px}}.app-icon{{width:42px;height:42px;flex:0 0 42px;object-fit:contain;border-radius:11px;background:var(--panel2);border:1px solid var(--line);padding:3px}}.app-card b{{display:block;color:var(--text);font-size:14px}}.app-card p{{margin:4px 0 10px;color:var(--muted);font-size:12px;line-height:1.7}}.app-actions{{display:flex;flex-wrap:wrap;gap:8px}}.app-actions a{{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:11px;background:var(--panel2)}}@media(max-width:520px){{.app-grid{{grid-template-columns:1fr}}}}
 :root{{color-scheme:dark}}
 html[data-theme="light"]{{color-scheme:light;--bg:#f3f6fb;--panel:#ffffff;--panel2:#eaf0f8;--muted:#58677c;--line:#d6deea;--link:#075985;--text:#172235;--accent:#0284c7}}
 html[data-theme="light"] body{{background:radial-gradient(ellipse at 85% -15%,#dcecf8 0,transparent 42%),var(--bg)}}
