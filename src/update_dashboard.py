@@ -41,6 +41,16 @@ def read_count(name: str) -> int:
         return 0
 
 
+def read_plain_count(name: str) -> int:
+    path = PUBLIC / name
+    if not path.exists():
+        return 0
+    try:
+        return sum(1 for line in path.read_text(encoding="utf-8").splitlines() if line.strip())
+    except (OSError, UnicodeError):
+        return 0
+
+
 def link(name: str, label: str, count: int | None = None, hint: str = "") -> str:
     suffix = f'<span class="count">{count:,}</span>' if count is not None else ""
     description = f'<small>{html.escape(hint)}</small>' if hint else ""
@@ -91,9 +101,10 @@ def main() -> None:
             '</section>'
         )
 
+    clash_protocols = ("vless", "vmess", "trojan", "ss", "hysteria", "hysteria2", "tuic", "socks")
     clash_links = link("clash.yaml", "پروفایل کامل Clash / Mihomo", hint="فایل YAML آماده افزودن") + "".join(
         link(f"clash-{p}.yaml", PROTOCOL_LABELS[p], hint="پروفایل اختصاصی پروتکل")
-        for p in PROTOCOLS
+        for p in clash_protocols
     )
     singbox_links = link("singbox.json", "پروفایل کامل Sing-box", hint="پیکربندی کامل با انتخاب‌گر خودکار") + link(
         "singbox-no-ss.json", "Sing-box بدون Shadowsocks", hint="نسخه جایگزین"
@@ -103,9 +114,9 @@ def main() -> None:
     )
     xray_links = (
         link("all.txt", "همه پروتکل‌ها · Base64", read_count("all.txt"), "ساب ترکیبی اصلی")
-        + link("all-plain.txt", "همه پروتکل‌ها · متن ساده", read_count("all-plain.txt"), "نسخه قابل مشاهده")
+        + link("all-plain.txt", "همه پروتکل‌ها · متن ساده", read_plain_count("all-plain.txt"), "نسخه قابل مشاهده")
         + link("all-no-ss.txt", "بدون Shadowsocks · Base64", read_count("all-no-ss.txt"))
-        + link("all-no-ss-plain.txt", "بدون Shadowsocks · متن ساده", read_count("all-no-ss-plain.txt"))
+        + link("all-no-ss-plain.txt", "بدون Shadowsocks · متن ساده", read_plain_count("all-no-ss-plain.txt"))
         + "".join(
             link(f"{p}.txt", f"{PROTOCOL_LABELS[p]} · Base64", read_count(f"{p}.txt"))
             + link(f"{p}-plain.txt", f"{PROTOCOL_LABELS[p]} · متن ساده", read_count(f"{p}-plain.txt"))
