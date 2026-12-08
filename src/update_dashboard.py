@@ -137,6 +137,45 @@ def main() -> None:
         + client_panel("Xray / v2ray", "فقط لینک‌های VLESS، VMess، Trojan و Shadowsocks", xray_links)
         + '</div>'
     )
+    def app_card(name: str, description: str, repo_url: str, releases_url: str) -> str:
+        return (
+            '<article class="app-card">'
+            f'<b>{html.escape(name)}</b>'
+            f'<p>{html.escape(description)}</p>'
+            '<div class="app-actions">'
+            f'<a href="{html.escape(repo_url, quote=True)}" target="_blank" rel="noopener">مخزن GitHub</a>'
+            f'<a href="{html.escape(releases_url, quote=True)}" target="_blank" rel="noopener">دانلود / Releases</a>'
+            '</div></article>'
+        )
+
+    android_apps = "".join([
+        app_card("v2rayNG", "گزینه مناسب برای ساب Xray شامل VLESS، VMess، Trojan و Shadowsocks.", "https://github.com/2dust/v2rayNG", "https://github.com/2dust/v2rayNG/releases"),
+        app_card("Hiddify", "کلاینت ساده و چندسکویی؛ از فرمت‌های V2Ray، Clash و Sing-box پشتیبانی می‌کند.", "https://github.com/hiddify/hiddify-app", "https://github.com/hiddify/hiddify-app/releases"),
+        app_card("NekoBox for Android", "کلاینت پیشرفته مبتنی بر Sing-box برای کاربران حرفه‌ای.", "https://github.com/MatsuriDayo/NekoBoxForAndroid", "https://github.com/MatsuriDayo/NekoBoxForAndroid/releases"),
+        app_card("sing-box for Android", "کلاینت رسمی Sing-box؛ مناسب فایل JSON همیار.", "https://github.com/SagerNet/sing-box-for-android", "https://github.com/SagerNet/sing-box/releases"),
+        app_card("Clash Meta for Android", "برای دریافت فایل clash.yaml و پروفایل‌های Mihomo.", "https://github.com/MetaCubeX/ClashMetaForAndroid", "https://github.com/MetaCubeX/ClashMetaForAndroid/releases"),
+        app_card("FlClash", "کلاینت چندسکویی مبتنی بر Mihomo با رابط کاربری ساده.", "https://github.com/chen08209/FlClash", "https://github.com/chen08209/FlClash/releases"),
+        app_card("Karing", "کلاینت چندسکویی با پشتیبانی از پروفایل‌ها و قوانین مسیریابی.", "https://github.com/KaringX/karing", "https://github.com/KaringX/karing/releases"),
+        app_card("Exclave", "کلاینت اندرویدی مبتنی بر هسته‌های پراکسی؛ گزینه جایگزین برای کاربران حرفه‌ای.", "https://github.com/ExclaveNetwork/Exclave", "https://github.com/ExclaveNetwork/Exclave/releases"),
+    ])
+    desktop_apps = "".join([
+        app_card("v2rayN", "کلاینت ویندوز برای اشتراک‌های VLESS، VMess، Trojan و موارد سازگار.", "https://github.com/2dust/v2rayN", "https://github.com/2dust/v2rayN/releases"),
+        app_card("Clash Verge Rev", "رابط دسکتاپ برای پروفایل‌های Clash / Mihomo در ویندوز، macOS و لینوکس.", "https://github.com/clash-verge-rev/clash-verge-rev", "https://github.com/clash-verge-rev/clash-verge-rev/releases"),
+        app_card("Hiddify", "نسخه دسکتاپ چندسکویی با پشتیبانی از چند قالب اشتراک.", "https://github.com/hiddify/hiddify-app", "https://github.com/hiddify/hiddify-app/releases"),
+        app_card("FlClash", "کلاینت مبتنی بر Mihomo برای دسکتاپ و موبایل.", "https://github.com/chen08209/FlClash", "https://github.com/chen08209/FlClash/releases"),
+        app_card("Karing", "کلاینت چندسکویی برای مدیریت پروفایل و مسیریابی.", "https://github.com/KaringX/karing", "https://github.com/KaringX/karing/releases"),
+    ])
+    app_sections = (
+        '<div class="app-groups">'
+        '<section class="app-group"><h3>اندروید</h3><p class="app-note">برای گوشی و تبلت؛ لینک دانلود رسمی از بخش Releases هر پروژه.</p><div class="app-grid">'
+        + android_apps +
+        '</div></section>'
+        '<section class="app-group"><h3>ویندوز، macOS و لینوکس</h3><p class="app-note">بر اساس سیستم‌عامل، فایل نصب مناسب را از صفحه انتشار انتخاب کنید.</p><div class="app-grid">'
+        + desktop_apps +
+        '</div></section>'
+        '</div>'
+    )
+
     test_links = "".join([
         link("tested.txt", "اتصال‌سنجی · Base64", conn_total),
         link("tested-plain.txt", "اتصال‌سنجی · متن ساده"),
@@ -187,6 +226,7 @@ table{{width:100%;border-collapse:collapse;min-width:500px}}th,td{{padding:10px 
 .chips{{display:flex;flex-wrap:wrap;gap:7px}}.chip{{background:#172438;border:1px solid var(--line);color:#bac9dc;border-radius:30px;padding:3px 10px;font-size:11px}}
 footer{{margin-top:25px;padding:15px 3px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}}
 .times{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}}.time{{background:#111c2d;border:1px solid var(--line);padding:10px 12px;border-radius:10px;overflow-wrap:anywhere}}.time b{{display:block;color:#c5d5e8;font-size:12px}}.time span{{font-size:11px;color:var(--muted);direction:ltr;display:block;text-align:right}}
+.app-groups{{display:grid;grid-template-columns:1fr;gap:14px}}.app-group{{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:15px}}.app-group h3{{margin:0 0 4px;font-size:16px}}.app-note{{color:var(--muted);font-size:12px;margin:0 0 12px}}.app-grid{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}.app-card{{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}}.app-card b{{display:block;color:var(--text);font-size:14px}}.app-card p{{margin:4px 0 10px;color:var(--muted);font-size:12px;line-height:1.7}}.app-actions{{display:flex;flex-wrap:wrap;gap:8px}}.app-actions a{{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:11px;background:var(--panel2)}}@media(max-width:520px){{.app-grid{{grid-template-columns:1fr}}}}
 :root{{color-scheme:dark}}
 html[data-theme="light"]{{color-scheme:light;--bg:#f3f6fb;--panel:#ffffff;--panel2:#eaf0f8;--muted:#58677c;--line:#d6deea;--link:#075985;--text:#172235;--accent:#0284c7}}
 html[data-theme="light"] body{{background:radial-gradient(ellipse at 85% -15%,#dcecf8 0,transparent 42%),var(--bg)}}
@@ -251,6 +291,12 @@ html[data-theme="light"] .theme-select{{background:#fff}}
 <section class="section">
  <div class="section-head"><h2>منابع دریافت</h2><span class="section-note">{len(sources)} منبع پیکربندی‌شده</span></div>
  <div class="chips">{source_chips}</div>
+</section>
+
+<section class="section" id="recommended-apps">
+ <div class="section-head"><h2>برنامه‌های پیشنهادی برای استفاده از ساب</h2><span class="section-note">مخزن رسمی و لینک دریافت</span></div>
+ <p class="section-note">برای استفاده از اشتراک‌ها یکی از کلاینت‌های زیر را نصب کنید. نوع لینک را مطابق کلاینت انتخاب کنید: ساب Xray برای v2rayN و v2rayNG، فایل Clash برای کلاینت‌های Mihomo و فایل JSON برای Sing-box. همه لینک‌ها به مخزن رسمی پروژه و صفحه انتشار آن هدایت می‌شوند.</p>
+ {app_sections}
 </section>
 
 <footer>
