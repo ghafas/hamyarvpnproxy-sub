@@ -962,6 +962,20 @@ def main() -> None:
         "\n".join(no_ss_combined) + ("\n" if no_ss_combined else ""),
         encoding="utf-8",
     )
+
+    # A genuinely Xray-core-compatible combined feed. Keep the broad
+    # multi-protocol feed above separate: Hysteria, TUIC, SSR and WireGuard
+    # links must not be advertised as Xray share links.
+    xray_protocols = {"vless", "vmess", "trojan", "ss"}
+    xray_combined = [
+        uri for uri in xray_safe_combined
+        if protocol_of(uri) in xray_protocols
+    ]
+    (OUTPUT_DIR / "xray.txt").write_text(to_base64(xray_combined), encoding="ascii")
+    (OUTPUT_DIR / "xray-plain.txt").write_text(
+        "\n".join(xray_combined) + ("\n" if xray_combined else ""),
+        encoding="utf-8",
+    )
     (OUTPUT_DIR / "tested.txt").write_text("", encoding="ascii")
 
     clash_nodes = []
