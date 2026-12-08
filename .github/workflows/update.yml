@@ -17,8 +17,8 @@ permissions:
 
 concurrency:
   group: pages
-  # Do not cancel a long-running build/test job when another schedule fires.
-  cancel-in-progress: false
+  # Superseded runs must not hold the Pages queue ahead of newer source fixes.
+  cancel-in-progress: true
 
 jobs:
   build:
