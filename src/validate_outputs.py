@@ -94,7 +94,16 @@ def main() -> None:
     if any(uri not in normalized_canonical for uri in all_plain):
         raise SystemExit("Combined feed contains a URI absent from normalized protocol feeds")
     if any(contains_merge_finalmask(uri) for uri in all_plain):
-        raise SystemExit("Xray-safe combined feed still contains an unsupported merge finalmask")
+        raise SystemExit("Combined feed still contains an unsupported merge finalmask")
+
+    xray_plain = read_plain(PUBLIC / "xray-plain.txt")
+    xray_encoded = read_b64(PUBLIC / "xray.txt")
+    if xray_plain != xray_encoded:
+        raise SystemExit("xray.txt and xray-plain.txt differ")
+    if any(protocol_of(uri) not in {"vless", "vmess", "trojan", "ss"} for uri in xray_plain):
+        raise SystemExit("Xray feed contains a protocol not supported by Xray-core")
+    if any(uri not in set(all_plain) for uri in xray_plain):
+        raise SystemExit("Xray feed contains a URI absent from the normalized combined feed")
 
     clash = yaml.safe_load((PUBLIC / "clash.yaml").read_text(encoding="utf-8"))
     names = [item.get("name") for item in clash.get("proxies", [])]
