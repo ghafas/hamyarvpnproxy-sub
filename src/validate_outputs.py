@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 import yaml
+from build_subscriptions import remove_unsupported_finalmask
 
 PUBLIC = Path("public")
 PROTOCOLS = ("vless", "vmess", "trojan", "ss", "ssr", "hysteria", "hysteria2", "tuic", "wireguard", "socks")
@@ -78,8 +79,16 @@ def main() -> None:
     all_encoded = read_b64(PUBLIC / "all.txt")
     if all_plain != all_encoded:
         raise SystemExit("all.txt and all-plain.txt differ")
-    if any(uri not in set(canonical) for uri in all_plain):
-        raise SystemExit("Combined feed contains a URI absent from protocol feeds")
+    # The combined feed intentionally normalizes optional Xray finalmask
+    # extensions for broad client compatibility. Compare against the same
+    # normalized form of canonical protocol URIs, not the untouched originals.
+    normalized_canonical = {
+        remove_unsupported_finalmask(uri)[0]
+        for uri in canonical
+        if not uri.lower().startswith("ss://")
+    }
+    if any(uri not in normalized_canonical for uri in all_plain):
+        raise SystemExit("Combined feed contains a URI absent from normalized protocol feeds")
     if any(contains_merge_finalmask(uri) for uri in all_plain):
         raise SystemExit("Xray-safe combined feed still contains an unsupported merge finalmask")
 
