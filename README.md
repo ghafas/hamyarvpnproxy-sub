@@ -7,7 +7,9 @@ Automatically collect and publish proxy configurations from the public Telegram 
 Base URL: https://ghafas.github.io/hamyarvpnproxy-sub/
 
 ### Combined subscriptions
-- All supported protocols (Base64): https://ghafas.github.io/hamyarvpnproxy-sub/all.txt
+- All supported protocols (Base64; multi-protocol clients only): https://ghafas.github.io/hamyarvpnproxy-sub/all.txt
+- Xray-core-compatible protocols only (Base64): https://ghafas.github.io/hamyarvpnproxy-sub/xray.txt
+- Xray-core-compatible protocols only (plain text): https://ghafas.github.io/hamyarvpnproxy-sub/xray-plain.txt
 - All supported protocols (plain text): https://ghafas.github.io/hamyarvpnproxy-sub/all-plain.txt
 - All protocols except Shadowsocks (Base64): https://ghafas.github.io/hamyarvpnproxy-sub/all-no-ss.txt
 - All protocols except Shadowsocks (plain text): https://ghafas.github.io/hamyarvpnproxy-sub/all-no-ss-plain.txt
@@ -71,7 +73,7 @@ CHANNELS = ("SOSkeyNET", "meliproxyy", "persianvpnhub", "NewVPNChannel")
 ```
 
 4. Save the change with **Commit changes** on GitHub. You can do this directly in the browser; no need to download the project.
-5. To run an update immediately, open the repository's **Actions** tab, select the subscription update workflow, and choose **Run workflow** if that option is available. Otherwise, the scheduled workflow checks for updates every 30 minutes.
+5. To run an update immediately, open the repository's **Actions** tab, select the subscription update workflow, and choose **Run workflow** if that option is available. Otherwise, the scheduled workflow checks for updates every three hours.
 
 ### What kind of channels work?
 
@@ -84,7 +86,7 @@ CHANNELS = ("SOSkeyNET", "meliproxyy", "persianvpnhub", "NewVPNChannel")
 
 GitHub Actions refreshes the subscriptions every three hours and can also be started manually from the Actions tab. The collector scans up to 200 Telegram history pages per channel and keeps up to 300 unique configurations per protocol after merging all sources.
 
-The main combined subscriptions use a broad-compatibility profile: they retain the discovered proxy nodes while omitting optional transport extensions that are not supported consistently across client cores. In particular, unsupported TCP/UDP `merge` entries are removed from the `fm` (finalmask) parameter, while other finalmask entries and the rest of each proxy URI are preserved. This is a client-independent compatibility normalization, not an app-specific subscription. The canonical per-protocol feeds retain the original source URIs. The dedicated `ss.txt` feed remains available separately. The no-SS feeds remove the `ss://` protocol while retaining other protocols, including SSR.
+The `all.txt` and `all-plain.txt` feeds are multi-protocol combined feeds and are intended only for clients that support every protocol present in the list. For Xray-core clients, use the dedicated `xray.txt` / `xray-plain.txt` feeds, which contain VLESS, VMess, Trojan, and Shadowsocks only. The main multi-protocol combined subscriptions use a broad-compatibility profile: they retain the discovered proxy nodes while omitting optional transport extensions that are not supported consistently across client cores. In particular, unsupported TCP/UDP `merge` entries are removed from the `fm` (finalmask) parameter, while other finalmask entries and the rest of each proxy URI are preserved. This is a client-independent compatibility normalization, not an app-specific subscription. The canonical per-protocol feeds retain the original source URIs. The dedicated `ss.txt` feed remains available separately. The no-SS feeds remove the `ss://` protocol while retaining other protocols, including SSR.
 
 The Clash/Mihomo YAML is generated from supported protocols. Some protocol URI variants or unsupported Shadowsocks methods may be skipped if they cannot be translated safely.
 
