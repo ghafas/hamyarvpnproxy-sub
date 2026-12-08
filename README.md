@@ -15,10 +15,13 @@ Base URL: https://ghafas.github.io/hamyarvpnproxy-sub/
 - Iran Direct routing rules for Xray / v2ray (routing snippet): https://ghafas.github.io/hamyarvpnproxy-sub/xray-iran-routing.json
 - Iran IP rule-provider for Clash / Mihomo: https://ghafas.github.io/hamyarvpnproxy-sub/clash-iran-rules.yaml
 - **Universal Sing-box JSON (recommended for Sing-box-compatible apps, including AsteriskBOX): https://ghafas.github.io/hamyarvpnproxy-sub/singbox.json**
-- Real-transfer-tested configurations: https://ghafas.github.io/hamyarvpnproxy-sub/tested.txt
+- Connection-tested configurations: https://ghafas.github.io/hamyarvpnproxy-sub/tested.txt
+- Real download-speed-tested configurations: https://ghafas.github.io/hamyarvpnproxy-sub/speedtest.txt
 - Fast configurations (measured at 5 Mbps or above): https://ghafas.github.io/hamyarvpnproxy-sub/fast.txt
-- Top 100 by measured download speed: https://ghafas.github.io/hamyarvpnproxy-sub/top100.txt
-- Latest test report with per-node Mbps and stability: https://ghafas.github.io/hamyarvpnproxy-sub/tested.json
+- Top 10 by measured download score: https://ghafas.github.io/hamyarvpnproxy-sub/top10.txt
+- Top 25 by measured download score: https://ghafas.github.io/hamyarvpnproxy-sub/top25.txt
+- Latest real speed report with per-node Mbps and stability: https://ghafas.github.io/hamyarvpnproxy-sub/speedtest.json
+- Latest connection report: https://ghafas.github.io/hamyarvpnproxy-sub/tested.json
 - TLS/REALITY-tested nodes (no explicit certificate bypass; not a trust guarantee): https://ghafas.github.io/hamyarvpnproxy-sub/secure.txt
 - Top 100 plain-text list: https://ghafas.github.io/hamyarvpnproxy-sub/top100-plain.txt
 
@@ -79,13 +82,22 @@ CHANNELS = ("SOSkeyNET", "meliproxyy", "persianvpnhub", "NewVPNChannel")
 
 ## Update and compatibility
 
-GitHub Actions refreshes the subscriptions every 30 minutes and can also be started manually from the Actions tab. The collector scans up to 200 Telegram history pages per channel and keeps up to 300 unique configurations per protocol after merging all sources.
+GitHub Actions refreshes the subscriptions every three hours and can also be started manually from the Actions tab. The collector scans up to 200 Telegram history pages per channel and keeps up to 300 unique configurations per protocol after merging all sources.
 
-The combined Xray-friendly feeds omit legacy Shadowsocks CFB entries that can prevent some Xray clients from loading the subscription. The dedicated `ss.txt` feed remains available separately. The no-SS feeds remove the `ss://` protocol while retaining other protocols, including SSR.
+The main combined subscriptions use a broad-compatibility profile: they retain the discovered proxy nodes while omitting optional transport extensions that are not supported consistently across client cores. In particular, unsupported TCP/UDP `merge` entries are removed from the `fm` (finalmask) parameter, while other finalmask entries and the rest of each proxy URI are preserved. This is a client-independent compatibility normalization, not an app-specific subscription. The canonical per-protocol feeds retain the original source URIs. The dedicated `ss.txt` feed remains available separately. The no-SS feeds remove the `ss://` protocol while retaining other protocols, including SSR.
 
 The Clash/Mihomo YAML is generated from supported protocols. Some protocol URI variants or unsupported Shadowsocks methods may be skipped if they cannot be translated safely.
 
-**Real speed tests:** Each scheduled build samples up to 10 candidates per protocol, starts a real Sing-box tunnel for each candidate, and performs 3 HTTPS download samples through that tunnel. A node is marked tested only when all three samples transfer at least 256 KB; its published speed is the median of the measured samples. `fast.txt` requires at least 5 Mbps in that CI run; `top100.txt` is ranked by measured throughput. `tested-<protocol>.txt` and `tested-<protocol>-plain.txt` provide tested nodes by protocol. The JSON report records per-sample Mbps, median speed, min/max speed, a stability ratio (minimum divided by median), and test timestamp. Ranking uses median throughput multiplied by (0.85 + 0.15 × stability ratio), so download speed remains the main factor while steadier nodes receive up to a 15% adjustment. The `fast.txt` threshold still uses raw median throughput. Candidates are sampled evenly across the full feed rather than always taking the first five entries of each protocol. This is a bounded sample, not an exhaustive test of every collected node. Results depend on GitHub runner location, congestion, and the test endpoint. The Clash/Mihomo AUTO and Sing-box urltest groups still use latency/reachability checks, not sustained download throughput. Proxy availability and performance vary by network and location.
+**Separate test stages:** First, up to 10 candidates per protocol are tested for real tunnel connectivity and published to `tested*.txt`/`tested.json`. Then a separate stage samples up to 10 connection-passed candidates per protocol and performs three HTTPS downloads through each candidate's own Sing-box tunnel (default 1.5 MB per sample, minimum accepted 1.2 MB). Results are published separately to `speedtest*.txt`, `speedtest.json`, `top10.txt`, `top25.txt`, and `top-<protocol>.txt`. `fast.txt` requires a median measured throughput of at least 5 Mbps. Ranking uses median throughput multiplied by (0.85 + 0.15 × stability ratio). These are bounded samples, not exhaustive tests of every collected node. The canonical `all*.txt` and protocol feeds are not filtered by either test. Results depend on GitHub runner location, congestion, and the test endpoint. The Clash/Mihomo AUTO and Sing-box urltest groups still use latency/reachability checks, not sustained download throughput. Proxy availability and performance vary by network and location.
 
 
 The collector reads proxy URIs from ordinary message text, inline code, multiline code blocks, direct Telegram links, and Base64/plain-text public subscription feeds (OpenProxyList, Shadowmere, Patterniha, and Kizyak).
+
+
+## Four-stage pipeline safeguards
+
+- Previously published per-protocol feeds are restored as a fallback source before collection, so temporary source outages do not immediately erase old candidates.
+- Fresh sources are merged before the previous-published fallback; duplicates are removed and the current per-protocol cap remains 300.
+- A validation stage checks Base64/plain-text parity, uniqueness, health counts, and generated Clash/Sing-box structure before live tests.
+- The dashboard is generated from actual collection and test reports in a responsive Persian right-to-left layout.
+- Download-speed results are measured on GitHub-hosted runners and must not be interpreted as the speed on MCI, Irancell, TCI, Shatel, or a user's own network.

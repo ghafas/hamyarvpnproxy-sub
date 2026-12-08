@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Fail the build if canonical subscriptions or generated client profiles are inconsistent."""
+from __future__ import annotations
+
+import base64
+import json
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+import yaml
+
+PUBLIC = Path("public")
+PROTOCOLS = ("vless", "vmess", "trojan", "ss", "ssr", "hysteria", "hysteria2", "tuic", "wireguard", "socks")
+
+
+def read_plain(path: Path) -> list[str]:
+    if not path.exists():
+        raise SystemExit(f"Missing required output: {path}")
+    return [line.strip() for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def read_b64(path: Path) -> list[str]:
+    if not path.exists():
+        raise SystemExit(f"Missing required output: {path}")
+    raw = path.read_text(encoding="ascii").strip()
+    if not raw:
+        return []
+    try:
+        decoded = base64.b64decode(raw + "=" * (-len(raw) % 4), validate=True).decode("utf-8")
+    except (ValueError, UnicodeError) as exc:
+        raise SystemExit(f"Invalid Base64 subscription {path}: {exc}")
+    return [line.strip() for line in decoded.splitlines() if line.strip()]
+
+
+def contains_merge_finalmask(uri: str) -> bool:
+    """Return whether a share link still carries an Xray merge mask."""
+    for value in parse_qs(urlsplit(uri).query, keep_blank_values=True).get("fm", []):
+        try:
+            finalmask = json.loads(value)
+        except (TypeError, ValueError, json.JSONDecodeError):
+            continue
+        if not isinstance(finalmask, dict):
+            continue
+        for transport in ("tcp", "udp"):
+            masks = finalmask.get(transport, [])
+            if isinstance(masks, list) and any(
+                isinstance(mask, dict)
+                and str(mask.get("type", "")).strip().lower() == "merge"
+                for mask in masks
+            ):
+                return True
+    return False
+
+
+def main() -> None:
+    health_path = PUBLIC / "health.json"
+    if not health_path.exists():
+        raise SystemExit("Missing public/health.json")
+    health = json.loads(health_path.read_text(encoding="utf-8"))
+    counts = health.get("protocol_counts", {})
+    canonical = []
+
+    for protocol in PROTOCOLS:
+        plain = read_plain(PUBLIC / f"{protocol}-plain.txt")
+        encoded = read_b64(PUBLIC / f"{protocol}.txt")
+        if plain != encoded:
+            raise SystemExit(f"{protocol}: Base64 and plain-text feeds differ")
+        if len(plain) != len(set(plain)):
+            raise SystemExit(f"{protocol}: duplicate URI found")
+        if len(plain) != int(counts.get(protocol, -1)):
+            raise SystemExit(f"{protocol}: health.json count does not match the actual feed")
+        canonical.extend(plain)
+
+    if len(canonical) != len(set(canonical)):
+        raise SystemExit("Duplicate URI found across protocol feeds")
+
+    all_plain = read_plain(PUBLIC / "all-plain.txt")
+    all_encoded = read_b64(PUBLIC / "all.txt")
+    if all_plain != all_encoded:
+        raise SystemExit("all.txt and all-plain.txt differ")
+    if any(uri not in set(canonical) for uri in all_plain):
+        raise SystemExit("Combined feed contains a URI absent from protocol feeds")
+    if any(contains_merge_finalmask(uri) for uri in all_plain):
+        raise SystemExit("Xray-safe combined feed still contains an unsupported merge finalmask")
+
+    clash = yaml.safe_load((PUBLIC / "clash.yaml").read_text(encoding="utf-8"))
+    names = [item.get("name") for item in clash.get("proxies", [])]
+    if len(names) != len(set(names)):
+        raise SystemExit("Duplicate proxy names in clash.yaml")
+
+    singbox = json.loads((PUBLIC / "singbox.json").read_text(encoding="utf-8"))
+    outbounds = singbox.get("outbounds", [])
+    tags = [item.get("tag") for item in outbounds]
+    if len(tags) != len(set(tags)):
+        raise SystemExit("Duplicate outbound tags in singbox.json")
+
+    print(
+        "Output validation passed: "
+        f"{len(canonical)} protocol entries, {len(all_plain)} Xray-safe combined entries."
+    )
+
+
+if __name__ == "__main__":
+    main()

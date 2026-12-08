@@ -6,9 +6,10 @@ import base64
 import json
 import re
 import time
+import unicodedata
 from collections import defaultdict
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import parse_qs, parse_qsl, unquote, urlencode, urlsplit, urlunsplit
 
 import requests
 import yaml
@@ -28,6 +29,23 @@ CLASH_SCHEMES = {"vless", "vmess", "trojan", "ss", "hysteria", "hysteria2", "tui
 SUPPORTED_SS_CIPHERS = set("""aes-128-ctr aes-192-ctr aes-256-ctr aes-128-cfb aes-192-cfb aes-256-cfb aes-128-gcm aes-192-gcm aes-256-gcm aes-128-ccm aes-192-ccm aes-256-ccm aes-128-gcm-siv aes-256-gcm-siv chacha20-ietf chacha20 xchacha20 chacha20-ietf-poly1305 xchacha20-ietf-poly1305 chacha8-ietf-poly1305 xchacha8-ietf-poly1305 2022-blake3-aes-128-gcm 2022-blake3-aes-256-gcm 2022-blake3-chacha20-poly1305 lea-128-gcm lea-192-gcm lea-256-gcm rabbit128-poly1305 aegis-128l aegis-256 aez-384 deoxys-ii-256-128 rc4-md5 none""".split())
 URI_RE = re.compile(r"(?i)(?:" + "|".join(map(re.escape, SCHEMES)) + r")://(?:(?!(?:" + "|".join(map(re.escape, SCHEMES)) + r")://)\S)+")
 TRAILING = ".,;!)]}،؛" + chr(34) + chr(39)
+
+
+def sanitize_control_chars(value):
+    """Remove non-printable control characters from parsed remote proxy metadata."""
+    if isinstance(value, str):
+        return "".join(
+            ch for ch in value
+            if not unicodedata.category(ch).startswith("C")
+        )
+    if isinstance(value, list):
+        return [sanitize_control_chars(item) for item in value]
+    if isinstance(value, dict):
+        return {
+            sanitize_control_chars(key): sanitize_control_chars(item)
+            for key, item in value.items()
+        }
+    return value
 
 
 def clean_uri(value: str) -> str:
@@ -139,6 +157,56 @@ def node_name(uri: str, host: str) -> str:
 
 def query_options(parts):
     return {k: v[-1] for k, v in parse_qs(parts.query, keep_blank_values=True).items()}
+
+
+def remove_unsupported_finalmask(uri: str) -> tuple[str, int]:
+    """Remove Xray TCP/UDP merge masks from share links for older client cores.
+
+    Keep the canonical protocol feeds untouched; only the combined Xray-safe
+    feeds use this compatibility-normalized URI.
+    """
+    parts = urlsplit(uri)
+    query_items = parse_qsl(parts.query, keep_blank_values=True)
+    safe_items = []
+    removed = 0
+    for key, value in query_items:
+        if key != "fm":
+            safe_items.append((key, value))
+            continue
+        try:
+            finalmask = json.loads(value)
+        except (TypeError, ValueError, json.JSONDecodeError):
+            safe_items.append((key, value))
+            continue
+        if not isinstance(finalmask, dict):
+            safe_items.append((key, value))
+            continue
+        removed_here = 0
+        for transport in ("tcp", "udp"):
+            masks = finalmask.get(transport)
+            if not isinstance(masks, list):
+                continue
+            kept = [
+                mask for mask in masks
+                if not (
+                    isinstance(mask, dict)
+                    and str(mask.get("type", "")).strip().lower() == "merge"
+                )
+            ]
+            removed_here += len(masks) - len(kept)
+            if kept:
+                finalmask[transport] = kept
+            else:
+                finalmask.pop(transport, None)
+        removed += removed_here
+        if removed_here:
+            if finalmask:
+                safe_items.append((key, json.dumps(finalmask, ensure_ascii=False, separators=(",", ":"))))
+        else:
+            safe_items.append((key, value))
+    if not removed:
+        return uri, 0
+    return urlunsplit(parts._replace(query=urlencode(safe_items))), removed
 
 
 def add_transport(node: dict, q: dict, default_network: str = "tcp") -> None:
@@ -809,12 +877,32 @@ def main() -> None:
             print(f"{source_name} fetch failed; continuing with other sources: {exc}")
             per_channel[source_name] = defaultdict(list)
 
+        # Retain previously published candidates as a fallback source. This cache is
+    # fetched before the build; temporary Telegram/raw-feed outages must not
+    # silently erase configurations that were published in the previous cycle.
+    previous_found: dict[str, list[str]] = defaultdict(list)
+    previous_dir = Path("data/previous")
+    for protocol in SCHEMES:
+        cache_path = previous_dir / f"{protocol}.txt"
+        if not cache_path.exists():
+            continue
+        try:
+            cached_text = decode_b64(cache_path.read_text(encoding="ascii").strip())
+        except (ValueError, UnicodeError):
+            print(f"Previous {protocol} cache is invalid; ignoring it.")
+            continue
+        for line in cached_text.splitlines():
+            uri = line.strip()
+            if protocol_of(uri) == protocol and plausible_uri(uri) and uri not in previous_found[protocol]:
+                previous_found[protocol].append(uri)
+    per_channel["PreviousPublished"] = previous_found
+
     # Merge sources fairly in round-robin order, deduplicating globally and
     # enforcing the final cap only after every channel has been collected.
     found: dict[str, list[str]] = defaultdict(list)
     seen: dict[str, set[str]] = defaultdict(set)
     for protocol in SCHEMES:
-        source_lists = [per_channel[channel].get(protocol, []) for channel in (*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime")]
+        source_lists = [per_channel[channel].get(protocol, []) for channel in (*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "PreviousPublished")]
         max_source_count = max((len(items) for items in source_lists), default=0)
         for index in range(max_source_count):
             for items in source_lists:
@@ -837,14 +925,18 @@ def main() -> None:
             "\n".join(protocol_items) + ("\n" if protocol_items else ""),
             encoding="utf-8",
         )
-    # Xray-based clients reject legacy Shadowsocks CFB ciphers. Keep the
-    # original SS-only feed intact, but omit CFB nodes from combined feeds so
-    # one unsupported outbound cannot prevent the entire Xray profile starting.
+    # Xray-based clients reject some legacy Shadowsocks ciphers and older
+    # client cores do not register the newer Xray TCP/UDP "merge" finalmask.
+    # Keep canonical per-protocol feeds untouched, but normalize only the
+    # combined Xray-safe feeds so one unsupported mask cannot stop the profile.
     combined = [uri for protocol in SCHEMES for uri in found.get(protocol, [])]
     XRAY_UNSUPPORTED_SS_CIPHERS = {"aes-128-cfb", "aes-192-cfb", "aes-256-cfb"}
     xray_safe_combined = []
     excluded_xray_ss = 0
+    removed_merge_masks = 0
     for uri in (uri for protocol in SCHEMES for uri in found.get(protocol, [])):
+        uri, removed = remove_unsupported_finalmask(uri)
+        removed_merge_masks += removed
         if protocol_of(uri) == "ss":
             ss_node = parse_ss(uri)
             if ss_node is None or ss_node.get("cipher") in XRAY_UNSUPPORTED_SS_CIPHERS:
@@ -852,7 +944,8 @@ def main() -> None:
                 continue
         xray_safe_combined.append(uri)
     (OUTPUT_DIR / "all.txt").write_text(to_base64(xray_safe_combined), encoding="ascii")
-    # Generic plain-text feed for Xray clients: excludes legacy SS CFB methods.
+    # Generic plain-text feed for Xray clients: excludes legacy SS CFB methods
+    # and removes unsupported "merge" finalmask entries while preserving the node.
     (OUTPUT_DIR / "all-plain.txt").write_text(
         "\n".join(xray_safe_combined) + ("\n" if xray_safe_combined else ""),
         encoding="utf-8",
@@ -885,6 +978,7 @@ def main() -> None:
             if node is None:
                 clash_skipped[protocol] += 1
                 continue
+            node = sanitize_control_chars(node)
             key = (node.get("type"), node.get("server"), node.get("port"), node.get("name"))
             if key in clash_seen:
                 continue
@@ -978,10 +1072,10 @@ def main() -> None:
     # Structural collection health; live verification is reported separately.
     build_health = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "sources": [*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime"],
+        "sources": [*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "PreviousPublished"],
         "protocol_counts": {p: len(found.get(p, [])) for p in SCHEMES},
         "total_unique_structurally_valid": sum(len(found.get(p, [])) for p in SCHEMES),
-        "duplicates_removed": {p: sum(len(per_channel[source].get(p, [])) for source in (*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime")) - len(found.get(p, [])) for p in SCHEMES},
+        "duplicates_removed": {p: sum(len(per_channel[source].get(p, [])) for source in (*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "PreviousPublished")) - len(found.get(p, [])) for p in SCHEMES},
         "max_per_protocol": MAX_PER_PROTOCOL,
         "live_verified": False,
     }
@@ -1039,6 +1133,7 @@ def main() -> None:
     print(counts)
     print(f"Clash/Mihomo nodes: {len(clash_nodes)}; skipped unsupported/unparsed: {skipped or 'none'}.")
     print(f"Excluded {excluded_xray_ss} Shadowsocks nodes from Xray-safe combined feeds.")
+    print(f"Removed {removed_merge_masks} unsupported Xray merge-mask entries from combined feeds.")
     print(f"Wrote no-SS combined feeds with {len(no_ss_combined)} configurations.")
     print(f"Sing-box outbounds: {singbox_count}; skipped: {singbox_skipped or 'none'}.")
     print(f"Sing-box no-SS outbounds: {singbox_no_ss_count}; skipped: {singbox_no_ss_skipped or 'none'}.")

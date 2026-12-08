@@ -33,16 +33,27 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install -r requirements.txt
+      - name: Restore last published protocol feeds (best-effort)
+        run: python src/restore_previous.py
       - name: Build subscriptions
         run: python src/build_subscriptions.py
+      - name: Validate canonical feeds and client profiles
+        run: python src/validate_outputs.py
       - name: Install Sing-box for real tunnel tests
         run: curl -fsSL https://sing-box.app/install.sh | sh
-      - name: Test real tunnel and download speed
+      - name: Test real tunnel connectivity (separate from speed)
         run: python src/test_download_speed.py
         env:
           TEST_PER_PROTOCOL: "10"
+      - name: Measure real download speed through each tunnel
+        run: python src/test_real_speed.py
+        env:
+          SPEED_PER_PROTOCOL: "10"
           SPEED_SAMPLES: "3"
           SPEED_TEST_BYTES: "1500000"
+          SPEED_MIN_BYTES: "1200000"
+      - name: Build dashboard from actual reports
+        run: python src/update_dashboard.py
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
