@@ -112,23 +112,28 @@ def main() -> None:
         link(f"singbox-{p}.json", PROTOCOL_LABELS[p], hint="پروفایل اختصاصی پروتکل")
         for p in PROTOCOLS
     )
+    xray_protocols = ("vless", "vmess", "trojan", "ss")
     xray_links = (
-        link("all.txt", "همه پروتکل‌ها · Base64", read_count("all.txt"), "ساب ترکیبی اصلی")
-        + link("all-plain.txt", "همه پروتکل‌ها · متن ساده", read_plain_count("all-plain.txt"), "نسخه قابل مشاهده")
-        + link("all-no-ss.txt", "بدون Shadowsocks · Base64", read_count("all-no-ss.txt"))
-        + link("all-no-ss-plain.txt", "بدون Shadowsocks · متن ساده", read_plain_count("all-no-ss-plain.txt"))
+        link("xray.txt", "اشتراک مخصوص Xray · Base64", read_count("xray.txt"), "فقط پروتکل‌های قابل استفاده در Xray-core")
+        + link("xray-plain.txt", "اشتراک مخصوص Xray · متن ساده", read_plain_count("xray-plain.txt"))
         + "".join(
             link(f"{p}.txt", f"{PROTOCOL_LABELS[p]} · Base64", read_count(f"{p}.txt"))
-            + link(f"{p}-plain.txt", f"{PROTOCOL_LABELS[p]} · متن ساده", read_count(f"{p}-plain.txt"))
-            for p in PROTOCOLS
+            + link(f"{p}-plain.txt", f"{PROTOCOL_LABELS[p]} · متن ساده", read_plain_count(f"{p}-plain.txt"))
+            for p in xray_protocols
         )
         + link("xray-iran-routing.json", "قوانین مسیریابی ایران", hint="افزودنی جداگانه برای Xray / v2ray")
+    )
+    generic_links = (
+        link("all.txt", "همه پروتکل‌ها · Base64", read_count("all.txt"), "ساب ترکیبی چندپروتکلی")
+        + link("all-plain.txt", "همه پروتکل‌ها · متن ساده", read_plain_count("all-plain.txt"))
+        + link("all-no-ss.txt", "بدون Shadowsocks · Base64", read_count("all-no-ss.txt"))
+        + link("all-no-ss-plain.txt", "بدون Shadowsocks · متن ساده", read_plain_count("all-no-ss-plain.txt"))
     )
     client_sections = (
         '<div class="client-grid">'
         + client_panel("Clash / Mihomo", "فایل کامل و خروجی جداگانه برای هر پروتکل", clash_links)
         + client_panel("Sing-box", "فایل JSON کامل و فایل‌های اختصاصی هر پروتکل", singbox_links)
-        + client_panel("Xray / v2ray", "ساب ترکیبی و لینک‌های Base64 و متن ساده برای هر پروتکل", xray_links)
+        + client_panel("Xray / v2ray", "فقط لینک‌های VLESS، VMess، Trojan و Shadowsocks", xray_links)
         + '</div>'
     )
     test_links = "".join([
@@ -202,6 +207,11 @@ footer{{margin-top:25px;padding:15px 3px;border-top:1px solid var(--line);color:
 <section class="section">
  <div class="section-head"><h2>لینک‌های جداگانه کلاینت‌ها</h2><span class="section-note">هر کلاینت در بخش مستقل؛ ساب‌های اصلی بدون فیلتر تست</span></div>
  {client_sections}
+</section>
+
+<section class="section">
+ <div class="section-head"><h2>ساب ترکیبی عمومی چندپروتکلی</h2><span class="section-note">شامل پروتکل‌های متنوع؛ سازگاری به پشتیبانی کلاینت بستگی دارد</span></div>
+ <div class="grid">{generic_links}</div>
 </section>
 
 <section class="section">
