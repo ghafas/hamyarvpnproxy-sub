@@ -166,7 +166,7 @@ main{{width:min(100% - 28px,1040px);margin:28px auto 50px}}
 header{{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:20px 22px;background:linear-gradient(120deg,#172b43,#111c2d);border:1px solid var(--line);border-radius:18px}}
 .brand{{display:flex;align-items:center;gap:13px}}.logo{{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#0e7490;color:#e0f2fe;font-size:23px;font-weight:bold}}
 h1{{font-size:clamp(22px,4vw,30px);margin:0;line-height:1.35}}.subtitle{{color:var(--muted);font-size:13px;margin:5px 0 0}}
-.status{{border:1px solid #28546a;background:#103047;color:#a5e5ff;border-radius:30px;padding:5px 12px;font-size:12px;white-space:nowrap}}
+.header-actions{{display:flex;align-items:center;gap:9px;flex-wrap:wrap}}.theme-select{{font:inherit;font-size:12px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer}}.theme-select:focus{{outline:2px solid var(--accent);outline-offset:2px}}.status{{border:1px solid #28546a;background:#103047;color:#a5e5ff;border-radius:30px;padding:5px 12px;font-size:12px;white-space:nowrap}}
 .section{{margin-top:24px}}.section-head{{display:flex;align-items:end;justify-content:space-between;gap:10px;margin-bottom:10px}}
 h2{{font-size:18px;margin:0}}.section-note{{font-size:12px;color:var(--muted)}}
 .stats{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-top:16px}}
@@ -187,6 +187,21 @@ table{{width:100%;border-collapse:collapse;min-width:500px}}th,td{{padding:10px 
 .chips{{display:flex;flex-wrap:wrap;gap:7px}}.chip{{background:#172438;border:1px solid var(--line);color:#bac9dc;border-radius:30px;padding:3px 10px;font-size:11px}}
 footer{{margin-top:25px;padding:15px 3px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}}
 .times{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}}.time{{background:#111c2d;border:1px solid var(--line);padding:10px 12px;border-radius:10px;overflow-wrap:anywhere}}.time b{{display:block;color:#c5d5e8;font-size:12px}}.time span{{font-size:11px;color:var(--muted);direction:ltr;display:block;text-align:right}}
+:root{{color-scheme:dark}}
+html[data-theme="light"]{{color-scheme:light;--bg:#f3f6fb;--panel:#ffffff;--panel2:#eaf0f8;--muted:#58677c;--line:#d6deea;--link:#075985;--text:#172235;--accent:#0284c7}}
+html[data-theme="light"] body{{background:radial-gradient(ellipse at 85% -15%,#dcecf8 0,transparent 42%),var(--bg)}}
+html[data-theme="light"] header{{background:linear-gradient(120deg,#ffffff,#edf3fa)}}
+html[data-theme="light"] .logo{{background:#0e7490;color:#e0f2fe}}
+html[data-theme="light"] .status{{border-color:#a8d7e8;background:#e1f4fb;color:#07536c}}
+html[data-theme="light"] .count{{color:#07536c;background:#e1f4fb}}
+html[data-theme="light"] th{{background:#edf2f8}}
+html[data-theme="light"] .chip{{background:#f4f7fb;color:#43536a}}
+html[data-theme="light"] .time{{background:#f8fafd}}
+html[data-theme="light"] .time b{{color:#33445c}}
+html[data-theme="light"] a:hover{{color:#0369a1}}
+html[data-theme="light"] .link-card:hover{{background:#f1f6fc;border-color:#8bbbd0}}
+html[data-theme="light"] .theme-select{{background:#fff}}
+@media(prefers-color-scheme:light){{html[data-theme="system"]{{color-scheme:light;--bg:#f3f6fb;--panel:#fff;--panel2:#eaf0f8;--muted:#58677c;--line:#d6deea;--link:#075985;--text:#172235;--accent:#0284c7}}html[data-theme="system"] body{{background:radial-gradient(ellipse at 85% -15%,#dcecf8 0,transparent 42%),var(--bg)}}html[data-theme="system"] header{{background:linear-gradient(120deg,#fff,#edf3fa)}}html[data-theme="system"] .status{{border-color:#a8d7e8;background:#e1f4fb;color:#07536c}}html[data-theme="system"] .count{{color:#07536c;background:#e1f4fb}}html[data-theme="system"] th{{background:#edf2f8}}html[data-theme="system"] .chip{{background:#f4f7fb;color:#43536a}}html[data-theme="system"] .time{{background:#f8fafd}}html[data-theme="system"] .time b{{color:#33445c}}}}
 @media(max-width:720px){{main{{width:min(100% - 20px,1040px);margin:12px auto 30px}}header{{padding:16px}}.stats{{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}.grid,.client-panel .grid{{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}.stat{{padding:11px}}.times{{grid-template-columns:1fr}}}}
 @media(max-width:390px){{.grid{{grid-template-columns:1fr}}.status{{display:none}}}}
 </style>
@@ -195,7 +210,7 @@ footer{{margin-top:25px;padding:15px 3px;border-top:1px solid var(--line);color:
 <main>
 <header>
  <div class="brand"><div class="logo">H</div><div><h1>همیار وی‌پی‌ان پروکسی</h1><p class="subtitle">اشتراک‌های عمومی، آمار جمع‌آوری و سنجش کیفیت کانفیگ‌ها</p></div></div>
- <span class="status">● داشبورد آمار واقعی</span>
+ <div class="header-actions"><label class="section-note" for="theme-choice">قالب</label><select id="theme-choice" class="theme-select" aria-label="انتخاب قالب"><option value="dark">تاریک</option><option value="light">روشن</option><option value="system">مطابق دستگاه</option></select><span class="status">● داشبورد آمار واقعی</span></div>
 </header>
 
 <section class="stats" aria-label="آمار کلی">
@@ -248,6 +263,24 @@ footer{{margin-top:25px;padding:15px 3px;border-top:1px solid var(--line);color:
  <p>سرعت‌ها روی سرور GitHub Actions اندازه‌گیری می‌شوند و لزوماً سرعت اینترنت اپراتور یا دستگاه شما را نشان نمی‌دهند. تست سرعت از داخل تونل هر کانفیگ انجام می‌شود.</p>
 </footer>
 </main>
+<script>
+(function(){{
+  const key = "hamyar-dashboard-theme";
+  const selector = document.getElementById("theme-choice");
+  let saved = "dark";
+  try {{ saved = localStorage.getItem(key) || "dark"; }} catch (_) {{}}
+  if (!["dark", "light", "system"].includes(saved)) saved = "dark";
+  document.documentElement.dataset.theme = saved;
+  selector.value = saved;
+  selector.addEventListener("change", function() {{
+    const theme = this.value;
+    document.documentElement.dataset.theme = theme;
+    try {{ localStorage.setItem(key, theme); }} catch (_) {{}}
+    document.querySelector('meta[name="theme-color"]').content =
+      theme === "light" ? "#f3f6fb" : "#101827";
+  }});
+}})();
+</script>
 </body>
 </html>"""
     (PUBLIC / "index.html").write_text(html_doc, encoding="utf-8")
