@@ -106,11 +106,12 @@ def main() -> None:
         link(f"clash-{p}.yaml", PROTOCOL_LABELS[p], hint="پروفایل اختصاصی پروتکل")
         for p in clash_protocols
     )
+    singbox_protocols = ("vless", "vmess", "trojan", "ss", "hysteria", "hysteria2", "tuic", "socks")
     singbox_links = link("singbox.json", "پروفایل کامل Sing-box", hint="پیکربندی کامل با انتخاب‌گر خودکار") + link(
         "singbox-no-ss.json", "Sing-box بدون Shadowsocks", hint="نسخه جایگزین"
     ) + "".join(
         link(f"singbox-{p}.json", PROTOCOL_LABELS[p], hint="پروفایل اختصاصی پروتکل")
-        for p in PROTOCOLS
+        for p in singbox_protocols
     )
     xray_protocols = ("vless", "vmess", "trojan", "ss")
     xray_links = (
