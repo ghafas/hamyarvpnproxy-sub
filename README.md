@@ -14,6 +14,7 @@ Base URL: https://ghafas.github.io/hamyarvpnproxy-sub/
 - All protocols except Shadowsocks (Base64): https://ghafas.github.io/hamyarvpnproxy-sub/all-no-ss.txt
 - All protocols except Shadowsocks (plain text): https://ghafas.github.io/hamyarvpnproxy-sub/all-no-ss-plain.txt
 - Clash / Mihomo configuration: https://ghafas.github.io/hamyarvpnproxy-sub/clash.yaml
+- Surfboard / Surge-compatible managed profile: https://ghafas.github.io/hamyarvpnproxy-sub/surfboard.conf (only protocols/transports supported by Surfboard are exported; refresh interval 3 hours).
 - Iran Direct routing rules for Xray / v2ray (routing snippet): https://ghafas.github.io/hamyarvpnproxy-sub/xray-iran-routing.json
 - Iran IP rule-provider for Clash / Mihomo: https://ghafas.github.io/hamyarvpnproxy-sub/clash-iran-rules.yaml
 - **Universal Sing-box JSON (recommended for Sing-box-compatible apps, including AsteriskBOX): https://ghafas.github.io/hamyarvpnproxy-sub/singbox.json**
