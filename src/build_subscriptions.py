@@ -151,7 +151,11 @@ def decode_b64(value: str) -> str:
 
 def node_name(uri: str, host: str) -> str:
     fragment = urlsplit(uri).fragment
-    name = unquote(fragment).strip() if fragment else host
+    name = unquote(fragment).splitlines()[0].strip() if fragment else host
+    # Some source posts accidentally concatenate the next URI into a fragment.
+    for marker in ("://",):
+        if marker in name:
+            name = name.split(marker, 1)[0].strip()
     return (name or host or "proxy")[:80]
 
 
@@ -284,6 +288,21 @@ def parse_ss(uri: str) -> dict | None:
             "port": port, "cipher": method, "password": password, "udp": True}
 
 
+def normalize_hysteria_auth(value: str) -> str:
+    """Return Hysteria v1 auth in the Base64 form expected by Mihomo."""
+    raw = str(value or "")
+    if not raw:
+        return ""
+    # Preserve already-encoded credentials; encode plain-text source values.
+    try:
+        decoded = base64.b64decode(raw + "=" * (-len(raw) % 4), validate=True)
+        if base64.b64encode(decoded).decode("ascii").rstrip("=") == raw.rstrip("="):
+            return base64.b64encode(decoded).decode("ascii")
+    except (ValueError, base64.binascii.Error):
+        pass
+    return base64.b64encode(raw.encode("utf-8")).decode("ascii")
+
+
 def uri_to_clash(uri: str) -> dict | None:
     scheme = protocol_of(uri)
     if scheme not in CLASH_SCHEMES:
@@ -357,7 +376,7 @@ def uri_to_clash(uri: str) -> dict | None:
         if scheme == "hysteria2":
             node["password"] = user or password
         else:
-            node["auth"] = q.get("auth", user or password)
+            node["auth"] = normalize_hysteria_auth(q.get("auth", user or password))
             if q.get("obfs"):
                 node["obfs"] = q["obfs"]
             if q.get("obfsParam"):
