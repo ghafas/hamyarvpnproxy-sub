@@ -109,6 +109,15 @@ def main() -> None:
     names = [item.get("name") for item in clash.get("proxies", [])]
     if len(names) != len(set(names)):
         raise SystemExit("Duplicate proxy names in clash.yaml")
+    for proxy in clash.get("proxies", []):
+        if proxy.get("type") == "hysteria":
+            auth = str(proxy.get("auth", ""))
+            try:
+                decoded_auth = base64.b64decode(auth, validate=True)
+            except (ValueError, base64.binascii.Error) as exc:
+                raise SystemExit(f"Invalid Base64 Hysteria auth in Clash proxy {proxy.get('name')}: {exc}")
+            if not auth or base64.b64encode(decoded_auth).decode("ascii") != auth:
+                raise SystemExit(f"Non-canonical Base64 Hysteria auth in Clash proxy {proxy.get('name')}")
 
     singbox = json.loads((PUBLIC / "singbox.json").read_text(encoding="utf-8"))
     outbounds = singbox.get("outbounds", [])
