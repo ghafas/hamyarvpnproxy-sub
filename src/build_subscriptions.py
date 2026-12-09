@@ -9,7 +9,7 @@ import time
 import unicodedata
 from collections import defaultdict
 from pathlib import Path
-from urllib.parse import parse_qs, parse_qsl, unquote, urlencode, urlsplit, urlunsplit
+from urllib.parse import parse_qs, parse_qsl, quote, unquote, urlencode, urlsplit, urlunsplit
 
 import requests
 import yaml
@@ -404,6 +404,168 @@ def uri_to_clash(uri: str) -> dict | None:
         return node
     return None
 
+
+
+SURFBOARD_SS_CIPHERS = {
+    "aes-128-gcm", "aes-192-gcm", "aes-256-gcm",
+    "chacha20-ietf-poly1305", "xchacha20-ietf-poly1305",
+    "2022-blake3-aes-128-gcm", "2022-blake3-aes-256-gcm", "none",
+}
+
+
+def surfboard_value(value: object) -> str:
+    """Quote Surge values when delimiters or whitespace require it."""
+    text = str(value)
+    if any(ch in text for ch in ',; "') or "\\" in text:
+        return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    return text
+
+
+def surfboard_line(name: str, protocol: str, host: str, port: int, *args: str) -> str:
+    fields = [f"{surfboard_value(name)} = {protocol}", host, str(port), *args]
+    return ", ".join(fields)
+
+
+def uri_to_surfboard(uri: str) -> str | None:
+    """Translate supported share links into Surfboard's Surge-style [Proxy] syntax."""
+    scheme = protocol_of(uri)
+    parts = urlsplit(uri)
+    q = query_options(parts)
+    name = node_name(uri, parts.hostname or "proxy")
+    host = parts.hostname
+    try:
+        port = parts.port
+    except ValueError:
+        return None
+    if scheme == "vmess":
+        try:
+            data = json.loads(decode_b64(uri.split("://", 1)[1].split("#", 1)[0]))
+            host, port = str(data["add"]), int(data["port"])
+            network = str(data.get("net", "tcp")).lower()
+            if network not in {"tcp", "ws"}:
+                return None
+            args = [f"username={surfboard_value(data['id'])}"]
+            if network == "ws":
+                args.append("ws=true")
+                args.append(f"ws-path={surfboard_value(data.get('path') or '/')}")
+                ws_host = data.get("host")
+                if ws_host:
+                    args.append(f"ws-headers={surfboard_value('Host:' + str(ws_host))}")
+            if str(data.get("tls", "")).lower() in {"tls", "true"}:
+                args.append("tls=true")
+                sni = data.get("sni") or data.get("host")
+                if sni:
+                    args.append(f"sni={surfboard_value(sni)}")
+            return surfboard_line(name, "vmess", host, port, *args)
+        except (ValueError, TypeError, KeyError, UnicodeError):
+            return None
+    if not host or not port:
+        return None
+    user = unquote(parts.username or "")
+    password = unquote(parts.password or "")
+    args: list[str] = []
+    if scheme == "ss":
+        node = parse_ss(uri)
+        if not node or node["cipher"] not in SURFBOARD_SS_CIPHERS:
+            return None
+        args = [f"encrypt-method={node['cipher']}", f"password={surfboard_value(node['password'])}", "udp-relay=true"]
+        return surfboard_line(name, "ss", node["server"], node["port"], *args)
+    if scheme == "socks":
+        if user:
+            args.extend([surfboard_value(user), surfboard_value(password)])
+        args.append("udp-relay=true")
+        return surfboard_line(name, "socks5", host, port, *args)
+    if scheme == "vless":
+        if not user:
+            return None
+        args.append(f"username={surfboard_value(user)}")
+        security = q.get("security", "none").lower()
+        transport = q.get("type", "tcp").lower()
+        if security == "tls":
+            args.append("tls=true")
+        elif security == "reality":
+            if not q.get("pbk"):
+                return None
+            args.extend([
+                f"reality-public-key={surfboard_value(q['pbk'])}",
+                f"reality-short-id={surfboard_value(q.get('sid', ''))}",
+            ])
+        elif security != "none":
+            return None
+        sni = q.get("sni")
+        if sni:
+            args.append(f"sni={surfboard_value(sni)}")
+        if q.get("alpn"):
+            args.append(f"alpn={surfboard_value(q['alpn'])}")
+        if q.get("fp"):
+            args.append(f"client-fingerprint={surfboard_value(q['fp'])}")
+        if q.get("flow"):
+            args.append(f"flow={surfboard_value(q['flow'])}")
+        if q.get("encryption"):
+            args.append(f"encryption={surfboard_value(q['encryption'])}")
+        if transport == "ws":
+            args.extend(["ws=true", f"ws-path={surfboard_value(q.get('path') or '/')}"])
+            if q.get("host"):
+                args.append(f"ws-headers={surfboard_value('Host:' + q['host'])}")
+        elif transport == "grpc":
+            if security not in {"tls", "reality"}:
+                return None
+            args.extend(["grpc=true", f"grpc-service-name={surfboard_value(q.get('serviceName', q.get('service-name', '')))}"])
+            if q.get("authority"):
+                args.append(f"grpc-authority={surfboard_value(q['authority'])}")
+        elif transport in {"xhttp", "splithttp"}:
+            args.extend(["xhttp=true", f"xhttp-path={surfboard_value(q.get('path') or '/')}"])
+            if q.get("host"):
+                args.append(f"xhttp-host={surfboard_value(q['host'])}")
+            if q.get("mode"):
+                args.append(f"xhttp-mode={surfboard_value(q['mode'])}")
+        elif transport not in {"tcp", "raw", "httpupgrade"}:
+            return None
+        elif transport == "httpupgrade":
+            args.extend(["ws=true", "ws-http-upgrade=true", f"ws-path={surfboard_value(q.get('path') or '/')}"])
+            if q.get("host"):
+                args.append(f"ws-headers={surfboard_value('Host:' + q['host'])}")
+        return surfboard_line(name, "vless", host, port, *args)
+    if scheme == "trojan":
+        if not user:
+            return None
+        args.extend([f"password={surfboard_value(user)}", f"sni={surfboard_value(q.get('sni', host))}"])
+        if q.get("type") == "ws":
+            args.extend(["ws=true", f"ws-path={surfboard_value(q.get('path') or '/')}"])
+            if q.get("host"):
+                args.append(f"ws-headers={surfboard_value('Host:' + q['host'])}")
+        return surfboard_line(name, "trojan", host, port, *args)
+    if scheme == "hysteria2":
+        credential = user or password
+        if not credential:
+            return None
+        args.append(f"password={surfboard_value(credential)}")
+        if q.get("sni"):
+            args.append(f"sni={surfboard_value(q['sni'])}")
+        if q.get("insecure") == "1":
+            args.append("skip-cert-verify=true")
+        if q.get("obfs") == "salamander":
+            obfs_password = q.get("obfs-password") or q.get("obfsParam")
+            if not obfs_password:
+                return None
+            args.append(f"salamander-password={surfboard_value(obfs_password)}")
+        elif q.get("obfs"):
+            return None
+        if q.get("pinSHA256"):
+            args.append(f"server-cert-fingerprint-sha256={surfboard_value(q['pinSHA256'])}")
+        return surfboard_line(name, "hysteria2", host, port, *args)
+    if scheme == "tuic":
+        if not user or not password:
+            return None
+        args.extend([f"uuid={surfboard_value(user)}", f"password={surfboard_value(password)}"])
+        if q.get("alpn"):
+            args.append(f"alpn={surfboard_value(q['alpn'])}")
+        if q.get("sni"):
+            args.append(f"sni={surfboard_value(q['sni'])}")
+        if q.get("insecure") == "1" or q.get("allowInsecure") == "1":
+            args.append("skip-cert-verify=true")
+        return surfboard_line(name, "tuic-v5", host, port, *args)
+    return None
 
 
 def normalize_utls_fingerprint(value: object) -> str:
