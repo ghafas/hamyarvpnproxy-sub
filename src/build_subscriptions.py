@@ -1159,6 +1159,59 @@ def main() -> None:
     )
     (OUTPUT_DIR / "tested.txt").write_text("", encoding="ascii")
 
+    # Surfboard requires Surge-style INI, not Clash YAML or raw share links.
+    surfboard_nodes = []
+    surfboard_names = set()
+    surfboard_skipped = defaultdict(int)
+    for protocol in SCHEMES:
+        for uri in found.get(protocol, []):
+            try:
+                line = uri_to_surfboard(uri)
+            except Exception as exc:
+                print(f"Skipping malformed Surfboard {protocol} URI: {type(exc).__name__}")
+                line = None
+            if line is None:
+                surfboard_skipped[protocol] += 1
+                continue
+            base_name = node_name(uri, urlsplit(uri).hostname or "proxy")
+            unique_name = base_name
+            suffix = 2
+            while unique_name in surfboard_names:
+                unique_name = f"{base_name}-{suffix}"
+                suffix += 1
+            if unique_name != base_name:
+                line = f"{surfboard_value(unique_name)}" + line[line.index(" = "):]
+            surfboard_names.add(unique_name)
+            surfboard_nodes.append((unique_name, line))
+
+    surfboard_lines = [
+        "#!MANAGED-CONFIG https://ghafas.github.io/hamyarvpnproxy-sub/surfboard.conf interval=10800 strict=true",
+        "[General]",
+        "dns-server = system",
+        "proxy-test-url = http://www.gstatic.com/generate_204",
+        "internet-test-url = http://www.gstatic.cn/generate_204",
+        "test-timeout = 5",
+        "",
+        "[Proxy]",
+        *[line for _, line in surfboard_nodes],
+        "",
+        "[Proxy Group]",
+    ]
+    if surfboard_nodes:
+        group_members = ", ".join(surfboard_value(name) for name, _ in surfboard_nodes)
+        surfboard_lines.extend([
+            "Proxy = select, AUTO, " + group_members,
+            "AUTO = url-test, " + group_members + ", url=http://www.gstatic.com/generate_204, interval=300",
+        ])
+    else:
+        surfboard_lines.append("Proxy = select, DIRECT")
+    surfboard_lines.extend(["", "[Rule]", "DOMAIN-SUFFIX,ir,DIRECT", "FINAL,Proxy", ""])
+    (OUTPUT_DIR / "surfboard.conf").write_text("\n".join(surfboard_lines), encoding="utf-8")
+    surfboard_skipped_summary = ", ".join(
+        f"{protocol}={count}" for protocol, count in sorted(surfboard_skipped.items()) if count
+    )
+    print(f"Surfboard profile: {len(surfboard_nodes)} compatible nodes; skipped unsupported: {surfboard_skipped_summary or 'none'}.")
+
     clash_nodes = []
     clash_seen = set()
     clash_names = set()
