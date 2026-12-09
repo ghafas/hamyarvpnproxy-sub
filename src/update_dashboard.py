@@ -135,7 +135,10 @@ def main() -> None:
         + client_panel("Clash / Mihomo", "فایل کامل و خروجی جداگانه برای هر پروتکل", clash_links)
         + client_panel("Sing-box", "فایل JSON کامل و فایل‌های اختصاصی هر پروتکل", singbox_links)
         + client_panel("Xray / v2ray", "فقط لینک‌های VLESS، VMess، Trojan و Shadowsocks", xray_links)
-        + client_panel("Surfboard", "پروفایل اختصاصی Surge؛ فقط پروتکل‌ها و روش‌های انتقال سازگار", link("surfboard.conf", "دانلود پروفایل Surfboard", hint="فرمت Surge با به‌روزرسانی خودکار هر ۳ ساعت"))
+        + client_panel("Surfboard", "پروفایل اختصاصی Surge؛ فقط پروتکل‌ها و روش‌های انتقال سازگار",
+            link("surfboard:///install-config?url=https%3A%2F%2Fghafas.github.io%2Fhamyarvpnproxy-sub%2Fsurfboard.conf", "افزودن مستقیم به Surfboard", hint="باز کردن لینک در برنامه و وارد کردن پروفایل"))
+        + client_panel("دانلود فایل Surfboard", "اگر لینک مستقیم در نسخه برنامه شما باز نشد، فایل را جداگانه وارد کنید.",
+            link("surfboard.conf", "دریافت فایل surfboard.conf", hint="Profiles ← + ← Import from URL یا وارد کردن فایل دانلودشده"))
         + '</div>'
     )
     def app_card(name: str, description: str, repo_url: str, releases_url: str) -> str:
