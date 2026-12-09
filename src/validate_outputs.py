@@ -119,6 +119,24 @@ def main() -> None:
             if not auth or base64.b64encode(decoded_auth).decode("ascii") != auth:
                 raise SystemExit(f"Non-canonical Base64 Hysteria auth in Clash proxy {proxy.get('name')}")
 
+    surfboard_text = (PUBLIC / "surfboard.conf").read_text(encoding="utf-8")
+    if not surfboard_text.startswith("#!MANAGED-CONFIG https://ghafas.github.io/hamyarvpnproxy-sub/surfboard.conf"):
+        raise SystemExit("Surfboard profile is missing its managed-config update header")
+    if "[Proxy]" not in surfboard_text or "[Proxy Group]" not in surfboard_text or "[Rule]" not in surfboard_text:
+        raise SystemExit("Surfboard profile is missing a required Surge section")
+    proxy_section = surfboard_text.split("[Proxy]", 1)[1].split("[Proxy Group]", 1)[0]
+    surfboard_proxy_lines = [line.strip() for line in proxy_section.splitlines() if line.strip() and not line.lstrip().startswith("#")]
+    surfboard_names = [line.split(" = ", 1)[0].strip('"') for line in surfboard_proxy_lines]
+    if len(surfboard_names) != len(set(surfboard_names)):
+        raise SystemExit("Duplicate proxy names in Surfboard profile")
+    surfboard_protocols = {"ss", "vmess", "vless", "trojan", "hysteria2", "tuic-v5", "socks5"}
+    for line in surfboard_proxy_lines:
+        if " = " not in line or len(line.split(" = ", 1)[1].split(",")) < 3:
+            raise SystemExit(f"Malformed Surfboard proxy line: {line[:100]}")
+        protocol = line.split(" = ", 1)[1].split(",", 1)[0].strip()
+        if protocol not in surfboard_protocols:
+            raise SystemExit(f"Unsupported protocol in Surfboard profile: {protocol}")
+
     singbox = json.loads((PUBLIC / "singbox.json").read_text(encoding="utf-8"))
     outbounds = singbox.get("outbounds", [])
     tags = [item.get("tag") for item in outbounds]
