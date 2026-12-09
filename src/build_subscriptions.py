@@ -497,12 +497,14 @@ def uri_to_surfboard(uri: str) -> str | None:
             args.append(f"sni={surfboard_value(sni)}")
         if q.get("alpn"):
             args.append(f"alpn={surfboard_value(q['alpn'])}")
-        if q.get("fp"):
-            args.append(f"client-fingerprint={surfboard_value(q['fp'])}")
         if q.get("flow"):
             args.append(f"flow={surfboard_value(q['flow'])}")
         if q.get("encryption"):
             args.append(f"encryption={surfboard_value(q['encryption'])}")
+        if transport in {"ws", "httpupgrade", "xhttp", "splithttp"} and security == "none" and not q.get("encryption"):
+            return None
+        if transport in {"tcp", "raw"} and security == "none" and not q.get("encryption"):
+            return None
         if transport == "ws":
             args.extend(["ws=true", f"ws-path={surfboard_value(q.get('path') or '/')}"])
             if q.get("host"):
