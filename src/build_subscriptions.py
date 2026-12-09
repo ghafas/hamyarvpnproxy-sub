@@ -1203,10 +1203,10 @@ def main() -> None:
         "[Proxy Group]",
     ]
     if surfboard_nodes:
-        group_members = ", ".join(surfboard_value(name) for name, _ in surfboard_nodes)
+        # Avoid a multi-megabyte single line: Surfboard supports include-all-proxies.
         surfboard_lines.extend([
-            "Proxy = select, AUTO, " + group_members,
-            "AUTO = url-test, " + group_members + ", url=http://www.gstatic.com/generate_204, interval=300",
+            "Proxy = select, AUTO, include-all-proxies=true",
+            "AUTO = url-test, include-all-proxies=true, url=http://www.gstatic.com/generate_204, interval=300",
         ])
     else:
         surfboard_lines.append("Proxy = select, DIRECT")
