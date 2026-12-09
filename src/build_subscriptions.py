@@ -419,7 +419,7 @@ SURFBOARD_SS_CIPHERS = {
 def surfboard_value(value: object) -> str:
     """Quote Surge values when delimiters or whitespace require it."""
     text = str(value)
-    if any(ch in text for ch in ',; "') or "\\" in text:
+    if any(ch in text for ch in ',; ="') or "\\" in text:
         return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
     return text
 
