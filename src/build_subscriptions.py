@@ -504,9 +504,9 @@ def uri_to_surfboard(uri: str) -> str | None:
             args.append(f"flow={surfboard_value(q['flow'])}")
         if q.get("encryption"):
             args.append(f"encryption={surfboard_value(q['encryption'])}")
-        if transport in {"ws", "httpupgrade", "xhttp", "splithttp"} and security == "none" and not q.get("encryption"):
-            return None
-        if transport in {"tcp", "raw"} and security == "none" and not q.get("encryption"):
+        # Surfboard supports plain VLESS transports too. Encryption is only
+        # required for Vision over WS/HTTPUpgrade/XHTTP, not for every node.
+        if q.get("flow", "").startswith("xtls-rprx-vision") and transport in {"ws", "httpupgrade", "xhttp", "splithttp", "grpc"} and not q.get("encryption"):
             return None
         if transport == "ws":
             args.extend(["ws=true", f"ws-path={surfboard_value(q.get('path') or '/')}"])
