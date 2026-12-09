@@ -157,7 +157,7 @@ def node_name(uri: str, host: str) -> str:
         if marker in name:
             name = name.split(marker, 1)[0].strip()
     # Surge/INI proxy names must not contain delimiters, quotes or line breaks.
-    name = re.sub(r'[\\r\\n,;=\\\\"]+', " ", name)
+    name = re.sub(r'[\r\n,;=\\"]+', " ", name)
     name = " ".join(name.split()).strip()
     return (name or host or "proxy")[:80]
 
