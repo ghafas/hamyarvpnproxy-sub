@@ -135,6 +135,7 @@ def main() -> None:
         + client_panel("Clash / Mihomo", "فایل کامل و خروجی جداگانه برای هر پروتکل", clash_links)
         + client_panel("Sing-box", "فایل JSON کامل و فایل‌های اختصاصی هر پروتکل", singbox_links)
         + client_panel("Xray / v2ray", "فقط لینک‌های VLESS، VMess، Trojan و Shadowsocks", xray_links)
+        + client_panel("Surfboard", "پروفایل اختصاصی Surge؛ فقط پروتکل‌ها و روش‌های انتقال سازگار", link("surfboard.conf", "دانلود پروفایل Surfboard", hint="فرمت Surge با به‌روزرسانی خودکار هر ۳ ساعت"))
         + '</div>'
     )
     def app_card(name: str, description: str, repo_url: str, releases_url: str) -> str:
@@ -163,6 +164,7 @@ def main() -> None:
         app_card("FlClash", "کلاینت چندسکویی مبتنی بر Mihomo با رابط کاربری ساده.", "https://github.com/chen08209/FlClash", "https://github.com/chen08209/FlClash/releases"),
         app_card("Karing", "کلاینت چندسکویی با پشتیبانی از پروفایل‌ها و قوانین مسیریابی.", "https://github.com/KaringX/karing", "https://github.com/KaringX/karing/releases"),
         app_card("Exclave", "کلاینت اندرویدی مبتنی بر هسته‌های پراکسی؛ گزینه جایگزین برای کاربران حرفه‌ای.", "https://github.com/ExclaveNetwork/Exclave", "https://github.com/ExclaveNetwork/Exclave/releases"),
+        app_card("Surfboard", "کلاینت اندرویدی با فرمت Surge؛ مناسب پروفایل اختصاصی surfboard.conf همیار.", "https://github.com/getsurfboard/surfboard", "https://github.com/getsurfboard/surfboard/releases"),
     ])
     desktop_apps = "".join([
         app_card("v2rayN", "کلاینت ویندوز برای اشتراک‌های VLESS، VMess، Trojan و موارد سازگار.", "https://github.com/2dust/v2rayN", "https://github.com/2dust/v2rayN/releases"),
