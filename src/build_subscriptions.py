@@ -48,8 +48,46 @@ def sanitize_control_chars(value):
     return value
 
 
+CONFIG_REMARK = "@HamyarVpnProxy"
+
+
 def clean_uri(value: str) -> str:
     return value.rstrip(TRAILING)
+
+
+def rename_uri(uri: str) -> str:
+    """Replace source remarks with the project channel name without changing connection settings."""
+    scheme = protocol_of(uri)
+    if scheme == "vmess":
+        try:
+            prefix, payload = uri.split("://", 1)
+            encoded, _, _old_fragment = payload.partition("#")
+            data = json.loads(decode_b64(encoded))
+            if isinstance(data, dict):
+                data["ps"] = CONFIG_REMARK
+                encoded = base64.b64encode(
+                    json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+                ).decode("ascii").rstrip("=")
+                uri = f"{prefix}://{encoded}"
+        except (ValueError, TypeError, UnicodeError, json.JSONDecodeError):
+            pass
+    elif scheme == "ssr":
+        try:
+            prefix, payload = uri.split("://", 1)
+            encoded, separator, fragment = payload.partition("#")
+            decoded = decode_b64(encoded)
+            core, query_separator, query = decoded.partition("/?")
+            if query_separator:
+                params = parse_qsl(query, keep_blank_values=True)
+                params = [(key, value) for key, value in params if key != "remarks"]
+                params.append(("remarks", base64.urlsafe_b64encode(CONFIG_REMARK.encode()).decode().rstrip("=")))
+                decoded = core + "/?" + urlencode(params)
+            encoded = base64.urlsafe_b64encode(decoded.encode()).decode().rstrip("=")
+            uri = f"{prefix}://{encoded}"
+        except (ValueError, TypeError, UnicodeError):
+            pass
+    parts = urlsplit(uri)
+    return urlunsplit(parts._replace(fragment=quote(CONFIG_REMARK, safe="@")))
 
 
 def protocol_of(uri: str) -> str | None:
@@ -150,6 +188,7 @@ def decode_b64(value: str) -> str:
 
 
 def node_name(uri: str, host: str) -> str:
+    return CONFIG_REMARK
     fragment = urlsplit(uri).fragment
     name = unquote(fragment).splitlines()[0].strip() if fragment else host
     # Some source posts accidentally concatenate the next URI into a fragment.
@@ -880,7 +919,7 @@ def fetch_external_feed(session: requests.Session, url: str) -> list[str]:
     text = max(candidates, key=lambda value: sum(value.lower().count(f"{scheme}://") for scheme in SCHEMES))
     found, seen = [], set()
     for raw in URI_RE.findall(text):
-        uri = clean_uri(raw)
+        uri = rename_uri(clean_uri(raw))
         protocol = protocol_of(uri)
         if protocol and uri not in seen and plausible_uri(uri):
             seen.add(uri)
@@ -1021,7 +1060,7 @@ def main() -> None:
             pages += 1
             channel_pages += 1
             for raw_uri in URI_RE.findall(page_text):
-                uri = clean_uri(raw_uri)
+                uri = rename_uri(clean_uri(raw_uri))
                 protocol = protocol_of(uri)
                 if not protocol or uri in channel_seen[protocol] or not plausible_uri(uri):
                     continue
@@ -1084,7 +1123,7 @@ def main() -> None:
             print(f"Previous {protocol} cache is invalid; ignoring it.")
             continue
         for line in cached_text.splitlines():
-            uri = line.strip()
+            uri = rename_uri(line.strip())
             if protocol_of(uri) == protocol and plausible_uri(uri) and uri not in previous_found[protocol]:
                 previous_found[protocol].append(uri)
     per_channel["PreviousPublished"] = previous_found
