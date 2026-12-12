@@ -189,16 +189,6 @@ def decode_b64(value: str) -> str:
 
 def node_name(uri: str, host: str) -> str:
     return CONFIG_REMARK
-    fragment = urlsplit(uri).fragment
-    name = unquote(fragment).splitlines()[0].strip() if fragment else host
-    # Some source posts accidentally concatenate the next URI into a fragment.
-    for marker in ("://",):
-        if marker in name:
-            name = name.split(marker, 1)[0].strip()
-    # Surge/INI proxy names must not contain delimiters, quotes or line breaks.
-    name = re.sub(r'[\r\n,;=\\"]+', " ", name)
-    name = " ".join(name.split()).strip()
-    return (name or host or "proxy")[:80]
 
 
 def query_options(parts):
