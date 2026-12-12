@@ -860,6 +860,7 @@ XRAY_CONFIG_TOOLKIT_URL = "https://raw.githubusercontent.com/wuqb2i4f/xray-confi
 NIREVIL_SSTIME_URL = "https://raw.githubusercontent.com/NiREvil/vless/main/sub/SSTime"
 HAMEDP71_URL = "https://raw.githubusercontent.com/hamedp-71/Sub_Checker_Creator/refs/heads/main/final.txt"
 SHADOWS_BACK_URL = "https://shadows-back.pages.dev/"
+LANTERN_WORKER_URL = "https://lantern.darkpx.workers.dev/sub"
 
 
 def fetch_external_feed(session: requests.Session, url: str) -> list[str]:
@@ -1053,6 +1054,7 @@ def main() -> None:
         ("NiREvilSSTime", NIREVIL_SSTIME_URL),
         ("SubCheckerCreator", HAMEDP71_URL),
         ("ShadowsBack", SHADOWS_BACK_URL),
+        ("LanternWorker", LANTERN_WORKER_URL),
     ):
         try:
             external_items = fetch_external_feed(session, source_url)
@@ -1092,7 +1094,7 @@ def main() -> None:
     found: dict[str, list[str]] = defaultdict(list)
     seen: dict[str, set[str]] = defaultdict(set)
     for protocol in SCHEMES:
-        source_lists = [per_channel[channel].get(protocol, []) for channel in (*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "PreviousPublished")]
+        source_lists = [per_channel[channel].get(protocol, []) for channel in (*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "SubCheckerCreator", "ShadowsBack", "LanternWorker", "PreviousPublished")]
         max_source_count = max((len(items) for items in source_lists), default=0)
         for index in range(max_source_count):
             for items in source_lists:
