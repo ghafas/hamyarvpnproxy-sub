@@ -858,6 +858,8 @@ PATTERNIHA_URL = "https://raw.githubusercontent.com/patterniha/Free-Configs/main
 KIZYAK_URL = "https://raw.githubusercontent.com/Maskkost93/kizyak-vpn-4.0/refs/heads/main/kizyakbeta8.txt"
 XRAY_CONFIG_TOOLKIT_URL = "https://raw.githubusercontent.com/wuqb2i4f/xray-config-toolkit/main/output/base64/mix-uri"
 NIREVIL_SSTIME_URL = "https://raw.githubusercontent.com/NiREvil/vless/main/sub/SSTime"
+HAMEDP71_URL = "https://raw.githubusercontent.com/hamedp-71/Sub_Checker_Creator/refs/heads/main/final.txt"
+SHADOWS_BACK_URL = "https://shadows-back.pages.dev/"
 
 
 def fetch_external_feed(session: requests.Session, url: str) -> list[str]:
@@ -1049,6 +1051,8 @@ def main() -> None:
         ("Kizyak", KIZYAK_URL),
         ("XrayConfigToolkit", XRAY_CONFIG_TOOLKIT_URL),
         ("NiREvilSSTime", NIREVIL_SSTIME_URL),
+        ("SubCheckerCreator", HAMEDP71_URL),
+        ("ShadowsBack", SHADOWS_BACK_URL),
     ):
         try:
             external_items = fetch_external_feed(session, source_url)
@@ -1325,10 +1329,10 @@ def main() -> None:
     # Structural collection health; live verification is reported separately.
     build_health = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "sources": [*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "PreviousPublished"],
+        "sources": [*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "SubCheckerCreator", "ShadowsBack", "PreviousPublished"],
         "protocol_counts": {p: len(found.get(p, [])) for p in SCHEMES},
         "total_unique_structurally_valid": sum(len(found.get(p, [])) for p in SCHEMES),
-        "duplicates_removed": {p: sum(len(per_channel[source].get(p, [])) for source in (*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "PreviousPublished")) - len(found.get(p, [])) for p in SCHEMES},
+        "duplicates_removed": {p: sum(len(per_channel[source].get(p, [])) for source in (*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "SubCheckerCreator", "ShadowsBack", "PreviousPublished")) - len(found.get(p, [])) for p in SCHEMES},
         "max_per_protocol": MAX_PER_PROTOCOL,
         "live_verified": False,
     }
@@ -1378,7 +1382,7 @@ def main() -> None:
 <a href="tested.txt">Real-transfer-tested · Base64 (populated after speed-test job)</a>
 <a href="tested-plain.txt">Real-transfer-tested · Plain text</a>
 <ul>{links}</ul>
-<p>Sources: <a href="https://t.me/SOSkeyNET">@SOSkeyNET</a> · <a href="https://t.me/meliproxyy">@meliproxyy</a> · <a href="https://t.me/persianvpnhub">@persianvpnhub</a> · <a href="https://t.me/oneclickvpnkeys">@oneclickvpnkeys</a> · <a href="https://t.me/VPNBaz">@VPNBaz</a> · <a href="https://t.me/surfboardv2ray">@surfboardv2ray</a> · <a href="https://raw.githubusercontent.com/patterniha/Free-Configs/main/configs.txt">Patterniha</a> · <a href="https://raw.githubusercontent.com/Maskkost93/kizyak-vpn-4.0/refs/heads/main/kizyakbeta8.txt">Kizyak</a> · <a href="https://raw.githubusercontent.com/wuqb2i4f/xray-config-toolkit/main/output/base64/mix-uri">Xray Config Toolkit</a> · <a href="https://raw.githubusercontent.com/NiREvil/vless/main/sub/SSTime">NiREvil SSTime</a></p>
+<p>Sources: <a href="https://t.me/SOSkeyNET">@SOSkeyNET</a> · <a href="https://t.me/meliproxyy">@meliproxyy</a> · <a href="https://t.me/persianvpnhub">@persianvpnhub</a> · <a href="https://t.me/oneclickvpnkeys">@oneclickvpnkeys</a> · <a href="https://t.me/VPNBaz">@VPNBaz</a> · <a href="https://t.me/surfboardv2ray">@surfboardv2ray</a> · <a href="https://raw.githubusercontent.com/patterniha/Free-Configs/main/configs.txt">Patterniha</a> · <a href="https://raw.githubusercontent.com/Maskkost93/kizyak-vpn-4.0/refs/heads/main/kizyakbeta8.txt">Kizyak</a> · <a href="https://raw.githubusercontent.com/wuqb2i4f/xray-config-toolkit/main/output/base64/mix-uri">Xray Config Toolkit</a> · <a href="https://raw.githubusercontent.com/NiREvil/vless/main/sub/SSTime">NiREvil SSTime</a> · <a href="https://raw.githubusercontent.com/hamedp-71/Sub_Checker_Creator/refs/heads/main/final.txt">Sub Checker Creator</a> · <a href="https://shadows-back.pages.dev/">Shadows Back</a></p>
 </html>""", encoding="utf-8")
     counts = ", ".join(f"{p}={len(found.get(p, []))}" for p in SCHEMES)
     skipped = ", ".join(f"{p}={n}" for p, n in sorted(clash_skipped.items()) if n)
