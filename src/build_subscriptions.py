@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import json
 import re
+import socket
 import time
 import unicodedata
 from collections import defaultdict
@@ -49,6 +50,74 @@ def sanitize_control_chars(value):
 
 
 CONFIG_REMARK = "@HamyarVpnProxy"
+COUNTRY_FLAGS: dict[str, str] = {}
+
+
+def server_host(uri: str) -> str | None:
+    """Extract the actual proxy endpoint host from a supported share URI."""
+    scheme = protocol_of(uri)
+    try:
+        if scheme == "vmess":
+            payload = uri.split("://", 1)[1].split("#", 1)[0]
+            data = json.loads(decode_b64(payload))
+            return str(data.get("add") or "").strip() or None
+        if scheme == "ss":
+            node = parse_ss(uri)
+            return str(node.get("server") or "") if node else None
+        if scheme == "ssr":
+            decoded = decode_b64(uri.split("://", 1)[1].split("#", 1)[0])
+            return decoded.split("/?", 1)[0].split(":")[0] or None
+        return urlsplit(uri).hostname
+    except (ValueError, TypeError, KeyError, UnicodeError, json.JSONDecodeError):
+        return None
+
+
+def resolve_public_ip(host: str) -> str | None:
+    """Resolve a hostname and ignore private, loopback and reserved addresses."""
+    import ipaddress
+    try:
+        for item in socket.getaddrinfo(host, None, type=socket.SOCK_STREAM):
+            address = item[4][0].split("%", 1)[0]
+            ip = ipaddress.ip_address(address)
+            if ip.is_global:
+                return str(ip)
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def lookup_country_flags(uris: list[str]) -> dict[str, str]:
+    """Batch geolocate endpoint IPs and convert country codes to flag emoji."""
+    hosts = {host for uri in uris if (host := server_host(uri))}
+    ip_to_hosts: dict[str, set[str]] = defaultdict(set)
+    for host in hosts:
+        ip = resolve_public_ip(host)
+        if ip:
+            ip_to_hosts[ip].add(host)
+    ips = list(ip_to_hosts)
+    result: dict[str, str] = {}
+    # ip-api's batch endpoint accepts up to 100 IPs per request.
+    for start in range(0, len(ips), 100):
+        batch = ips[start:start + 100]
+        try:
+            response = requests.post(
+                "http://ip-api.com/batch?fields=status,query,countryCode",
+                json=[{"query": ip} for ip in batch], timeout=20,
+            )
+            response.raise_for_status()
+            rows = response.json()
+            for row in rows if isinstance(rows, list) else []:
+                if row.get("status") != "success":
+                    continue
+                code = str(row.get("countryCode") or "").upper()
+                if len(code) != 2 or not code.isalpha():
+                    continue
+                flag = "".join(chr(0x1F1E6 + ord(ch) - ord("A")) for ch in code)
+                for host in ip_to_hosts.get(str(row.get("query")), ()):
+                    result[host] = flag
+        except (requests.RequestException, ValueError, TypeError) as exc:
+            print(f"Country lookup batch failed; keeping unflagged names: {type(exc).__name__}")
+    return result
 
 
 def clean_uri(value: str) -> str:
@@ -56,15 +125,17 @@ def clean_uri(value: str) -> str:
 
 
 def rename_uri(uri: str) -> str:
-    """Replace source remarks with the project channel name without changing connection settings."""
+    """Replace source remarks with country flag + project channel without changing connection settings."""
     scheme = protocol_of(uri)
+    host = server_host(uri)
+    remark = f"{COUNTRY_FLAGS[host]} {CONFIG_REMARK}" if host in COUNTRY_FLAGS else CONFIG_REMARK
     if scheme == "vmess":
         try:
             prefix, payload = uri.split("://", 1)
             encoded, _, _old_fragment = payload.partition("#")
             data = json.loads(decode_b64(encoded))
             if isinstance(data, dict):
-                data["ps"] = CONFIG_REMARK
+                data["ps"] = remark
                 encoded = base64.b64encode(
                     json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
                 ).decode("ascii").rstrip("=")
@@ -80,14 +151,14 @@ def rename_uri(uri: str) -> str:
             if query_separator:
                 params = parse_qsl(query, keep_blank_values=True)
                 params = [(key, value) for key, value in params if key != "remarks"]
-                params.append(("remarks", base64.urlsafe_b64encode(CONFIG_REMARK.encode()).decode().rstrip("=")))
+                params.append(("remarks", base64.urlsafe_b64encode(remark.encode()).decode().rstrip("=")))
                 decoded = core + "/?" + urlencode(params)
             encoded = base64.urlsafe_b64encode(decoded.encode()).decode().rstrip("=")
             uri = f"{prefix}://{encoded}"
         except (ValueError, TypeError, UnicodeError):
             pass
     parts = urlsplit(uri)
-    return urlunsplit(parts._replace(fragment=quote(CONFIG_REMARK, safe="@")))
+    return urlunsplit(parts._replace(fragment=quote(remark, safe="@")))
 
 
 def protocol_of(uri: str) -> str | None:
@@ -188,7 +259,8 @@ def decode_b64(value: str) -> str:
 
 
 def node_name(uri: str, host: str) -> str:
-    return CONFIG_REMARK
+    flag = COUNTRY_FLAGS.get(host)
+    return f"{flag} {CONFIG_REMARK}" if flag else CONFIG_REMARK
 
 
 def query_options(parts):
@@ -1138,6 +1210,12 @@ def main() -> None:
                     break
             if len(found[protocol]) >= MAX_PER_PROTOCOL:
                 break
+
+    # Determine each proxy endpoint's country once, then apply the flag to all exported formats.
+    all_found_uris = [uri for protocol in SCHEMES for uri in found.get(protocol, [])]
+    COUNTRY_FLAGS.update(lookup_country_flags(all_found_uris))
+    for protocol in SCHEMES:
+        found[protocol] = [rename_uri(uri) for uri in found.get(protocol, [])]
 
     for protocol in SCHEMES:
         protocol_items = found.get(protocol, [])
