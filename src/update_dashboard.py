@@ -362,7 +362,12 @@ html[data-theme="light"] .theme-select{{background:#fff}}
     const lines = raw.split(/\\r?\\n/).filter(line => line.trim());
     const flagPattern = /[\\u{1F1E6}-\\u{1F1FF}]{{2}}/u;
     lines.forEach(line => {{
-      const match = line.match(flagPattern);
+      let remark = line;
+      const hashAt = line.indexOf("#");
+      if (hashAt >= 0) {{
+        try {{ remark = decodeURIComponent(line.slice(hashAt + 1)); }} catch (_) {{}}
+      }}
+      const match = remark.match(flagPattern);
       if (!match) return;
       const code = Array.from(match[0]).map(ch => String.fromCharCode(ch.codePointAt(0)-0x1F1E6+65)).join("");
       if (!/^[A-Z]{{2}}$/.test(code)) return;
