@@ -246,6 +246,7 @@ h2{{font-size:18px;margin:0}}.section-note{{font-size:12px;color:var(--muted)}}
 .link-card:hover{{background:var(--panel2);border-color:#39728c;text-decoration:none;transform:translateY(-2px);box-shadow:0 8px 18px #02081724}}
 .link-card>span:first-child{{font-weight:700;color:var(--text);padding-left:45px}}
 .link-card small{{font-size:11px;color:var(--muted)}}.count{{position:absolute;left:12px;top:11px;font-size:12px;color:#a5e5ff;background:#12354a;padding:1px 8px;border-radius:20px;direction:ltr}}
+.country-panel{{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px}}.country-panel label{{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}}.country-controls{{display:flex;gap:10px;flex-wrap:wrap}}.country-controls select{{flex:1;min-width:190px;font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}}.country-download{{display:inline-flex;align-items:center;justify-content:center;background:#075985;color:#fff;border-radius:10px;padding:9px 14px;font-weight:700;font-size:13px}}.country-download[aria-disabled="true"]{{opacity:.45;pointer-events:none}}
 .table-wrap{{overflow-x:auto;border:1px solid var(--line);border-radius:13px;background:var(--panel)}}
 table{{width:100%;border-collapse:collapse;min-width:500px}}th,td{{padding:10px 13px;text-align:right;border-bottom:1px solid var(--line)}}th{{font-size:12px;color:var(--muted);background:#172438}}td{{font-size:13px}}tr:last-child td{{border-bottom:0}}
 .chips{{display:flex;flex-wrap:wrap;gap:7px}}.chip{{background:#172438;border:1px solid var(--line);color:#bac9dc;border-radius:30px;padding:3px 10px;font-size:11px}}
@@ -295,6 +296,18 @@ html[data-theme="light"] .theme-select{{background:#fff}}
  <div class="grid">{generic_links}</div>
 </section>
 
+<section class="section" id="country-search">
+ <div class="section-head"><h2>جستجوی کانفیگ بر اساس کشور</h2><span class="section-note">بر اساس پرچم کشور درج‌شده در نام کانفیگ‌ها</span></div>
+ <div class="country-panel">
+  <label for="country-choice">کشور سرور</label>
+  <div class="country-controls">
+   <select id="country-choice" aria-label="انتخاب کشور"><option value="">در حال دریافت کانفیگ‌ها…</option></select>
+   <a id="country-download" class="country-download" href="#" aria-disabled="true" download="hamyar-country-configs.txt">دریافت کانفیگ‌های این کشور</a>
+  </div>
+  <p id="country-result" class="section-note" aria-live="polite">در حال بررسی کشور کانفیگ‌ها…</p>
+ </div>
+</section>
+
 <section class="section">
  <div class="section-head"><h2>خروجی‌های تست</h2><span class="section-note">نتایج مستقل از ساب اصلی</span></div>
  <div class="grid">{test_links}</div>
@@ -335,6 +348,59 @@ html[data-theme="light"] .theme-select{{background:#fff}}
 </footer>
 </main>
 <script>
+(function(){{
+  const select = document.getElementById("country-choice");
+  const download = document.getElementById("country-download");
+  const result = document.getElementById("country-result");
+  const names = {{US:"آمریکا",GB:"بریتانیا",DE:"آلمان",NL:"هلند",FR:"فرانسه",CA:"کانادا",SG:"سنگاپور",JP:"ژاپن",KR:"کره جنوبی",HK:"هنگ‌کنگ",TW:"تایوان",TR:"ترکیه",IR:"ایران",RU:"روسیه",FI:"فنلاند",SE:"سوئد",NO:"نروژ",CH:"سوئیس",IT:"ایتالیا",ES:"اسپانیا",PL:"لهستان",RO:"رومانی",CZ:"جمهوری چک",AT:"اتریش",BE:"بلژیک",UA:"اوکراین",IN:"هند",BR:"برزیل",AU:"استرالیا",AE:"امارات",ID:"اندونزی",TH:"تایلند",VN:"ویتنام",MY:"مالزی",PH:"فیلیپین",KZ:"قزاقستان",GE:"گرجستان",AM:"ارمنستان",AZ:"آذربایجان",IL:"اسرائیل",SA:"عربستان",MX:"مکزیک",AR:"آرژانتین",ZA:"آفریقای جنوبی",IS:"ایسلند",LU:"لوکزامبورگ",GR:"یونان",PT:"پرتغال",BG:"بلغارستان",HR:"کرواسی",RS:"صربستان",SK:"اسلواکی",DK:"دانمارک",IE:"ایرلند",NZ:"نیوزیلند"}};
+  let groups = new Map();
+  let objectUrl = null;
+  fetch("all-plain.txt", {{cache:"no-store"}}).then(r => {{
+    if (!r.ok) throw new Error("subscription unavailable");
+    return r.text();
+  }}).then(raw => {{
+    const lines = raw.split(/\\r?\\n/).filter(line => line.trim());
+    const flagPattern = /[\\u{1F1E6}-\\u{1F1FF}]{{2}}/u;
+    lines.forEach(line => {{
+      const match = line.match(flagPattern);
+      if (!match) return;
+      const code = Array.from(match[0]).map(ch => String.fromCharCode(ch.codePointAt(0)-0x1F1E6+65)).join("");
+      if (!/^[A-Z]{{2}}$/.test(code)) return;
+      if (!groups.has(code)) groups.set(code, []);
+      groups.get(code).push(line);
+    }});
+    select.innerHTML = '<option value="">انتخاب کشور…</option>';
+    Array.from(groups.keys()).sort((a,b) => groups.get(b).length-groups.get(a).length || a.localeCompare(b)).forEach(code => {{
+      const option = document.createElement("option");
+      option.value = code;
+      option.textContent = code + " · " + (names[code] || code) + " · " + groups.get(code).length.toLocaleString("fa-IR") + " کانفیگ";
+      select.appendChild(option);
+    }});
+    const total = Array.from(groups.values()).reduce((sum, items) => sum + items.length, 0);
+    result.textContent = groups.size.toLocaleString("fa-IR") + " کشور شناسایی شد · " + total.toLocaleString("fa-IR") + " کانفیگ دارای کشور";
+  }}).catch(() => {{
+    select.innerHTML = '<option value="">فهرست کانفیگ‌ها در دسترس نیست</option>';
+    result.textContent = "بارگذاری ساب ناموفق بود؛ پس از بروزرسانی صفحه دوباره تلاش کنید.";
+  }});
+  select.addEventListener("change", function() {{
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = null;
+    if (!this.value || !groups.has(this.value)) {{
+      download.href = "#";
+      download.setAttribute("aria-disabled", "true");
+      result.textContent = "برای فیلتر کانفیگ‌ها یک کشور انتخاب کنید.";
+      return;
+    }}
+    const items = groups.get(this.value);
+    const blob = new Blob([items.join("\\n") + "\\n"], {{type:"text/plain;charset=utf-8"}});
+    objectUrl = URL.createObjectURL(blob);
+    download.href = objectUrl;
+    download.download = "hamyar-" + this.value.toLowerCase() + "-configs.txt";
+    download.setAttribute("aria-disabled", "false");
+    result.textContent = items.length.toLocaleString("fa-IR") + " کانفیگ از " + (names[this.value] || this.value) + " آماده دریافت است.";
+  }});
+}})();
+
 (function(){{
   const key = "hamyar-dashboard-theme";
   const selector = document.getElementById("theme-choice");
