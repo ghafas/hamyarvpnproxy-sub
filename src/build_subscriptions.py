@@ -1103,6 +1103,23 @@ def make_clash(items: list[str]) -> tuple[str, int]:
            'rules': ['MATCH,PROXY']}
     return yaml.safe_dump(cfg, allow_unicode=True, sort_keys=False), len(nodes)
 
+def connection_fingerprint(uri: str) -> str:
+    """Identify the actual connection, ignoring source remarks and URI formatting.
+
+    The normalized Sing-box outbound captures protocol, endpoint, credentials,
+    TLS/Reality, transport and protocol-specific options. If parsing is not
+    possible, fall back to the exact URI so distinct unknown forms are retained.
+    """
+    try:
+        node = uri_to_singbox(uri)
+        if node is not None:
+            node.pop("tag", None)
+            return json.dumps(node, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    except (ValueError, TypeError, KeyError, UnicodeError, json.JSONDecodeError):
+        pass
+    return "uri:" + uri
+
+
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     session = requests.Session()
@@ -1204,17 +1221,27 @@ def main() -> None:
     # enforcing the final cap only after every channel has been collected.
     found: dict[str, list[str]] = defaultdict(list)
     seen: dict[str, set[str]] = defaultdict(set)
+    duplicates_removed: dict[str, int] = defaultdict(int)
+    source_order = (*CHANNELS, "GitHub-Radikal-Top100", "GitHub-Radikal-Verified",
+                    "GitHub-Morpheus-Lite", "GitHub-Nexus-Light", "OpenProxyList",
+                    "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit",
+                    "NiREvilSSTime", "SubCheckerCreator", "ShadowsBack",
+                    "LanternWorker", "PreviousPublished")
     for protocol in SCHEMES:
-        source_lists = [per_channel[channel].get(protocol, []) for channel in (*CHANNELS, "GitHub-Radikal-Top100", "GitHub-Radikal-Verified", "GitHub-Morpheus-Lite", "GitHub-Nexus-Light", "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "SubCheckerCreator", "ShadowsBack", "LanternWorker", "PreviousPublished")]
+        source_lists = [per_channel[channel].get(protocol, []) for channel in source_order]
         max_source_count = max((len(items) for items in source_lists), default=0)
         for index in range(max_source_count):
             for items in source_lists:
                 if index >= len(items):
                     continue
                 uri = items[index]
-                if uri in seen[protocol]:
+                # URI-level comparison misses nodes whose only differences are
+                # remarks, query ordering, percent-encoding or equivalent syntax.
+                fingerprint = connection_fingerprint(uri)
+                if fingerprint in seen[protocol]:
+                    duplicates_removed[protocol] += 1
                     continue
-                seen[protocol].add(uri)
+                seen[protocol].add(fingerprint)
                 found[protocol].append(uri)
                 if len(found[protocol]) >= MAX_PER_PROTOCOL:
                     break
@@ -1451,7 +1478,7 @@ def main() -> None:
         "sources": [*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "SubCheckerCreator", "ShadowsBack", "PreviousPublished"],
         "protocol_counts": {p: len(found.get(p, [])) for p in SCHEMES},
         "total_unique_structurally_valid": sum(len(found.get(p, [])) for p in SCHEMES),
-        "duplicates_removed": {p: sum(len(per_channel[source].get(p, [])) for source in (*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "SubCheckerCreator", "ShadowsBack", "PreviousPublished")) - len(found.get(p, [])) for p in SCHEMES},
+        "duplicates_removed": {p: duplicates_removed.get(p, 0) for p in SCHEMES},
         "max_per_protocol": MAX_PER_PROTOCOL,
         "live_verified": False,
     }
