@@ -963,6 +963,12 @@ HAMEDP71_URL = "https://raw.githubusercontent.com/hamedp-71/Sub_Checker_Creator/
 SHADOWS_BACK_URL = "https://shadows-back.pages.dev/"
 LANTERN_WORKER_URL = "https://lantern.darkpx.workers.dev/sub"
 
+# Public GitHub feeds selected for recent updates, popularity and curated/verified output.
+RADIKAL_VERIFIED_URL = "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt"
+RADIKAL_TOP100_URL = "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt"
+MORPHEUS_LITE_URL = "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/lite.txt"
+NEXUS_LIGHT_URL = "https://raw.githubusercontent.com/ninjastrikers/nexus-nodes/main/configs/light.txt"
+
 
 def fetch_external_feed(session: requests.Session, url: str) -> list[str]:
     """Fetch a public raw share-link feed; tolerate plain text or Base64 lists."""
@@ -1156,6 +1162,10 @@ def main() -> None:
         ("SubCheckerCreator", HAMEDP71_URL),
         ("ShadowsBack", SHADOWS_BACK_URL),
         ("LanternWorker", LANTERN_WORKER_URL),
+        ("GitHub-Radikal-Verified", RADIKAL_VERIFIED_URL),
+        ("GitHub-Radikal-Top100", RADIKAL_TOP100_URL),
+        ("GitHub-Morpheus-Lite", MORPHEUS_LITE_URL),
+        ("GitHub-Nexus-Light", NEXUS_LIGHT_URL),
     ):
         try:
             external_items = fetch_external_feed(session, source_url)
@@ -1195,7 +1205,7 @@ def main() -> None:
     found: dict[str, list[str]] = defaultdict(list)
     seen: dict[str, set[str]] = defaultdict(set)
     for protocol in SCHEMES:
-        source_lists = [per_channel[channel].get(protocol, []) for channel in (*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "SubCheckerCreator", "ShadowsBack", "LanternWorker", "PreviousPublished")]
+        source_lists = [per_channel[channel].get(protocol, []) for channel in (*CHANNELS, "GitHub-Radikal-Top100", "GitHub-Radikal-Verified", "GitHub-Morpheus-Lite", "GitHub-Nexus-Light", "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "SubCheckerCreator", "ShadowsBack", "LanternWorker", "PreviousPublished")]
         max_source_count = max((len(items) for items in source_lists), default=0)
         for index in range(max_source_count):
             for items in source_lists:
