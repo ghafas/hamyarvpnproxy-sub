@@ -54,9 +54,11 @@ def read_plain_count(name: str) -> int:
 def link(name: str, label: str, count: int | None = None, hint: str = "") -> str:
     suffix = f'<span class="count">{count:,}</span>' if count is not None else ""
     description = f'<small>{html.escape(hint)}</small>' if hint else ""
+    safe_name = html.escape(name, quote=True)
     return (
-        f'<a class="link-card" href="{html.escape(name, quote=True)}">'
+        f'<div class="link-share-wrap"><a class="link-card" href="{safe_name}">'
         f'<span>{html.escape(label)}</span>{suffix}{description}</a>'
+        f'<button type="button" class="qr-share" data-qr-href="{safe_name}" data-qr-title="{html.escape(label, quote=True)}">QR</button></div>'
     )
 
 
@@ -243,7 +245,7 @@ h2{{font-size:18px;margin:0}}.section-note{{font-size:12px;color:var(--muted)}}
 .client-links{{padding:0 16px 16px;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .client-panel .grid{{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .link-card{{position:relative;display:flex;flex-direction:column;gap:3px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}}
-.link-card:hover{{background:var(--panel2);border-color:#39728c;text-decoration:none;transform:translateY(-2px);box-shadow:0 8px 18px #02081724}}
+.link-card:hover{{background:var(--panel2);border-color:#39728c;text-decoration:none;transform:translateY(-2px);box-shadow:0 8px 18px #02081724}}.link-share-wrap{{position:relative;min-width:0}}.link-share-wrap>.link-card{{height:100%;padding-left:54px}}.qr-share{{position:absolute;left:8px;top:8px;border:1px solid var(--line);background:var(--panel2);color:var(--link);border-radius:8px;padding:4px 7px;font:700 11px Vazirmatn,Tahoma;cursor:pointer}}.qr-modal{{position:fixed;inset:0;z-index:1000;background:#020817cc;display:none;align-items:center;justify-content:center;padding:16px}}.qr-modal.open{{display:flex}}.qr-box{{width:min(100%,440px);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}}.qr-code{{display:grid;place-items:center;min-height:220px;background:#fff;border-radius:12px;padding:12px;margin:12px auto;max-width:260px}}.qr-actions{{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}}.qr-actions button,.qr-actions label{{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:8px 11px;font:inherit;font-size:12px;cursor:pointer}}.qr-value{{width:100%;min-height:68px;direction:ltr;text-align:left;overflow-wrap:anywhere;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px;color:var(--text)}}
 .link-card>span:first-child{{font-weight:700;color:var(--text);padding-left:45px}}
 .link-card small{{font-size:11px;color:var(--muted)}}.count{{position:absolute;left:12px;top:11px;font-size:12px;color:#a5e5ff;background:#12354a;padding:1px 8px;border-radius:20px;direction:ltr}}
 .country-panel{{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px}}.country-panel label{{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}}.country-controls{{display:flex;gap:10px;flex-wrap:wrap}}.country-controls select{{flex:1;min-width:190px;font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}}.country-download{{display:inline-flex;align-items:center;justify-content:center;background:#075985;color:#fff;border-radius:10px;padding:9px 14px;font-weight:700;font-size:13px}}.country-download[aria-disabled="true"]{{opacity:.45;pointer-events:none}}
@@ -276,7 +278,7 @@ html[data-theme="light"] .theme-select{{background:#fff}}
 <main>
 <header>
  <div class="brand"><div class="logo">H</div><div><h1>همیار وی‌پی‌ان پروکسی</h1><p class="subtitle">اشتراک‌های عمومی، آمار جمع‌آوری و سنجش کیفیت کانفیگ‌ها</p></div></div>
- <div class="header-actions"><label class="section-note" for="theme-choice">قالب</label><select id="theme-choice" class="theme-select" aria-label="انتخاب قالب"><option value="dark">تاریک</option><option value="light">روشن</option><option value="system">مطابق دستگاه</option></select><span class="status">● داشبورد آمار واقعی</span></div>
+ <div class="header-actions"><button type="button" id="qr-scan-open" class="qr-share" style="position:static">اسکن QR</button><label class="section-note" for="theme-choice">قالب</label><select id="theme-choice" class="theme-select" aria-label="انتخاب قالب"><option value="dark">تاریک</option><option value="light">روشن</option><option value="system">مطابق دستگاه</option></select><span class="status">● داشبورد آمار واقعی</span></div>
 </header>
 
 <section class="stats" aria-label="آمار کلی">
@@ -346,6 +348,7 @@ html[data-theme="light"] .theme-select{{background:#fff}}
  </div>
  <p>سرعت‌ها روی سرور GitHub Actions اندازه‌گیری می‌شوند و لزوماً سرعت اینترنت اپراتور یا دستگاه شما را نشان نمی‌دهند. تست سرعت از داخل تونل هر کانفیگ انجام می‌شود.</p>
 </footer>
+<div class="qr-modal" id="qr-modal"><div class="qr-box"><h3 id="qr-title">اشتراک‌گذاری با QR</h3><div id="qr-code" class="qr-code"></div><textarea id="qr-value" class="qr-value" readonly></textarea><div class="qr-actions"><button id="qr-copy" type="button">کپی متن</button><button id="qr-share" type="button">اشتراک‌گذاری</button><button id="qr-save" type="button">ذخیره QR</button><button id="qr-scan" type="button">اسکن دوربین</button><label>خواندن تصویر<input id="qr-image" type="file" accept="image/*" hidden></label><button id="qr-close" type="button">بستن</button></div><video id="qr-video" playsinline style="display:none;width:100%"></video><p id="qr-status" class="section-note"></p><textarea id="qr-result" class="qr-value" readonly></textarea></div></div>
 </main>
 <script>
 (function(){{
@@ -421,6 +424,17 @@ html[data-theme="light"] .theme-select{{background:#fff}}
     document.querySelector('meta[name="theme-color"]').content =
       theme === "light" ? "#f3f6fb" : "#101827";
   }});
+}})();
+(function(){{const modal=document.getElementById("qr-modal"),box=document.getElementById("qr-code"),val=document.getElementById("qr-value"),status=document.getElementById("qr-status"),video=document.getElementById("qr-video"),result=document.getElementById("qr-result");let stream=null;
+function stop(){{if(stream){{stream.getTracks().forEach(t=>t.stop());stream=null;}}video.pause();video.srcObject=null;video.style.display="none";}}
+function show(t,title){{val.value=t;document.getElementById("qr-title").textContent=title||"اشتراک‌گذاری با QR";box.innerHTML="";result.value="";modal.classList.add("open");if(window.QRCode)new QRCode(box,{{text:t,width:220,height:220}});else status.textContent="ساخت QR در دسترس نیست؛ متن را کپی کنید.";}}
+function scanned(t){{result.value=t;status.textContent="QR خوانده شد.";stop();}}
+document.querySelectorAll("[data-qr-href]").forEach(x=>x.addEventListener("click",()=>show(new URL(x.dataset.qrHref,location.href).href,x.dataset.qrTitle)));
+document.getElementById("qr-scan-open").onclick=()=>show(location.href,"لینک سایت");document.getElementById("qr-close").onclick=()=>{{stop();modal.classList.remove("open");}};
+document.getElementById("qr-copy").onclick=()=>navigator.clipboard.writeText(val.value);document.getElementById("qr-share").onclick=()=>navigator.share?navigator.share({{title:"همیار VPN Proxy",text:val.value}}):navigator.clipboard.writeText(val.value);
+document.getElementById("qr-save").onclick=()=>{{const c=box.querySelector("canvas");if(!c)return;const a=document.createElement("a");a.href=c.toDataURL();a.download="hamyar-qr.png";a.click();}};
+document.getElementById("qr-scan").onclick=async()=>{{try{{if(!("BarcodeDetector"in window))throw Error();stream=await navigator.mediaDevices.getUserMedia({{video:{{facingMode:"environment"}}}});video.srcObject=stream;video.style.display="block";await video.play();const d=new BarcodeDetector({{formats:["qr_code"]}});const tick=async()=>{{if(!stream)return;const r=await d.detect(video);if(r.length){{scanned(r[0].rawValue);return;}}requestAnimationFrame(tick);}};tick();}}catch(e){{status.textContent="اسکن دوربین پشتیبانی نشد یا مجوز دوربین داده نشد.";}}}};
+document.getElementById("qr-image").onchange=async e=>{{try{{const im=await createImageBitmap(e.target.files[0]);const r=await new BarcodeDetector({{formats:["qr_code"]}}).detect(im);if(r.length)scanned(r[0].rawValue);else status.textContent="QR پیدا نشد.";}}catch(e){{status.textContent="خواندن تصویر ممکن نیست.";}}}};
 }})();
 </script>
 </body>
