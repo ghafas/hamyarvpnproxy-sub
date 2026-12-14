@@ -350,6 +350,7 @@ html[data-theme="light"] .theme-select{{background:#fff}}
 </footer>
 <div class="qr-modal" id="qr-modal"><div class="qr-box"><h3 id="qr-title">اشتراک‌گذاری با QR</h3><div id="qr-code" class="qr-code"></div><textarea id="qr-value" class="qr-value" readonly></textarea><div class="qr-actions"><button id="qr-copy" type="button">کپی متن</button><button id="qr-share" type="button">اشتراک‌گذاری</button><button id="qr-save" type="button">ذخیره QR</button><button id="qr-scan" type="button">اسکن دوربین</button><label>خواندن تصویر<input id="qr-image" type="file" accept="image/*" hidden></label><button id="qr-close" type="button">بستن</button></div><video id="qr-video" playsinline style="display:none;width:100%"></video><p id="qr-status" class="section-note"></p><textarea id="qr-result" class="qr-value" readonly></textarea></div></div>
 </main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 (function(){{
   const select = document.getElementById("country-choice");
