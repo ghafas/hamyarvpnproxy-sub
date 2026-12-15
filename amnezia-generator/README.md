@@ -18,7 +18,7 @@ This page is adapted from **DarknessShade/Amnezia-VPN-Config** under its MIT lic
 - Browser-side configuration assembly; API workers are third-party services used to retrieve WARP registration data.
 
 ## Important
-- The generator's public API workers and endpoint list are external dependencies; availability and rate limits can change.
+- The generator's public API workers and endpoint list are external dependencies; availability and rate limits can change. AmneziaWG 2.0 custom header ranges are only enabled after importing a server config, and must match the server exactly.
 - A generated file being syntactically valid does not guarantee that its endpoint is reachable on every ISP.
 - AmneziaWG 2.0 H1-H4 ranges and S3/S4 must exactly match the server and must not overlap. Do not apply these to public Cloudflare WARP endpoints.
 - The 3.0/3.1 controls are limited to supported client-side/timing settings. Server-dependent padding, header protection, and random trailers remain disabled for Cloudflare WARP.
