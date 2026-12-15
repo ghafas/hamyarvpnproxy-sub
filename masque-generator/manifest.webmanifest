@@ -1,0 +1,11 @@
+{
+  "name": "Hamyar MASQUE Lab",
+  "short_name": "Hamyar MASQUE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#09101e",
+  "theme_color": "#0a1020",
+  "description": "ساخت و مدیریت پروفایل WARP MASQUE و آزمایش شبکه",
+  "icons": []
+}
