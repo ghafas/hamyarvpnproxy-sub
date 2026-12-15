@@ -79,7 +79,7 @@ const hamyarHistoryKey='hamyar_masque_history_v2';
 function buildHiddifyConfig(){
  const transport=$('transport').value, tag=($('name').value||'Hamyar-WARP-MASQUE').trim().replace(/[^a-zA-Z0-9._-]/g,'-')||'Hamyar-WARP-MASQUE';
  const mtu=Number($('mtu').value), dns=$('dns').value, op=$('profileOperator').value;
- const masque={enabled:true,vhttp:transport,scanner:{enabled:true}};
+ const masque={enabled:true,vhttp:transport};
  const config={
   log:{level:'info'},
   dns:{servers:[{tag:'hamyar-dns',address:dns,detour:'direct'}],final:'hamyar-dns'},
