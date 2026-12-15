@@ -8,6 +8,10 @@ A Persian-first static web app for preparing and managing Cloudflare WARP over M
 
 - Hiddify Core endpoint configuration using `type: "warp"`, `mode: "masque"`, `masque.enabled`, and `masque.vhttp`.
 - Transport profiles: `auto`, `h3`, and `h2`.
+- WARP Auto handshake race across WireGuard, AmneziaWG and MASQUE; the fastest successful handshake is selected, then the scanner handles failover.
+- Scanner noise search with selectable `dns-google`, `dns-cloudflare`, `quic-mimic`, `sip`, `stun`, `xray-random`, and `quic` presets.
+- Optional fake-packet noise (`quic`, `raw`, or default mode), custom scan ports/CIDRs, WARP+ license key, MASQUE SNI and TLS ClientHello fragmentation for HTTP/2.
+- Import a Hiddify Core JSON with existing outbounds and chain WARP through a selected VLESS/Reality/Trojan/Shadowsocks or other outbound tag (`detour`). Sensitive chained profiles are not written to local history.
 - Manual WARP endpoint override (`server` and `server_port`); the scanner is disabled when a fixed endpoint is selected.
 - Hiddify endpoint scanner toggle, MTU, DNS, unique scanner identifier, and cache configuration.
 - One-click generation of auto/H3/H2 test profiles.
