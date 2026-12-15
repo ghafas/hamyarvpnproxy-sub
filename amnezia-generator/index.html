@@ -2312,6 +2312,7 @@
           const peer = parsed.peers[0];
           if (!parsed.interface?.privatekey || !parsed.interface?.address || !peer?.publickey || !peer?.endpoint || !peer?.allowedips) throw new Error('فایل ناقص است یا قالب WireGuard/AmneziaWG ندارد.');
           splitEndpoint(peer.endpoint);
+          getById('custom_endpoint').value = peer.endpoint;
           importedWGConfig = parsed;
           getById('importWGStatus').textContent = 'فایل معتبر بارگذاری شد: ' + file.name + ' · تعداد Peer: ' + parsed.peers.length + ' (در خروجی فعلاً Peer اول استفاده می‌شود).';
           getById('main_gen_btn').disabled = false;
