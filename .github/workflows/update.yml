@@ -54,10 +54,11 @@ jobs:
           SPEED_MIN_BYTES: "1200000"
       - name: Build dashboard from actual reports
         run: python src/update_dashboard.py
-      - name: Include MASQUE Lab in Pages artifact
+      - name: Include MASQUE and Amnezia generators in Pages artifact
         run: |
-          mkdir -p public/masque-generator
+          mkdir -p public/masque-generator public/amnezia-generator
           cp -a masque-generator/. public/masque-generator/
+          cp -a amnezia-generator/. public/amnezia-generator/
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
