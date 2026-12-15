@@ -1133,6 +1133,10 @@
                           <input id="custom_mtu" class="modern-input" placeholder="1280" type="number">
                       </div>
                   </div>
+                  <div style="display:flex;flex-direction:column;gap:0.25rem;margin-top:.75rem">
+                      <label class="input-label" style="font-size:.75rem">PersistentKeepalive</label>
+                      <input id="custom_keepalive" class="modern-input" type="number" min="0" max="65535" value="25" placeholder="25">
+                  </div>
               </div>
 
               <div class="musor1">
@@ -1767,6 +1771,8 @@
         } else {
             proxy.mtu = parseInt(customMtu) || 1280;
         }
+        const keepaliveValue = parseInt(getById('custom_keepalive')?.value || '25', 10);
+        proxy.keepalive = Number.isInteger(keepaliveValue) && keepaliveValue >= 0 && keepaliveValue <= 65535 ? keepaliveValue : 25;
 
         const awgConfig = generateSingleAWGConfig(proxy);
         
@@ -2025,7 +2031,8 @@
 
       configLines.push(
         `AllowedIPs = ${proxy.allowed_ips.join(', ').replace(/'/g, '')}`,
-        `Endpoint = ${proxy.server}:${proxy.port}`
+        `Endpoint = ${proxy.server}:${proxy.port}`,
+        `PersistentKeepalive = ${proxy.keepalive ?? 25}`
       );
 
       return configLines.join('\n');
