@@ -2016,7 +2016,7 @@
         } else if (currentSection === 'peer' && config.peers.length > 0) {
           const peer = config.peers[config.peers.length - 1];
           
-          if ([...AMNEZIA_KEYS, ...AMNEZIA15_KEYS, ...AMNEZIA3_KEYS].includes(key)) {
+          if ([...AMNEZIA_KEYS, ...AMNEZIA15_KEYS, ...AMNEZIA3_KEYS, ...AMNEZIA31_KEYS].includes(key)) {
             peer.amneziaOptions[key] = value;
           } else if (key === 'presharedkey') {
             peer.presharedKey = value;
