@@ -1135,7 +1135,7 @@
                   </div>
                   <div style="display:flex;flex-direction:column;gap:0.25rem;margin-top:.75rem">
                       <label class="input-label" style="font-size:.75rem">PersistentKeepalive</label>
-                      <input id="custom_keepalive" class="modern-input" type="number" min="0" max="65535" value="25" placeholder="25">
+                      <input id="custom_keepalive" class="modern-input" type="number" min="0" max="65535" value="" placeholder="25">
                   </div>
               </div>
 
@@ -1785,13 +1785,17 @@
 
         const proxy = convertToProxy(wgConfig, importedWGConfig ? "Imported_AmneziaWG" : "WARP_AmneziaWG", !!importedWGConfig && !getById('applyAdvancedToImport')?.checked);
         
-        if (!customMtu) {
-            proxy.mtu = 1280;
-        } else {
-            proxy.mtu = parseInt(customMtu) || 1280;
+        if (customMtu) {
+            const mtuValue = Number(customMtu);
+            if (!Number.isInteger(mtuValue) || mtuValue < 576 || mtuValue > 9000) throw new Error('MTU باید عددی بین 576 تا 9000 باشد.');
+            proxy.mtu = mtuValue;
         }
-        const keepaliveValue = parseInt(getById('custom_keepalive')?.value || '25', 10);
-        proxy.keepalive = Number.isInteger(keepaliveValue) && keepaliveValue >= 0 && keepaliveValue <= 65535 ? keepaliveValue : 25;
+        const keepaliveInput = getById('custom_keepalive')?.value.trim() || '';
+        if (keepaliveInput) {
+            const keepaliveValue = Number(keepaliveInput);
+            if (!Number.isInteger(keepaliveValue) || keepaliveValue < 0 || keepaliveValue > 65535) throw new Error('PersistentKeepalive باید بین 0 تا 65535 باشد.');
+            proxy.keepalive = keepaliveValue;
+        }
 
         const awgConfig = generateSingleAWGConfig(proxy);
         
@@ -2002,10 +2006,10 @@
         preshared_key: peerData.presharedKey,
         allowed_ips: peerData.allowedips.split(',').map(ip => `'${ip.trim()}'`),
         udp: true,
-        mtu: 1280,
+        mtu: interfaceData.mtu && Number.isInteger(parseInt(interfaceData.mtu, 10)) ? parseInt(interfaceData.mtu, 10) : 1280,
         remote_dns_resolve: true,
         dns: dnsList,
-        keepalive: peerData.persistentkeepalive ? parseInt(peerData.persistentkeepalive, 10) : 25,
+        keepalive: peerData.persistentkeepalive ? (peerData.persistentkeepalive.toLowerCase() === 'off' ? 0 : (Number.isInteger(parseInt(peerData.persistentkeepalive, 10)) ? parseInt(peerData.persistentkeepalive, 10) : 25)) : 25,
         'amnezia-options': options
       };
     }
