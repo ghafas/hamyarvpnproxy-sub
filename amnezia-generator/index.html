@@ -1954,8 +1954,14 @@
 
     function splitEndpoint(value) {
       const s = String(value || '').trim();
-      const m = s.match(/^\\[([^\\]]+)\\]:(\\d+)$/);
-      if (m) return { server: m[1], port: Number(m[2]) };
+      if (s.startsWith('[')) {
+        const close = s.indexOf(']');
+        if (close > 1 && s[close + 1] === ':') {
+          const server = s.slice(1, close), port = Number(s.slice(close + 2));
+          if (Number.isInteger(port) && port >= 1 && port <= 65535) return { server, port };
+        }
+        throw new Error('IPv6 باید به شکل [address]:port وارد شود.');
+      }
       const i = s.lastIndexOf(':');
       if (i <= 0) throw new Error('Endpoint باید به شکل host:port یا [IPv6]:port باشد.');
       const server = s.slice(0, i), port = Number(s.slice(i + 1));
