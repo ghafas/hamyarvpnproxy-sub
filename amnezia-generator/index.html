@@ -1322,6 +1322,18 @@
 
               <div class="section-title" data-i18n="section_configuration">ساخت و خروجی کانفیگ</div>
 
+              <div class="item" style="margin:12px 0;padding:12px;border:1px solid var(--border-accent-pub);border-radius:10px">
+                <strong>استفاده از کانفیگ سرور خودت</strong>
+                <p style="font-size:.8rem;line-height:1.7;color:var(--text-muted)">فایل WireGuard / AmneziaWG با پسوند conf را وارد کن تا کلیدها و پارامترهای واقعی همان سرور حفظ شوند. ساخت پارامترهای تصادفی بدون تطبیق سمت سرور ممکن است اتصال را قطع کند.</p>
+                <input id="importWGFile" type="file" accept=".conf,.txt,text/plain" style="max-width:100%">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+                  <button type="button" id="loadWGConfig" class="modern-secondary-btn">بارگذاری کانفیگ من</button>
+                  <button type="button" id="clearWGConfig" class="modern-secondary-btn">بازگشت به دریافت WARP</button>
+                </div>
+                <label style="display:flex;gap:8px;align-items:center;font-size:.8rem;margin-top:10px"><input id="applyAdvancedToImport" type="checkbox"> اعمال تنظیمات پیشرفته انتخاب‌شده روی فایل واردشده</label>
+                <div id="importWGStatus" style="font-size:.78rem;margin-top:8px;color:var(--text-muted)">هنوز فایلی وارد نشده است.</div>
+              </div>
+
               <!-- Single Trigger Button -->
               <button id="main_gen_btn" onclick="generateConfig()" class="convert-btn generate-btn" disabled>
                   <span class="refresh-icon">
@@ -1492,6 +1504,7 @@
     };
 
     let proxyList = [];
+    let importedWGConfig = null;
     let currentLang = localStorage.getItem("lang") || "fa";
 
     const getById = (id) => document.getElementById(id);
@@ -1754,8 +1767,14 @@
         
         showNotification(LANG_PACKS[currentLang]['fetching_warp'], 'info');
         
-        const { parsedJson, configText } = await fetchFromAPIs();
-        const wgConfig = parseWGConfig(configText);
+        let parsedJson = null, wgConfig;
+        if (importedWGConfig) {
+          wgConfig = JSON.parse(JSON.stringify(importedWGConfig));
+        } else {
+          const result = await fetchFromAPIs();
+          parsedJson = result.parsedJson;
+          wgConfig = parseWGConfig(result.configText);
+        }
         
         const customEndpoint = getById('custom_endpoint').value.trim();
         let customMtu = getById('custom_mtu').value.trim();
@@ -1764,7 +1783,7 @@
             wgConfig.peers[0].endpoint = customEndpoint;
         }
 
-        const proxy = convertToProxy(wgConfig, "WARP_AmneziaWG");
+        const proxy = convertToProxy(wgConfig, importedWGConfig ? "Imported_AmneziaWG" : "WARP_AmneziaWG", !!importedWGConfig && !getById('applyAdvancedToImport')?.checked);
         
         if (!customMtu) {
             proxy.mtu = 1280;
@@ -1933,18 +1952,27 @@
       return config;
     }
 
-    function convertToProxy(wgConfig, fileName) {
+    function splitEndpoint(value) {
+      const s = String(value || '').trim();
+      const m = s.match(/^\\[([^\\]]+)\\]:(\\d+)$/);
+      if (m) return { server: m[1], port: Number(m[2]) };
+      const i = s.lastIndexOf(':');
+      if (i <= 0) throw new Error('Endpoint باید به شکل host:port یا [IPv6]:port باشد.');
+      const server = s.slice(0, i), port = Number(s.slice(i + 1));
+      if (!server || !Number.isInteger(port) || port < 1 || port > 65535) throw new Error('آدرس یا پورت Endpoint معتبر نیست.');
+      return { server, port };
+    }
+
+    function convertToProxy(wgConfig, fileName, preserveExisting = false) {
       const { interface: interfaceData, peers } = wgConfig;
       const peerData = peers[0];
-      
-      if (!peerData?.endpoint) {
-        throw new Error('Missing peer endpoint');
+      if (!interfaceData?.privatekey || !interfaceData?.address || !peerData?.publickey || !peerData?.endpoint || !peerData?.allowedips) {
+        throw new Error('فایل واردشده ناقص است؛ PrivateKey، Address، PublicKey، AllowedIPs و Endpoint لازم است.');
       }
-
-      const [server, port] = peerData.endpoint.split(':');
+      const parsedEndpoint = splitEndpoint(peerData.endpoint);
+      const server = parsedEndpoint.server, port = parsedEndpoint.port;
       const dnsList = interfaceData.dns ? interfaceData.dns.split(',').map(d => d.trim()) : [];
-      
-      let options = generateAmneziaDefaults();
+      let options = preserveExisting ? {} : generateAmneziaDefaults();
       for (const key of AMNEZIA15_KEYS) {
         if (interfaceData.amneziaOptions[key] || peerData.amneziaOptions[key]) {
           options[key] = interfaceData.amneziaOptions[key] || peerData.amneziaOptions[key];
@@ -1961,7 +1989,7 @@
         originalName: peerData.name || fileName,
         type: "wireguard",
         server,
-        port: parseInt(port),
+        port,
         ip: interfaceData.address,
         private_key: interfaceData.privatekey,
         public_key: peerData.publickey,
@@ -1971,6 +1999,7 @@
         mtu: 1280,
         remote_dns_resolve: true,
         dns: dnsList,
+        keepalive: peerData.persistentkeepalive ? parseInt(peerData.persistentkeepalive, 10) : 25,
         'amnezia-options': options
       };
     }
@@ -1991,17 +2020,19 @@
 
       configLines.push(`MTU = ${proxy.mtu}`);
 
-      configLines.push(
-        `Jc = ${options.jc || 3}`,
-        `Jmin = ${options.jmin || 1}`,
-        `Jmax = ${options.jmax || 3}`,
-        `S1 = ${options.s1 || 0}`,
-        `S2 = ${options.s2 || 0}`,
-        `H1 = ${options.h1 || 1}`,
-        `H2 = ${options.h2 || 2}`,
-        `H3 = ${options.h3 || 3}`,
-        `H4 = ${options.h4 || 4}`
-      );
+      if (Object.keys(options).length) {
+        configLines.push(
+          `Jc = ${options.jc ?? 3}`,
+          `Jmin = ${options.jmin ?? 1}`,
+          `Jmax = ${options.jmax ?? 3}`,
+          `S1 = ${options.s1 ?? 0}`,
+          `S2 = ${options.s2 ?? 0}`,
+          `H1 = ${options.h1 ?? 1}`,
+          `H2 = ${options.h2 ?? 2}`,
+          `H3 = ${options.h3 ?? 3}`,
+          `H4 = ${options.h4 ?? 4}`
+        );
+      }
 
       if (options.i1) configLines.push(`I1 = ${options.i1}`);
       if (options.i2) configLines.push(`I2 = ${options.i2}`);
@@ -2166,6 +2197,30 @@
 
       setupJunkOptionsTrigger();
       switchLanguage(currentLang);
+      getById('loadWGConfig').onclick = async () => {
+        const file = getById('importWGFile').files[0];
+        if (!file) { getById('importWGStatus').textContent = 'ابتدا فایل .conf را انتخاب کن.'; return; }
+        try {
+          const parsed = parseWGConfig(await file.text());
+          const peer = parsed.peers[0];
+          if (!parsed.interface?.privatekey || !parsed.interface?.address || !peer?.publickey || !peer?.endpoint || !peer?.allowedips) throw new Error('فایل ناقص است یا قالب WireGuard/AmneziaWG ندارد.');
+          splitEndpoint(peer.endpoint);
+          importedWGConfig = parsed;
+          getById('importWGStatus').textContent = 'فایل معتبر بارگذاری شد: ' + file.name + ' · تعداد Peer: ' + parsed.peers.length + ' (در خروجی فعلاً Peer اول استفاده می‌شود).';
+          getById('main_gen_btn').disabled = false;
+          getById('gen_btn_inner_text').textContent = currentLang === 'fa' ? 'ساخت خروجی از فایل واردشده' : 'Generate from imported file';
+        } catch (e) {
+          importedWGConfig = null;
+          getById('importWGStatus').textContent = 'خطا: ' + e.message;
+        }
+      };
+      getById('clearWGConfig').onclick = () => {
+        importedWGConfig = null;
+        getById('importWGFile').value = '';
+        getById('importWGStatus').textContent = 'فایل واردشده پاک شد؛ دریافت WARP فعال است.';
+        getById('main_gen_btn').disabled = false;
+        getById('gen_btn_inner_text').textContent = LANG_PACKS[currentLang]['fetch_warp'];
+      };
       
       getById('enableAmnezia15').addEventListener('change', toggleAmnezia15);
       getById('enableAmnezia3').addEventListener('change', toggleAmnezia3);
