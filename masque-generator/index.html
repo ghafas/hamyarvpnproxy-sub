@@ -44,33 +44,7 @@ https://speed.cloudflare.com/__down?bytes=100000</textarea></div><button class="
 </main>
 <script>
 const $=id=>document.getElementById(id);
-/* Hamyar MASQUE v2: verified Hiddify WARP endpoint, local history and QR */
-const hamyarHistoryKey='hamyar_masque_history_v2';
-function buildHiddifyConfig(){
- const transport=$('transport').value, tag=($('name').value||'Hamyar-WARP-MASQUE').trim().replace(/[^a-zA-Z0-9._-]/g,'-')||'Hamyar-WARP-MASQUE';
- const mtu=Number($('mtu').value), dns=$('dns').value, op=$('profileOperator').value;
- const masque={enabled:true,vhttp:transport,scanner:{enabled:true},mtu};
- const config={
-  log:{level:'info'},
-  dns:{servers:[{tag:'hamyar-dns',address:dns,detour:'direct'}],final:'hamyar-dns'},
-  endpoints:[{type:'warp',tag,mode:'masque',masque,scanner:{enabled:true},mtu}],
-  route:{final:tag,auto_detect_interface:true},
-  experimental:{cache_file:{enabled:true,store_warp_config:true}}
- };
- return {config,meta:{name:tag,operator:op,transport,mtu,dns,createdAt:new Date().toISOString()}};
-}
-function renderHistory(){
- const sel=$('historySelect');if(!sel)return;let items=[];try{items=JSON.parse(localStorage.getItem(hamyarHistoryKey)||'[]')}catch{}
- sel.innerHTML='';if(!items.length){sel.add(new Option('کانفیگ ذخیره‌شده‌ای وجود ندارد',''));return}
- items.forEach((x,i)=>sel.add(new Option((x.meta?.name||'Profile')+' · '+new Date(x.meta?.createdAt||Date.now()).toLocaleString(),String(i))));
-}
-$('generateBtn').onclick=()=>{
- if($('registrationMode').value==='existing'){ $('output').textContent='در حال حاضر واردکردن دستی دستگاه MASQUE در این فرم فعال نیست. از حالت ثبت‌نام خودکار Hiddify استفاده کن.';return;}
- const built=buildHiddifyConfig();lastOutput=JSON.stringify(built.config,null,2);$('output').textContent=lastOutput;$('qrPanel').classList.add('hidden');
- $('accountStatus')?.remove?.();$('registrationNote').textContent='پروفایل ساخته شد. پس از Import در Hiddify، ثبت‌نام WARP و اسکن Endpoint توسط هسته برنامه انجام می‌شود.';
-};
-$('downloadBtn').onclick=()=>{if(!lastOutput)return;const blob=new Blob([lastOutput],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hamyar-warp-masque-hiddify.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-$('saveBtn').onclick=()=>{if(!lastOutput){$('generateBtn').click();if(!lastOutput)return}let items=[];try{items=JSON.parse(localStorage.getItem(hamyarHistoryKey)||'[]')}catch{}items.unshift({meta:buildHiddifyConfig().meta,config:JSON.parse(lastOutput)});items=items.slice(0,30);localStorage.setItem(hamyarHistoryKey,JSON.stringify(items));renderHistory();$('historySelect').value='0';$('saveBtn').textContent='ذخیره شد ✓';};
+$('historySelect').value='0';$('saveBtn').textContent='ذخیره شد ✓';};
 $('loadHistoryBtn').onclick=()=>{const i=$('historySelect').value;if(i==='')return;const items=JSON.parse(localStorage.getItem(hamyarHistoryKey)||'[]');if(items[i]){lastOutput=JSON.stringify(items[i].config,null,2);$('output').textContent=lastOutput}};
 $('deleteHistoryBtn').onclick=()=>{localStorage.removeItem(hamyarHistoryKey);renderHistory()};
 $('qrBtn').onclick=()=>{
@@ -98,6 +72,33 @@ $('copyBtn').onclick=async()=>{if(!lastOutput)return;try{await navigator.clipboa
 $('downloadBtn').onclick=()=>{if(!lastOutput)return;const blob=new Blob([lastOutput],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hamyar-masque-config.'+($('client').value==='uri'?'txt':'json');a.click();URL.revokeObjectURL(a.href)};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function probe(url){const start=performance.now(),ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),9000);try{await fetch(url+(url.includes('?')?'&':'?')+'_t='+Date.now(),{mode:'no-cors',cache:'no-store',signal:ctl.signal});return {ok:true,ms:Math.round(performance.now()-start)}}catch(e){return {ok:false,ms:Math.round(performance.now()-start),error:e.name==='AbortError'?'timeout':'network/CORS'}}finally{clearTimeout(timer)}}
-$('scanBtn').onclick=async()=>{const btn=$('scanBtn');btn.disabled=true;$('scanResults').innerHTML='';const urls=$('targets').value.split(/\n/).map(x=>x.trim()).filter(x=>/^https?:\/\//i.test(x));if(!urls.length){$('scanStatus').textContent='حداقل یک URL معتبر وارد کن.';btn.disabled=false;return}const op=$('operator').selectedOptions[0].text;let good=0,html='';for(let i=0;i<urls.length;i++){const r=await probe(urls[i]);if(r.ok)good++;html+='<div class="result"><strong>'+(r.ok?'قابل دسترس':'ناموفق')+'</strong> · '+r.ms+' ms<br><small dir="ltr">'+urls[i]+'</small><br><span class="muted">'+(r.ok?'درخواست از مرورگر ارسال شد؛ پاسخ opaque است.':r.error)+'</span></div>';$('scanResults').innerHTML=html;$('progress').style.width=((i+1)/urls.length*100)+'%';$('scanStatus').textContent=op+' · '+(i+1)+' از '+urls.length+' تست'}$('scanStatus').textContent='پایان تست · '+good+' از '+urls.length+' درخواست بدون خطای مرورگر؛ این معیار تست IP یا UDP نیست.';btn.disabled=false};
+$('scanBtn').onclick=async()=>{const btn=$('scanBtn');btn.disabled=true;$('scanResults').innerHTML='';const urls=$('targets').value.split(/\n/).map(x=>x.trim()).filter(x=>/^https?:\/\//i.test(x));if(!urls.length){$('scanStatus').textContent='حداقل یک URL معتبر وارد کن.';btn.disabled=false;return}const op=$('operator').selectedOptions[0].text;let good=0,html='';for(let i=0;i<urls.length;i++){const r=await probe(urls[i]);if(r.ok)good++;html+='<div class="result"><strong>'+(r.ok?'درخواست بدون خطای مرورگر':'درخواست ناموفق')+'</strong> · '+r.ms+' ms<br><small dir="ltr">'+urls[i]+'</small><br><span class="muted">'+(r.ok?'درخواست از مرورگر ارسال شد؛ پاسخ opaque است.':r.error)+'</span></div>';$('scanResults').innerHTML=html;$('progress').style.width=((i+1)/urls.length*100)+'%';$('scanStatus').textContent=op+' · '+(i+1)+' از '+urls.length+' تست'}$('scanStatus').textContent='پایان تست · '+good+' از '+urls.length+' درخواست بدون خطای مرورگر؛ این معیار اثبات دسترسی سرور نیست و تست IP یا UDP محسوب نمی‌شود.';btn.disabled=false};
 $('speedBtn').onclick=async()=>{const btn=$('speedBtn');btn.disabled=true;$('speedResult').textContent='در حال دریافت فایل آزمایشی…';const bytes=+$('testSize').value,start=performance.now();try{const res=await fetch('https://speed.cloudflare.com/__down?bytes='+bytes+'&_='+Date.now(),{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);const data=await res.arrayBuffer(),sec=(performance.now()-start)/1000,mbps=(data.byteLength*8/sec/1e6).toFixed(2);$('speedResult').textContent='سرعت تقریبی دانلود: '+mbps+' Mbps · حجم دریافت‌شده: '+(data.byteLength/1e6).toFixed(2)+' MB · زمان: '+sec.toFixed(2)+' s'}catch(e){$('speedResult').textContent='تست ناموفق بود: '+e.message+' (ممکن است محدودیت شبکه یا CORS باشد)'}btn.disabled=false};
+/* Hamyar MASQUE v2: verified Hiddify WARP endpoint, local history and QR */
+const hamyarHistoryKey='hamyar_masque_history_v2';
+function buildHiddifyConfig(){
+ const transport=$('transport').value, tag=($('name').value||'Hamyar-WARP-MASQUE').trim().replace(/[^a-zA-Z0-9._-]/g,'-')||'Hamyar-WARP-MASQUE';
+ const mtu=Number($('mtu').value), dns=$('dns').value, op=$('profileOperator').value;
+ const masque={enabled:true,vhttp:transport,scanner:{enabled:true}};
+ const config={
+  log:{level:'info'},
+  dns:{servers:[{tag:'hamyar-dns',address:dns,detour:'direct'}],final:'hamyar-dns'},
+  endpoints:[{type:'warp',tag,mode:'masque',masque,scanner:{enabled:true},mtu}],
+  route:{final:tag,auto_detect_interface:true},
+  experimental:{cache_file:{enabled:true,store_warp_config:true}}
+ };
+ return {config,meta:{name:tag,operator:op,transport,mtu,dns,createdAt:new Date().toISOString()}};
+}
+function renderHistory(){
+ const sel=$('historySelect');if(!sel)return;let items=[];try{items=JSON.parse(localStorage.getItem(hamyarHistoryKey)||'[]')}catch{}
+ sel.innerHTML='';if(!items.length){sel.add(new Option('کانفیگ ذخیره‌شده‌ای وجود ندارد',''));return}
+ items.forEach((x,i)=>sel.add(new Option((x.meta?.name||'Profile')+' · '+new Date(x.meta?.createdAt||Date.now()).toLocaleString(),String(i))));
+}
+$('generateBtn').onclick=()=>{
+ if($('registrationMode').value==='existing'){ $('output').textContent='در حال حاضر واردکردن دستی دستگاه MASQUE در این فرم فعال نیست. از حالت ثبت‌نام خودکار Hiddify استفاده کن.';return;}
+ const built=buildHiddifyConfig();lastOutput=JSON.stringify(built.config,null,2);$('output').textContent=lastOutput;$('qrPanel').classList.add('hidden');
+ $('accountStatus')?.remove?.();$('registrationNote').textContent='پروفایل ساخته شد. پس از Import در Hiddify، ثبت‌نام WARP و اسکن Endpoint توسط هسته برنامه انجام می‌شود.';
+};
+$('downloadBtn').onclick=()=>{if(!lastOutput)return;const blob=new Blob([lastOutput],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hamyar-warp-masque-hiddify.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('saveBtn').onclick=()=>{if(!lastOutput){$('generateBtn').click();if(!lastOutput)return}let items=[];try{items=JSON.parse(localStorage.getItem(hamyarHistoryKey)||'[]')}catch{}items.unshift({meta:buildHiddifyConfig().meta,config:JSON.parse(lastOutput)});items=items.slice(0,30);localStorage.setItem(hamyarHistoryKey,JSON.stringify(items));renderHistory();
 </script></body></html>
