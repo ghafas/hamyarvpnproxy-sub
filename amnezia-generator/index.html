@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amnezia VPN Config Generator</title>
+    <meta name="description" content="Generate customized AmneziaWG / WG Tunnel configurations with custom Junk, Endpoint, and MTU settings.">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;600;700&family=Vazirmatn:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body.light {
+            --bg: #eef2f7;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --border: rgba(0, 0, 0, 0.08);
+            --border-accent-pub: rgba(6, 182, 212, 0.32);
+            --border-accent-priv: rgba(139, 92, 246, 0.28);
+            --glow-pub: rgba(6, 182, 212, 0.08);
+            --glow-priv: rgba(139, 92, 246, 0.06);
+            --accent-pub: #0891b2;
+            --accent-priv: #7c3aed;
+            --accent-pub-dim: rgba(6, 182, 212, 0.55);
+            --accent-priv-dim: rgba(139, 92, 246, 0.5);
+            --dot-pub: #06b6d4;
+            --dot-priv: #8b5cf6;
+            --text-primary: #1e293b;
+            --text-muted: #64748b;
+            --text-key: #334155;
+            --btn-bg: rgba(0, 0, 0, 0.04);
+            --btn-bg-hover: rgba(0, 0, 0, 0.08);
+            --btn-border: rgba(0, 0, 0, 0.1);
+            --btn-text: #64748b;
+            --btn-text-hover: #1e293b;
+            --btn-ok-bg: rgba(22, 163, 74, 0.1);
+            --btn-ok-border: rgba(22, 163, 74, 0.3);
+            --btn-ok-text: #16a34a;
+            --gen-bg: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(139, 92, 246, 0.07));
+            --gen-bg-hover: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(139, 92, 246, 0.14));
+            --gen-border: rgba(6, 182, 212, 0.38);
+            --gen-border-hover: rgba(6, 182, 212, 0.58);
+            --gen-text: #0891b2;
+            --gen-glow: rgba(6, 182, 212, 0.16);
+            --status-bg: rgba(0, 0, 0, 0.03);
+            --status-border: rgba(0, 0, 0, 0.07);
+            --status-text: #64748b;
+            --status-dot: #16a34a;
+            --shield-color: #0891b2;
+            --shield-bg: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(139, 92, 246, 0.07));
+            --shield-border: rgba(6, 182, 212, 0.22);
+            --orb1: rgba(6, 182, 212, 0.06);
+            --orb2: rgba(139, 92, 246, 0.04);
+            --orb3: rgba(99, 102, 241, 0.04);
+            --grid: rgba(6, 182, 212, 0.025);
+            --toggle-track: #cbd5e1;
+            --toggle-thumb: #ffffff;
+            --toggle-icon: #64748b;
+            --input-bg: rgba(255, 255, 255, 0.9);
+        }
+
+        body.dark {
+            --bg: #060d1f;
+            --bg-card: rgba(15, 23, 42, 0.72);
+            --border: rgba(148, 163, 184, 0.1);
+            --border-accent-pub: rgba(56, 189, 248, 0.25);
+            --border-accent-priv: rgba(167, 139, 250, 0.25);
+            --glow-pub: rgba(56, 189, 248, 0.1);
+            --glow-priv: rgba(167, 139, 250, 0.1);
+            --accent-pub: #38bdf8;
+            --accent-priv: #a78bfa;
+            --accent-pub-dim: rgba(56, 189, 248, 0.6);
+            --accent-priv-dim: rgba(167, 139, 250, 0.6);
+            --dot-pub: #38bdf8;
+            --dot-priv: #a78bfa;
+            --text-primary: #f1f5f9;
+            --text-muted: rgba(148, 163, 184, 0.45);
+            --text-key: #cbd5e1;
+            --btn-bg: rgba(148, 163, 184, 0.08);
+            --btn-bg-hover: rgba(148, 163, 184, 0.15);
+            --btn-border: rgba(148, 163, 184, 0.18);
+            --btn-text: #94a3b8;
+            --btn-text-hover: #e2e8f0;
+            --btn-ok-bg: rgba(34, 197, 94, 0.14);
+            --btn-ok-border: rgba(34, 197, 94, 0.35);
+            --btn-ok-text: #22c55e;
+            --gen-bg: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(139, 92, 246, 0.12));
+            --gen-bg-hover: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(139, 92, 246, 0.2));
+            --gen-border: rgba(56, 189, 248, 0.3);
+            --gen-border-hover: rgba(56, 189, 248, 0.5);
+            --gen-text: #38bdf8;
+            --gen-glow: rgba(56, 189, 248, 0.15);
+            --status-bg: rgba(15, 23, 42, 0.5);
+            --status-border: rgba(148, 163, 184, 0.1);
+            --status-text: rgba(148, 163, 184, 0.45);
+            --status-dot: #22c55e;
+            --shield-color: #38bdf8;
+            --shield-bg: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(139, 92, 246, 0.1));
+            --shield-border: rgba(56, 189, 248, 0.2);
+            --orb1: rgba(56, 189, 248, 0.07);
+            --orb2: rgba(167, 139, 250, 0.055);
+            --orb3: rgba(99, 102, 241, 0.045);
+            --grid: rgba(56, 189, 248, 0.028);
+            --toggle-track: #1e293b;
+            --toggle-thumb: #0f172a;
+            --toggle-icon: #64748b;
+            --input-bg: rgba(15, 23, 42, 0.4);
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            font-family: 'Share Tech Mono', monospace;
+            overflow-x: hidden;
+            transition: background 0.38s, color 0.38s;
+            line-height: 1.5;
+        }
+
+        body.lang-fa { 
+            font-family: "Vazirmatn", sans-serif; 
+        }
+        body.lang-en { 
+            font-family: "Share Tech Mono", monospace; 
+        }
+
+        .modern-input, 
+        .textarea1, 
+        .endpoint-item, 
+        .api-info-panel, 
+        .option-sublabel {
+            font-family: 'Share Tech Mono', monospace !important;
+        }
+
+        .lang-text-btn,
+        .api-info-title,
+        .generate-btn {
+            font-family: 'Orbitron', sans-serif !important;
+            letter-spacing: 1px;
+        }
+
+        .main-title-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            text-align: center;
+            margin: 0 auto;
+        }
+
+        .main-title-primary {
+            font-family: 'Orbitron', sans-serif !important;
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            line-height: 1.1;
+            transition: color 0.35s, text-shadow 0.35s;
+        }
+
+        .main-title-secondary {
+            font-family: 'Share Tech Mono', monospace !important;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--text-muted);
+            transition: color 0.35s;
+        }
+
+        body.dark .main-title-primary {
+            background: linear-gradient(90deg, #38bdf8 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 8px rgba(56, 189, 248, 0.35));
+        }
+
+        body.light .main-title-primary {
+            background: linear-gradient(90deg, #0891b2 0%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 1px 4px rgba(6, 182, 212, 0.15));
+        }
+
+        body.lang-en .section-title, 
+        body.lang-en .settings-group-title {
+            font-family: 'Orbitron', sans-serif !important;
+            letter-spacing: 1.5px;
+        }
+
+        body.lang-fa .section-title, 
+        body.lang-fa .settings-group-title {
+            font-family: 'Vazirmatn', sans-serif !important;
+            font-weight: 700;
+        }
+
+        .rtl-text { direction: rtl; }
+
+        /* Alignment: Persian -> right, English -> left */
+        body.lang-en .section-title,
+        body.lang-en .settings-group-title,
+        body.lang-en .input-label,
+        body.lang-en .option-label,
+        body.lang-en .option-sublabel,
+        body.lang-en .option-info,
+        body.lang-en small,
+        body.lang-en .modern-input:not(#custom_endpoint) { text-align: left; }
+        body.lang-fa .section-title,
+        body.lang-fa .settings-group-title,
+        body.lang-fa .input-label,
+        body.lang-fa .option-label,
+        body.lang-fa .option-sublabel,
+        body.lang-fa .option-info,
+        body.lang-fa small,
+        body.lang-fa .modern-input:not(#custom_endpoint) { text-align: right; }
+
+        body.lang-en .settings-group-title,
+        body.lang-en .modern-checkbox .checkbox { justify-content: flex-start; }
+        body.lang-fa .settings-group-title,
+        body.lang-fa .modern-checkbox .checkbox { justify-content: flex-end; }
+
+        body.lang-en .option-info { align-items: flex-start; }
+        body.lang-fa .option-info { align-items: flex-end; }
+        body.lang-fa small { display: block; }
+        body.lang-en small { display: block; }
+
+        .container-wrapper {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+        }
+
+        .grid-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+                              linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+            background-size: 54px 54px;
+            transition: background-image 0.4s;
+        }
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(68px);
+            pointer-events: none;
+            z-index: 0;
+            transition: background 0.5s;
+        }
+
+        .orb-1 { width: 280px; height: 280px; top: -60px; left: -40px; background: var(--orb1); }
+        .orb-2 { width: 220px; height: 220px; bottom: -45px; right: -25px; background: var(--orb2); }
+        .orb-3 { width: 150px; height: 150px; top: 42%; left: 58%; background: var(--orb3); }
+
+        .wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 4rem 1.5rem 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .lang-switcher-text {
+            position: absolute;
+            top: 1.5rem;
+            left: 1.5rem;
+            z-index: 1000;
+        }
+
+        .theme-toggle-container {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 1000;
+        }
+
+        .lang-text-btn {
+            background: var(--btn-bg);
+            border: 1px solid var(--btn-border);
+            border-radius: 6px;
+            color: var(--btn-text);
+            padding: 0.35rem 0.8rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .lang-text-btn:hover {
+            background: var(--btn-bg-hover);
+            color: var(--btn-text-hover);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.1);
+        }
+
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px 0;
+        }
+
+        .theme-icon {
+            color: var(--toggle-icon);
+            display: flex;
+            transition: opacity 0.3s;
+        }
+
+        .toggle-track {
+            width: 42px;
+            height: 22px;
+            border-radius: 11px;
+            background: var(--toggle-track);
+            position: relative;
+            transition: background 0.35s ease;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.18);
+        }
+
+        .toggle-thumb {
+            position: absolute;
+            top: 2px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--toggle-thumb);
+            transition: left 0.32s cubic-bezier(0.4,0,0.2,1), box-shadow 0.3s;
+        }
+
+        body.light .toggle-thumb { left: 1px; box-shadow: 0 1px 3px rgba(0,0,0,0.22); }
+        body.dark .toggle-thumb { left: 21px; box-shadow: 0 1px 5px rgba(0,0,0,0.45); }
+        body.light .theme-icon.sun { opacity: 0.8; }
+        body.light .theme-icon.moon { opacity: 0.35; }
+        body.dark .theme-icon.sun { opacity: 0.35; }
+        body.dark .theme-icon.moon { opacity: 0.8; }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .container-columns {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .container, .container2 {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.75rem;
+            position: relative;
+            backdrop-filter: blur(10px);
+            transition: border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .container.active-accent {
+            border-color: var(--border-accent-pub);
+            box-shadow: 0 0 0 1px var(--glow-pub) inset, 0 3px 18px rgba(0,0,0,0.08);
+        }
+
+        .container2.active-accent {
+            border-color: var(--border-accent-priv);
+            box-shadow: 0 0 0 1px var(--glow-priv) inset, 0 3px 18px rgba(0,0,0,0.08);
+        }
+
+        .corner-accent {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            pointer-events: none;
+        }
+
+        .corner-top-left { top: 0; left: 0; border-radius: 12px 0 0 0; }
+        .corner-bottom-right { bottom: 0; right: 0; border-radius: 0 0 12px 0; }
+
+        .container2 .corner-top-left {
+            border-top: 2px solid var(--accent-priv-dim);
+            border-left: 2px solid var(--accent-priv-dim);
+        }
+        .container2 .corner-bottom-right {
+            border-bottom: 2px solid var(--accent-priv-dim);
+            border-right: 2px solid var(--accent-priv-dim);
+        }
+
+        .container .corner-top-left {
+            border-top: 2px solid var(--accent-pub-dim);
+            border-left: 2px solid var(--accent-pub-dim);
+        }
+        .container .corner-bottom-right {
+            border-bottom: 2px solid var(--accent-pub-dim);
+            border-right: 2px solid var(--accent-pub-dim);
+        }
+
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1.25rem;
+            text-align: left;
+        }
+
+        .settings-group-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--accent-priv);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.875rem;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        button, .convert-btn {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            border: 1px solid var(--btn-border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        button:hover, .convert-btn:hover {
+            background: var(--btn-bg-hover);
+            color: var(--btn-text-hover);
+            border-color: var(--text-muted);
+        }
+
+        button:disabled, .convert-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .generate-btn {
+            background: var(--gen-bg);
+            border: 1px solid var(--gen-border);
+            color: var(--gen-text);
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: none;
+        }
+
+        .generate-btn:hover {
+            background: var(--gen-bg-hover);
+            border-color: var(--gen-border-hover);
+            box-shadow: 0 0 20px var(--gen-glow);
+            color: var(--gen-text);
+        }
+
+        .cyber-spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid transparent;
+            border-top-color: var(--gen-text);
+            border-right-color: var(--gen-text);
+            border-radius: 50%;
+            animation: cyber-spin 0.8s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+            position: relative;
+        }
+        
+        .cyber-spinner::after {
+            content: '';
+            position: absolute;
+            top: -5px; left: -5px; right: -5px; bottom: -5px;
+            border: 1px solid var(--accent-pub-dim);
+            border-radius: 50%;
+            animation: cyber-pulse 1.2s ease-out infinite;
+        }
+
+        @keyframes cyber-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes cyber-pulse {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(1.4); opacity: 0; }
+        }
+
+        .modern-secondary-btn {
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            border: 1px solid var(--btn-border);
+            font-weight: 500;
+            font-size: 0.8rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+        }
+
+        .modern-secondary-btn:hover {
+            background: var(--btn-bg-hover);
+            color: var(--btn-text-hover);
+        }
+
+        .button-container {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .download-btn {
+            flex: 1;
+            height: 48px;
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            border: 1px solid var(--btn-border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .download-btn:not(.hidden) {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .download-btn:not(.hidden):hover {
+            background: var(--btn-bg-hover);
+            color: var(--text-primary);
+            border-color: var(--accent-pub);
+            box-shadow: 0 0 10px var(--glow-pub);
+        }
+
+        /* Cyber Radios */
+        .junk-options-row {
+            display: flex;
+            gap: 0.4rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .junk-options-row label {
+            flex: 1;
+        }
+
+        .modern-radio {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            padding: 0.6rem 0.25rem;
+            background: var(--btn-bg);
+            border: 1px solid var(--btn-border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+            height: 100%;
+        }
+
+        .modern-radio:hover {
+            background: var(--btn-bg-hover);
+        }
+
+        .modern-radio:has(.radio:checked) {
+            background: var(--glow-priv);
+            border-color: var(--border-accent-priv);
+        }
+
+        .radio-fakeradio {
+            width: 10px;
+            height: 10px;
+            border: 1.5px solid var(--btn-text);
+            border-radius: 50%;
+            position: relative;
+            transition: border-color 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .radio:checked + .radio-fakeradio {
+            border-color: var(--accent-priv);
+        }
+
+        .radio:checked + .radio-fakeradio::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 4px;
+            height: 4px;
+            background: var(--accent-priv);
+            border-radius: 50%;
+        }
+
+        .option-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 1px;
+        }
+
+        .option-label {
+            color: var(--text-primary);
+            font-size: 0.73rem;
+            font-weight: 700;
+        }
+
+        .option-sublabel {
+            font-size: 0.58rem;
+            color: var(--text-muted);
+        }
+
+        /* Cyber Checkbox */
+        .modern-checkbox {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: var(--glow-priv);
+            border: 1px solid var(--border-accent-priv);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+            margin-bottom: 0.875rem;
+        }
+
+        .modern-checkbox:hover {
+            background: rgba(167, 139, 250, 0.12);
+        }
+
+        .modern-checkbox .checkbox {
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* Toggle switch */
+        .checkmark {
+            width: 38px;
+            height: 22px;
+            border: 2px solid var(--btn-text);
+            border-radius: 999px;
+            position: relative;
+            direction: ltr;
+            transition: background 0.2s ease, border-color 0.2s ease;
+            flex-shrink: 0;
+            box-sizing: border-box;
+        }
+
+        .checkmark::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 2px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--btn-text);
+            transform: translateY(-50%);
+            transition: left 0.2s ease, background 0.2s ease;
+        }
+
+        input[type="checkbox"]:checked + .checkmark {
+            background: var(--accent-priv);
+            border-color: var(--accent-priv);
+        }
+
+        input[type="checkbox"]:checked + .checkmark::after {
+            left: 18px;
+            background: #fff;
+        }
+
+        /* Cyber Inputs styling */
+        .custom-inputs {
+            margin-top: 0.75rem;
+            padding: 1rem;
+            background: var(--input-bg);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .custom-inputs-row {
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            flex: 1;
+        }
+
+        .input-label {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-align: left;
+            text-transform: uppercase;
+        }
+        
+
+        .modern-input {
+            padding: 0.55rem;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            width: 100%;
+            text-align: center;
+        }
+
+        .modern-input:focus {
+            outline: none;
+            border-color: var(--accent-pub);
+            box-shadow: 0 0 10px var(--glow-pub);
+        }
+
+        .container2 .modern-input:focus {
+            border-color: var(--accent-priv);
+            box-shadow: 0 0 10px var(--glow-priv);
+        }
+
+        /* Clean IPs List panel style */
+        .endpoint-list-box {
+            max-height: 160px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--input-bg);
+            padding: 0.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .endpoint-list-box::-webkit-scrollbar { width: 4px; }
+        .endpoint-list-box::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+        .endpoint-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+            text-align: left;
+        }
+
+        .endpoint-item:hover {
+            background: var(--btn-bg-hover);
+            color: var(--text-primary);
+        }
+
+        .endpoint-item.selected {
+            background: var(--glow-pub);
+            border: 1px solid var(--border-accent-pub);
+            color: var(--accent-pub);
+            font-weight: 700;
+        }
+
+        .endpoint-tick {
+            font-size: 0.95rem;
+            color: var(--status-dot);
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+
+        .endpoint-item.selected .endpoint-tick { opacity: 1; }
+
+        /* Output Textarea styled as mechanical terminal console - Expandable dynamically */
+        .textarea1 {
+            width: 100%;
+            height: 80px; /* Initially small as requested */
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.2rem;
+            color: var(--text-key);
+            font-size: 0.83rem;
+            resize: vertical;
+            margin-bottom: 0.5rem;
+            transition: height 0.4s cubic-bezier(0.19, 1, 0.22, 1), border-color 0.15s ease, box-shadow 0.15s ease;
+            line-height: 1.6;
+            overflow-y: auto;
+        }
+
+        .textarea1.expanded {
+            height: 380px; /* Fully opened when config generated */
+        }
+
+        .textarea1:focus {
+            outline: none;
+            border-color: var(--accent-pub);
+            box-shadow: 0 0 10px var(--glow-pub);
+        }
+
+        /* API Account panel custom matrix styling */
+        .api-info-panel {
+            padding: 0.75rem 1rem;
+            background: var(--input-bg);
+            border-radius: 6px;
+            border: 1px solid var(--border-accent-pub);
+            box-shadow: 0 0 8px var(--glow-pub);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            text-align: left !important;
+            direction: ltr !important;
+        }
+
+        .api-info-title {
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+            color: var(--accent-pub);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .api-info-row {
+            margin-bottom: 0.25rem;
+            word-break: break-all;
+        }
+
+        /* Dynamic Footer with signature above social links & reduced margin-top */
+        .footer-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 0.25rem; /* Extremely close to the config box as requested */
+            justify-content: center;
+            gap: 0.35rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .donation-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            border: 1px solid var(--btn-border);
+            border-radius: 50%;
+            transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .donation-btn:hover {
+            background: var(--btn-bg-hover);
+            color: var(--btn-text-hover);
+            border-color: var(--accent-pub);
+            box-shadow: 0 0 10px var(--glow-pub);
+            transform: translateY(-2px);
+        }
+
+        .credit-text {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+            text-align: center;
+            font-family: system-ui, -apple-system, sans-serif;
+            font-weight: 600;
+            margin-bottom: 0.1rem;
+        }
+
+        /* Social icons size & invert filters for Dark/Light mode compatible with black Icons8 png */
+        .social-icon {
+            width: 22px;
+            height: 22px;
+            transition: filter 0.3s;
+        }
+        body.dark .social-icon {
+            filter: invert(1) brightness(2.5); /* Invert black Icons8 icons to white */
+        }
+        body.light .social-icon {
+            filter: none; /* Keep Icons8 black black in light mode */
+        }
+
+        /* Fixed bottom-left trigger button style */
+        .cyber-download-trigger {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 1.5rem;
+            z-index: 1000;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: border-color 0.3s, box-shadow 0.3s, transform 0.2s, background 0.3s;
+        }
+        .cyber-download-trigger:hover {
+            border-color: var(--border-accent-pub);
+            box-shadow: 0 0 12px var(--glow-pub);
+            transform: translateY(-2px);
+            background: var(--btn-bg-hover);
+        }
+
+        /* Cyber Modal Overlay */
+        .cyber-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .cyber-modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        /* Cyber Modal Card */
+        .cyber-modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            width: 320px;
+            max-width: 90%;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .cyber-modal-overlay.open .cyber-modal {
+            transform: scale(1);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+        .modal-header .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--accent-pub);
+            letter-spacing: 1px;
+        }
+        .modal-close-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            transition: color 0.2s;
+        }
+        .modal-close-btn:hover {
+            color: var(--text-primary);
+        }
+        
+        .modal-body {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+        
+        /* Modal Link Items */
+        .modal-link-item {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.75rem 1rem;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: border-color 0.3s, box-shadow 0.3s, transform 0.2s;
+        }
+        .modal-link-item:hover {
+            border-color: var(--border-accent-pub);
+            box-shadow: 0 0 10px var(--glow-pub);
+            transform: translateX(3px);
+        }
+        
+        .modal-icon {
+            width: 28px;
+            height: 28px;
+            transition: filter 0.3s;
+        }
+        body.dark .modal-icon {
+            filter: invert(1) brightness(2.5); /* Invert black Icons8 icons to white */
+        }
+        body.light .modal-icon {
+            filter: none;
+        }
+        
+        .modal-link-text {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .hidden, .hidden-input, .radio { display: none; }
+
+        @media (max-width: 768px) {
+            .wrapper { padding: 3.5rem 1rem 1.5rem; }
+            .lang-switcher-text { top: 1rem; left: 1rem; }
+            .theme-toggle-container { top: 1rem; right: 1rem; }
+            .cyber-download-trigger { bottom: 1rem; left: 1rem; }
+            .container-columns { display: flex; flex-direction: column; gap: 1.25rem; }
+            .container, .container2 { padding: 1.25rem; }
+            .main-title-primary { font-size: 1.5rem; }
+            .main-title-secondary { font-size: 0.75rem; letter-spacing: 3px; }
+        }
+    </style>
+</head>
+<body class="lang-fa dark">
+  <div class="container-wrapper">
+    <div class="grid-bg"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="wrapper">
+      <!-- Absolute Corner Controls -->
+      <div class="lang-switcher-text">
+          <button id="lang-toggle-btn" class="lang-text-btn" onclick="toggleLanguage()">En</button>
+      </div>
+
+      <div class="theme-toggle-container">
+          <button class="theme-toggle" id="themeToggle">
+            <span class="theme-icon sun">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+              </svg>
+            </span>
+            <div class="toggle-track">
+              <div class="toggle-thumb"></div>
+            </div>
+            <span class="theme-icon moon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+              </svg>
+            </span>
+          </button>
+      </div>
+
+      <!-- Main Header Title -->
+      <div class="header">
+          <div class="main-title-group">
+              <h1 class="main-title-primary">AMNEZIA VPN</h1>
+              <span class="main-title-secondary">CONFIG GENERATOR</span>
+          </div>
+      </div>
+      
+      <div class="container-columns">
+          <!-- Right Column: Settings Container (Inputs & Customization) -->
+          <div class="container2 active-accent">
+              <div class="corner-accent corner-top-left"></div>
+              <div class="corner-accent corner-bottom-right"></div>
+
+              <div class="section-title" data-i18n="advanced_settings">تنظیمات پیشرفته AmneziaWG</div>
+
+              <!-- Custom Endpoint Selection & MTU Layout -->
+              <div class="custom-inputs" style="margin-bottom: 1.25rem;">
+                  <!-- Endpoint List Box populated dynamically with selection ticks -->
+                  <div id="endpoint_list_box" class="endpoint-list-box">
+                      <div id="loading_ips_msg" style="padding: 1rem; text-align: center; color: var(--text-muted); font-size: 0.8rem;" data-i18n="loading_ips">در حال دریافت ای پی ها ...</div>
+                  </div>
+
+                  <div style="display: flex; gap: 0.75rem;">
+                      <div style="flex: 2; display: flex; flex-direction: column; gap: 0.25rem;">
+                          <label class="input-label" style="font-size: 0.75rem;">Endpoint</label>
+                          <input id="custom_endpoint" class="modern-input" style="text-align: left;" placeholder="engage.cloudflareclient.com:2408">
+                      </div>
+                      <div style="flex: 1; display: flex; flex-direction: column; gap: 0.25rem;">
+                          <label class="input-label" style="font-size: 0.75rem;">MTU</label>
+                          <input id="custom_mtu" class="modern-input" placeholder="1280" type="number">
+                      </div>
+                  </div>
+              </div>
+
+              <div class="musor1">
+                  <div class="settings-group-title" data-i18n="junk_packet_settings">
+                    <span style="width: 5px; height: 5px; border-radius: 50%; background: var(--accent-priv); display: inline-block;"></span>
+                    تنظیمات پکت‌ها (Junk Packets)
+                  </div>
+
+                  <!-- Three Radio Options Aligned in One Row -->
+                  <div class="junk-options-row">
+                      <label>
+                        <div class="checkbox modern-radio">
+                          <input type="radio" id="junk1" name="junk" class="radio" checked/>
+                          <span class="radio-fakeradio"></span>
+                          <div class="option-info">
+                              <span class="option-label" data-i18n="light_option">سبک</span>
+                              <span class="option-sublabel">jc=3, jmin=1, jmax=3</span>
+                          </div>
+                        </div>
+                      </label>
+                      
+                      <label>
+                        <div class="checkbox modern-radio">
+                          <input type="radio" id="junk2" name="junk" class="radio" />
+                          <span class="radio-fakeradio"></span>
+                          <div class="option-info">
+                              <span class="option-label" data-i18n="heavy_option">سنگین</span>
+                              <span class="option-sublabel">jc=5, jmin=10, jmax=40</span>
+                          </div>
+                        </div>
+                      </label>
+                      
+                      <label>
+                        <div class="checkbox modern-radio">
+                          <input type="radio" id="junk3" name="junk" class="radio" />
+                          <span class="radio-fakeradio"></span>
+                          <div class="option-info">
+                              <span class="option-label" data-i18n="custom_settings">دلخواه</span>
+                              <span class="option-sublabel">سفارشی</span>
+                          </div>
+                        </div>
+                      </label>
+                  </div>
+
+                  <!-- Amnezia 1.5 Toggle -->
+                  <label class="modern-checkbox" id="amnezia15-toggle-label">
+                      <div class="checkbox">
+                          <input type="checkbox" id="enableAmnezia15" class="hidden" checked/>
+                          <span class="checkmark"></span>
+                          <span class="option-label amnezia15-label" style="margin-right: 8px; margin-left: 8px;" data-i18n="enable_15">فعالسازی پارامترهای آمینزیا 1.5 (I1-I5)</span>
+                      </div>
+                  </label>
+              
+                  <!-- Custom Junk Packet Inputs (Horizontal Flex Row) -->
+                  <div id="standard-junk-inputs" class="custom-inputs hidden">
+                      <div class="custom-inputs-row">
+                          <div class="input-group">
+                              <label class="input-label">jc</label>
+                              <input id="jc1" class="modern-input" type="number" placeholder="3">
+                          </div>
+                          <div class="input-group">
+                              <label class="input-label">jmin</label>
+                              <input id="jmin1" class="modern-input" type="number" placeholder="1">
+                          </div>
+                          <div class="input-group">
+                              <label class="input-label">jmax</label>
+                              <input id="jmax1" class="modern-input" type="number" placeholder="3">
+                          </div>
+                      </div>
+                      <button class="randombtn modern-secondary-btn" id="randomJunkBtn" style="width: 100%;">
+                          <span data-i18n="generate_random">تولید مقادیر تصادفی</span>
+                      </button>
+                  </div>
+
+                  <!-- Amnezia 1.5 I1-I5 Inputs -->
+                  <div id="amnezia15-inputs" class="custom-inputs amnezia15-inputs-panel">
+                      <div class="settings-group-title amnezia15-group-title" data-i18n="amnezia_params">پارامترهای آمینزیا نسخه 1.5</div>
+                      <small class="amnezia15-doc" style="display: block; margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.7rem;">
+                          <span data-i18n="amnezia15_note_prefix">برای جزییات بیشتر مستندات آمینزیا را </span>
+                          <a target="_blank" href="https://docs.amnezia.org/documentation/instructions/new-amneziawg-selfhosted/" style="color: var(--accent-pub);">مطالعه کنید</a>.
+                      </small>
+                      <div class="set-selector-row" style="display: flex; gap: 0.4rem; margin-bottom: 0.6rem; flex-wrap: wrap;">
+                          <button type="button" class="randombtn modern-secondary-btn amnezia-set-btn" data-set="1" style="flex: 1; min-width: 60px;">Set 1</button>
+                          <button type="button" class="randombtn modern-secondary-btn amnezia-set-btn" data-set="2" style="flex: 1; min-width: 60px;">Set 2</button>
+                          <button type="button" class="randombtn modern-secondary-btn amnezia-set-btn" data-set="3" style="flex: 1; min-width: 60px;">Set 3</button>
+                          <button type="button" class="randombtn modern-secondary-btn amnezia-set-btn" data-set="4" style="flex: 1; min-width: 60px;">Set 4</button>
+                      </div>
+                      <div class="input-row" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
+                          <label class="input-label" style="width: 40px;">I1 =</label>
+                          <input id="i1_1" class="modern-input" placeholder="مقدار پیش‌فرض یا خالی">
+                      </div>
+                      <div class="input-row" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
+                          <label class="input-label" style="width: 40px;">I2 =</label>
+                          <input id="i2_1" class="modern-input" placeholder="مقدار I2">
+                      </div>
+                      <div class="input-row" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
+                          <label class="input-label" style="width: 40px;">I3 =</label>
+                          <input id="i3_1" class="modern-input" placeholder="مقدار I3">
+                      </div>
+                      <div class="input-row" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
+                          <label class="input-label" style="width: 40px;">I4 =</label>
+                          <input id="i4_1" class="modern-input" placeholder="مقدار I4">
+                      </div>
+                      <div class="input-row" style="display: flex; align-items: center; gap: 0.5rem;">
+                          <label class="input-label" style="width: 40px;">I5 =</label>
+                          <input id="i5_1" class="modern-input" placeholder="مقدار I5">
+                      </div>
+                  </div>
+
+                  <!-- Amnezia 3.0 -->
+                  <label class="modern-checkbox" id="amnezia3-toggle-label">
+                      <div class="checkbox">
+                          <input type="checkbox" id="enableAmnezia3" class="hidden"/>
+                          <span class="checkmark"></span>
+                          <span class="option-label" style="margin-right: 8px; margin-left: 8px;" data-i18n="enable_3">فعالسازی آمینزیا 3.0</span>
+                      </div>
+                  </label>
+                  <div id="amnezia3-inputs" class="custom-inputs hidden">
+                      <div class="custom-inputs-row">
+                          <div class="input-group">
+                              <label class="input-label">ContentPaddingAddition</label>
+                              <input id="awg3_cpa" class="modern-input" placeholder="27-97">
+                          </div>
+                          <div class="input-group">
+                              <label class="input-label">MaxHandshakeAttempts</label>
+                              <input id="awg3_mha" class="modern-input" placeholder="18-26">
+                          </div>
+                          <div class="input-group">
+                              <label class="input-label">KeepaliveTimeout</label>
+                              <input id="awg3_kt" class="modern-input" placeholder="9-16">
+                          </div>
+                      </div>
+                      <div class="custom-inputs-row">
+                          <div class="input-group">
+                              <label class="input-label">RejectAfterTime</label>
+                              <input id="awg3_rat" class="modern-input" placeholder="171-196">
+                          </div>
+                          <div class="input-group">
+                              <label class="input-label">RekeyAfterTime</label>
+                              <input id="awg3_rkat" class="modern-input" placeholder="116-131">
+                          </div>
+                          <div class="input-group">
+                              <label class="input-label">RekeyTimeout</label>
+                              <input id="awg3_rt" class="modern-input" placeholder="6-9">
+                          </div>
+                      </div>
+                      <button type="button" class="randombtn modern-secondary-btn" id="randomAwg3Btn" style="width: 100%;">
+                          <span data-i18n="generate_random">تولید مقادیر تصادفی</span>
+                      </button>
+                  </div>
+
+                  <!-- Amnezia 3.1 -->
+                  <label class="modern-checkbox" id="amnezia31-toggle-label">
+                      <div class="checkbox">
+                          <input type="checkbox" id="enableAmnezia31" class="hidden"/>
+                          <span class="checkmark"></span>
+                          <span class="option-label" style="margin-right: 8px; margin-left: 8px;" data-i18n="enable_31">فعالسازی آمینزیا 3.1</span>
+                      </div>
+                  </label>
+                  <div id="amnezia31-inputs" class="custom-inputs hidden">
+                      <label class="modern-checkbox">
+                          <div class="checkbox">
+                              <input type="checkbox" id="awg31_trailers" class="hidden" checked/>
+                              <span class="checkmark"></span>
+                              <span class="option-label" style="margin-right: 8px; margin-left: 8px;">Random trailers</span>
+                          </div>
+                      </label>
+                      <label class="modern-checkbox">
+                          <div class="checkbox">
+                              <input type="checkbox" id="awg31_cookies" class="hidden" checked/>
+                              <span class="checkmark"></span>
+                              <span class="option-label" style="margin-right: 8px; margin-left: 8px;">Disable cookies</span>
+                          </div>
+                      </label>
+                  </div>
+              </div>
+          </div>
+
+          <!-- Left Column: Action & Output Container -->
+          <div class="container active-accent">
+              <div class="corner-accent corner-top-left"></div>
+              <div class="corner-accent corner-bottom-right"></div>
+
+              <div class="section-title" data-i18n="section_configuration">ساخت و خروجی کانفیگ</div>
+
+              <!-- Single Trigger Button -->
+              <button id="main_gen_btn" onclick="generateConfig()" class="convert-btn generate-btn" disabled>
+                  <span class="refresh-icon">
+                      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
+                          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                      </svg>
+                  </span>
+                  <span id="gen_btn_inner_text" data-i18n="fetch_warp">ساخت کانفیگ AmneziaWG</span>
+              </button>
+              
+              <textarea id="yamlOutput" class="textarea1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                          placeholder="کانفیگ ساخته شده اینجا نمایش داده می‌شود..." data-i18n-placeholder="converted_placeholder" readonly></textarea>
+
+              <!-- API Account Information Section (Forced Left Aligned & LTR English) -->
+              <div id="account_info_container" class="api-info-panel hidden">
+                  <div class="api-info-title">Account Details (WARP API)</div>
+                  <div id="account_details_list"></div>
+              </div>
+
+              <div class="button-container">
+                  <!-- Icon Only Download Button -->
+                  <button class="download-btn hidden" id="downloadBtn" title="Download (.conf)">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                          <polyline points="7 10 12 15 17 10"></polyline>
+                          <line x1="12" y1="15" x2="12" y2="3"></line>
+                      </svg>
+                  </button>
+                  <!-- Icon Only Copy Button -->
+                  <button class="download-btn hidden" id="copyBtn" title="Copy To Clipboard">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                      </svg>
+                  </button>
+              </div>
+          </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom-Left Download Trigger Button -->
+  <button class="cyber-download-trigger" id="downloadTriggerBtn" onclick="toggleDownloadPopup()" title="Download Amnezia VPN">
+      <!-- Sleek Download SVG -->
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+      </svg>
+  </button>
+
+  <!-- Cyber Download Popup Modal Overlay -->
+  <div class="cyber-modal-overlay" id="downloadModal" onclick="closeDownloadPopupOutside(event)">
+      <div class="cyber-modal">
+          <div class="corner-accent corner-top-left"></div>
+          <div class="corner-accent corner-bottom-right"></div>
+          
+          <div class="modal-header">
+              <span class="modal-title">GET AMNEZIA App</span>
+              <button class="modal-close-btn" onclick="toggleDownloadPopup()">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+              </button>
+          </div>
+          
+          <div class="modal-body">
+              <a href="https://play.google.com/store/apps/details?id=org.amnezia.vpn" target="_blank" class="modal-link-item">
+                  <img src="https://img.icons8.com/?size=100&id=L1ws9zn2uD01&format=png&color=000000" class="modal-icon" alt="Google Play">
+                  <span class="modal-link-text">Amnezia VPN android</span>
+              </a>
+              
+              <a href="https://apps.apple.com/app/amnezia-vpn/id1605311531" target="_blank" class="modal-link-item">
+                  <img src="https://img.icons8.com/?size=100&id=4PbFeZOKAc61&format=png&color=000000" class="modal-icon" alt="App Store">
+                  <span class="modal-link-text">Amnezia VPN iOS</span>
+              </a>
+          </div>
+      </div>
+  </div>
+
+  <div class="footer-container">
+    <div class="credit-text">ÐΛɌ₭ᑎΞ𐒡𐒡🗽𓄂𓆃</div>
+    <div class="social-links">
+        <!-- Telegram channel link -->
+        <a href="https://t.me/ConfigWireguard" target="_blank" class="donation-btn" title="Telegram Channel">
+            <img src="https://img.icons8.com/?size=100&id=efFfwotdkiU5&format=png&color=000000" class="social-icon" alt="Telegram">
+        </a>
+        <!-- Github link -->
+        <a href="https://github.com/DarknessShade/Amnezia-VPN-Config" target="_blank" class="donation-btn" title="GitHub Repository">
+            <img src="https://img.icons8.com/?size=100&id=5mIvDYZUWDCF&format=png&color=000000" class="social-icon" alt="GitHub">
+        </a>
+    </div>
+  </div>
+
+  <script>
+    // ── Javascript Logic ─────────────────────────────────────── */
+    const AMNEZIA_KEYS = ['jc', 'jmin', 'jmax', 's1', 's2', 'h1', 'h2', 'h3', 'h4'];
+    const AMNEZIA15_KEYS = ['i1', 'i2', 'i3', 'i4', 'i5'];
+    const AMNEZIA15_SETS = {
+      1: {
+        i1: '<r 2><b 0x0100000100000000000003777777056170706c6503636f6d0000010001>',
+        i2: '<r 2><b 0x0100000100000000000003777777056170706c6503636f6d00001c0001>',
+        i3: '', i4: '', i5: ''
+      },
+      2: {
+        i1: '<b 0x494e56495445207369703a626f624062696c6f78692e636f6d205349502f322e300d0a5669613a205349502f322e302f55445020706333332e61746c616e74612e636f6d3b6272616e63683d7a39684734624b3737366173646864730d0a4d61782d466f7277617264733a2037300d0a546f3a20426f62203c7369703a626f624062696c6f78692e636f6d3e0d0a46726f6d3a20416c696365203c7369703a616c6963654061746c616e74612e636f6d3e3b7461673d313932383330313737340d0a43616c6c2d49443a20613834623463373665363637313040706333332e61746c616e74612e636f6d0d0a435365713a2033313431353920494e564954450d0a436f6e746163743a203c7369703a616c69636540706333332e61746c616e74612e636f6d3e0d0a436f6e74656e742d547970653a206170706c69636174696f6e2f7364700d0a436f6e74656e742d4c656e6774683a20300d0a0d0a>',
+        i2: '<b 0x5349502f322e302031303020547279696e670d0a5669613a205349502f322e302f55445020706333332e61746c616e74612e636f6d3b6272616e63683d7a39684734624b3737366173646864730d0a546f3a20426f62203c7369703a626f624062696c6f78692e636f6d3e0d0a46726f6d3a20416c696365203c7369703a616c6963654061746c616e74612e636f6d3e3b7461673d313932383330313737340d0a43616c6c2d49443a20613834623463373665363637313040706333332e61746c616e74612e636f6d0d0a435365713a2033313431353920494e564954450d0a436f6e74656e742d4c656e6774683a20300d0a0d0a>',
+        i3: '', i4: '', i5: ''
+      },
+      3: {
+        i1: '<b 0xce000000010897a297ecc34cd6dd000044d0ec2e2e1ea2991f467ace4222129b5a098823784694b4897b9986ae0b7280135fa85e196d9ad980b150122129ce2a9379531b0fd3e871ca5fdb883c369832f730e272d7b8b74f393f9f0fa43f11e510ecb2219a52984410c204cf875585340c62238e14ad04dff382f2c200e0ee22fe743b9c6b8b043121c5710ec289f471c91ee414fca8b8be8419ae8ce7ffc53837f6ade262891895f3f4cecd31bc93ac5599e18e4f01b472362b8056c3172b513051f8322d1062997ef4a383b01706598d08d48c221d30e74c7ce000cdad36b706b1bf9b0607c32ec4b3203a4ee21ab64df336212b9758280803fcab14933b0e7ee1e04a7becce3e2633f4852585c567894a5f9efe9706a151b615856647e8b7dba69ab357b3982f554549bef9256111b2d67afde0b496f16962d4957ff654232aa9e845b61463908309cfd9de0a6abf5f425f577d7e5f6440652aa8da5f73588e82e9470f3b21b27b28c649506ae1a7f5f15b876f56abc4615f49911549b9bb39dd804fde182bd2dcec0c33bad9b138ca07d4a4a1650a2c2686acea05727e2a78962a840ae428f55627516e73c83dd8893b02358e81b524b4d99fda6df52b3a8d7a5291326e7ac9d773c5b43b8444554ef5aea104a738ed650aa979674bbed38da58ac29d87c29d387d80b526065baeb073ce65f075ccb56e47533aef357dceaa8293a523c5f6f790be90e4731123d3c6152a70576e90b4ab5bc5ead01576c68ab633ff7d36dcde2a0b2c68897e1acfc4d6483aaaeb635dd63c96b2b6a7a2bfe042f6aed82e5363aa850aace12ee3b1a93f30d8ab9537df483152a5527faca21efc9981b304f11fc95336f5b9637b174c5a0659e2b22e159a9fed4b8e93047371175b1d6d9cc8ab745f3b2281537d1c75fb9451871864efa5d184c38c185fd203de206751b92620f7c369e031d2041e152040920ac2c5ab5340bfc9d0561176abf10a147287ea90758575ac6a9f5ac9f390d0d5b23ee12af583383d994e22c0cf42383834bcd3ada1b3825a0664d8f3fb678261d57601ddf94a8a68a7c273a18c08aa99c7ad8c6c42eab67718843597ec9930457359dfdfbce024afc2dcf9348579a57d8d3490b2fa99f278f1c37d87dad9b221acd575192ffae1784f8e60ec7cee4068b6b988f0433d96d6a1b1865f4e155e9fe020279f434f3bf1bd117b717b92f6cd1cc9bea7d45978bcc3f24bda631a36910110a6ec06da35f8966c9279d130347594f13e9e07514fa370754d1424c0a1545c5070ef9fb2acd14233e8a50bfc5978b5bdf8bc1714731f798d21e2004117c61f2989dd44f0cf027b27d4019e81ed4b5c31db347c4a3a4d85048d7093cf16753d7b0d15e078f5c7a5205dc2f87e330a1f716738dce1c6180e9d02869b5546f1c4d2748f8c90d9693cba4e0079297d22fd61402dea32ff0eb69ebd65a5d0b687d87e3a8b2c42b648aa723c7c7daf37abcc4bb85caea2ee8f55bec20e913b3324ab8f5c3304f820d42ad1b9f2ffc1a3af9927136b4419e1e579ab4c2ae3c776d293d397d575df181e6cae0a4ada5d67ecea171cca3288d57c7bbdaee3befe745fb7d634f70386d873b90c4d6c6596bb65af68f9e5121e67ebf0d89d3c909ceedfb32ce9575a7758ff080724e1ab5d5f43074ecb53a479af21ed03d7b6899c36631c0166f9d47e5e1d4528a5d3d3f744029c4b1c190cbfbad06f5f83f7ad0429fa9a2719c56ffe3783460e166de2d8>',
+        i2: '', i3: '', i4: '', i5: ''
+      },
+      4: {
+        i1: '<b 0xc9000000010865c53e353e764f78000040f71a98358758134be2168c4f27f146594d1da19dfbae743bd10cabfbd094bbde6c3f93b480ac6e4e00b4d7b6d4c35d361c9f13974c45931324c0337e3242842922e7bc848eae433ce7d35bf5f68096a305f4afd6a6f69261253690a1c460a4b8fafb2e854efea6d1e6c9f3348addf7708139096dc051dd15ab37712a474d8d17d979f0a0bffff944e674308811be76418254963e5ec7bc777a3da75fe248b7249d83aecfb9aef3d2095424102aa66287a638172d30791146e09a4edad0adbd420331cea21b1e5e24196e3b20c33c1e9d97521cf86908b70464a924bdf991601b897fc1d04c85ae68f09f3bbfc042885fc57833ebdce3fa4a><r 954>',
+        i2: '<b 0x7b2ae6fc5944ff7892><r 53>',
+        i3: '', i4: '', i5: ''
+      }
+    };
+
+    const LANG_PACKS = {
+      fa: {
+        section_configuration: "ساخت و خروجی کانفیگ",
+        convert: "ساخت کانفیگ",
+        converted_placeholder: "کانفیگ ساخته شده اینجا نمایش داده می‌شود...",
+        advanced_settings: "تنظیمات پیشرفته AmneziaWG",
+        junk_packet_settings: "تنظیمات پکت‌ها (Junk Packets)",
+        enable_15: "فعالسازی پارامترهای آمینزیا 1.5 (I1-I5)",
+        enable_3: "فعالسازی آمینزیا 3.0",
+        enable_31: "فعالسازی آمینزیا 3.1",
+        light_option: "سبک",
+        heavy_option: "سنگین",
+        custom_settings: "دلخواه",
+        generate_random: "تولید مقادیر تصادفی",
+        amnezia_params: "پارامترهای آمینزیا v1.5",
+        fetching_warp: "در حال دریافت و تحلیل کانفیگ...",
+        warp_fetched: "کانفیگ AmneziaWG با موفقیت ساخته شد!",
+        fetch_warp: "ساخت کانفیگ AmneziaWG",
+        config_copied: "کانفیگ کپی شد!",
+        nothing_to_copy: "چیزی برای کپی کردن وجود ندارد.",
+        select_ip_placeholder: "-- انتخاب آی‌پی تمیز کلودفلر --",
+        loading_ips: "در حال دریافت ای پی ها..."
+      },
+      en: {
+        section_configuration: "Generate & Output",
+        convert: "Generate Config",
+        converted_placeholder: "Generated configuration will appear here...",
+        advanced_settings: "AmneziaWG Advanced Settings",
+        junk_packet_settings: "Junk Packet Settings",
+        enable_15: "Enable Amnezia 1.5 (I1-I5)",
+        enable_3: "Enable Amnezia 3.0",
+        enable_31: "Enable Amnezia 3.1",
+        light_option: "Light",
+        heavy_option: "Heavy",
+        custom_settings: "Custom",
+        generate_random: "Generate Random Settings",
+        amnezia_params: "Amnezia 1.5 Parameters",
+        fetching_warp: "Fetching base configuration...",
+        warp_fetched: "AmneziaWG config generated successfully!",
+        fetch_warp: "Generate AmneziaWG Config",
+        config_copied: "Configuration copied!",
+        nothing_to_copy: "Nothing to copy!",
+        select_ip_placeholder: "-- Select Clean Cloudflare IP --",
+        loading_ips: "Fetching clean IPs..."
+      }
+    };
+
+    let proxyList = [];
+    let currentLang = localStorage.getItem("lang") || "fa";
+
+    const getById = (id) => document.getElementById(id);
+    const getBySelector = (selector) => document.querySelector(selector);
+    const getAllBySelector = (selector) => document.querySelectorAll(selector);
+
+    const elements = {
+      yamlOutput: getById('yamlOutput'),
+      downloadBtn: getById('downloadBtn'),
+      copyBtn: getById('copyBtn')
+    };
+
+    // Modal Control functions
+    function toggleDownloadPopup() {
+      const modal = getById('downloadModal');
+      modal.classList.toggle('open');
+    }
+
+    function closeDownloadPopupOutside(event) {
+      const modal = getById('downloadModal');
+      if (event.target === modal) {
+        modal.classList.remove('open');
+      }
+    }
+
+    // Futuristic Cyberpunk Toast Notifications
+    function showNotification(message, type = 'success') {
+      document.querySelectorAll('.notification').forEach(el => el.remove());
+
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      
+      if (currentLang === 'fa') {
+        notification.classList.add('rtl-text');
+      }
+
+      notification.textContent = message;
+      
+      const isDark = document.body.classList.contains('dark');
+      
+      // Cyberpunk glowing configurations for toasts
+      const styleConfig = {
+        success: {
+          bg: isDark ? 'rgba(6, 78, 59, 0.85)' : 'rgba(209, 250, 229, 0.95)',
+          border: isDark ? '#10b981' : '#059669',
+          shadow: isDark ? '0 0 15px rgba(16, 185, 129, 0.4)' : '0 4px 12px rgba(5, 150, 105, 0.15)',
+          text: isDark ? '#34d399' : '#065f46'
+        },
+        error: {
+          bg: isDark ? 'rgba(127, 29, 29, 0.85)' : 'rgba(254, 226, 226, 0.95)',
+          border: isDark ? '#ef4444' : '#dc2626',
+          shadow: isDark ? '0 0 15px rgba(239, 68, 68, 0.4)' : '0 4px 12px rgba(220, 38, 38, 0.15)',
+          text: isDark ? '#f87171' : '#991b1b'
+        },
+        info: {
+          bg: isDark ? 'rgba(30, 58, 138, 0.85)' : 'rgba(219, 234, 254, 0.95)',
+          border: isDark ? '#3b82f6' : '#2563eb',
+          shadow: isDark ? '0 0 15px rgba(59, 130, 246, 0.4)' : '0 4px 12px rgba(37, 99, 235, 0.15)',
+          text: isDark ? '#60a5fa' : '#1e40af'
+        }
+      };
+      
+      const currentStyle = styleConfig[type] || styleConfig.success;
+
+      Object.assign(notification.style, {
+        position: 'fixed',
+        top: '25px',
+        right: currentLang === 'fa' ? 'auto' : '25px',
+        left: currentLang === 'fa' ? '25px' : 'auto',
+        padding: '0.85rem 1.5rem',
+        color: currentStyle.text,
+        fontWeight: '700',
+        fontSize: '13px',
+        letterSpacing: '0.5px',
+        zIndex: '10000',
+        opacity: '0',
+        transform: 'translateY(-20px)',
+        transition: 'all 0.3s cubic-bezier(0.19, 1, 0.22, 1)',
+        backdropFilter: 'blur(12px)',
+        backgroundColor: currentStyle.bg,
+        border: `1px solid ${currentStyle.border}`,
+        boxShadow: currentStyle.shadow,
+        borderRadius: '4px',
+        fontFamily: "'Share Tech Mono', monospace"
+      });
+
+      document.body.appendChild(notification);
+
+      setTimeout(() => {
+        notification.style.opacity = '1';
+        notification.style.transform = 'translateY(0)';
+      }, 10);
+
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.transform = 'translateY(-20px)';
+        setTimeout(() => notification.remove(), 300);
+      }, 3000);
+    }
+
+    const getRandomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+      // Dynamic fetching of IP.txt
+      async function fetchEndpointIPs() {
+        const genBtn = getById('main_gen_btn');
+        if (genBtn) genBtn.disabled = true;
+
+        try {
+          const response = await fetch('IP.txt');
+          if (!response.ok) throw new Error();
+          const text = await response.text();
+
+          const ips = text
+            .split('\n')
+            .map(ip => ip.trim())
+            .filter(ip => ip.length > 0 && !ip.startsWith('#'));
+
+          if (ips.length > 0) {
+            populateIPBox(ips);
+            return;
+          }
+        } catch (err) {
+          console.warn('Could not load dynamic IPs locally, trying fallback...');
+
+          try {
+            const fallbackResponse = await fetch(
+              'https://raw.githubusercontent.com/DarknessShade/Amnezia-VPN-Config/main/IP.txt',
+            );
+            if (!fallbackResponse.ok) throw new Error();
+            const text = await fallbackResponse.text();
+            const ips = text
+              .split('\n')
+              .map(ip => ip.trim())
+              .filter(ip => ip.length > 0 && !ip.startsWith('#'));
+
+            if (ips.length > 0) {
+              populateIPBox(ips);
+              return;
+            }
+          } catch (fallbackErr) {
+            console.error('All IP fetch attempts failed.', fallbackErr);
+          }
+
+          getById('endpoint_list_box').innerHTML = `
+            <div style="padding: 1rem; text-align: center; color: var(--danger); font-size: 0.8rem; font-weight: bold;">
+                ${currentLang === 'fa' ? 'صفحه رو بروزرسانی کنید، آی‌پی یافت نشد' : 'IP not found, please refresh the page'}
+            </div>
+        `;
+          showNotification(
+            currentLang === 'fa'
+              ? 'صفحه رو بروزرسانی کنید، آی‌پی یافت نشد'
+              : 'IP not found, please refresh the page',
+            'error',
+          );
+        }
+      } 
+
+    // Creates interactive items with selection ticks
+    function populateIPBox(ips) {
+      const listContainer = getById('endpoint_list_box');
+      listContainer.innerHTML = '';
+      
+      ips.forEach((ip, index) => {
+        const item = document.createElement('div');
+        item.className = 'endpoint-item';
+        item.setAttribute('data-ip', ip);
+        
+        if (index === 0) {
+            item.classList.add('selected');
+            getById('custom_endpoint').value = ip;
+        }
+        
+        item.onclick = function() {
+            getAllBySelector('.endpoint-item').forEach(el => el.classList.remove('selected'));
+            item.classList.add('selected');
+            getById('custom_endpoint').value = ip;
+        };
+
+        const ipSpan = document.createElement('span');
+        ipSpan.className = 'endpoint-ip';
+        ipSpan.textContent = ip;
+
+        const tickSpan = document.createElement('span');
+        tickSpan.className = 'endpoint-tick';
+        tickSpan.textContent = '✓';
+
+        item.appendChild(ipSpan);
+        item.appendChild(tickSpan);
+        listContainer.appendChild(item);
+      });
+
+      const genBtn = getById('main_gen_btn');
+      if (genBtn) genBtn.disabled = false;
+    }
+
+    // Generates date and hour formatted file name
+    function generateFormattedFileName() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth() + 1;
+        const day = now.getDate();
+        const hours = now.getHours();
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        
+        return `Configwireguard${year}-${month}-${day}_${hours}-${minutes}.conf`;
+    }
+
+    // Multi-API Fetching Logic with Rotation and Fallback (4 endpoints)
+    async function fetchFromAPIs() {
+      const endpoints = [
+        'https://warp.configwireguard.workers.dev/',
+        'https://warp.configwireguard2.workers.dev/',
+        'https://warp.configwireguard3.workers.dev/',
+        'https://warp.configwireguard4.workers.dev/'
+      ];
+      
+      const shuffled = [...endpoints].sort(() => Math.random() - 0.5);
+      
+      for (const url of shuffled) {
+        try {
+          let response;
+          try {
+            response = await fetch(url);
+          } catch (directErr) {
+            response = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(url));
+          }
+          
+          if (!response.ok) continue;
+          const rawText = await response.text();
+          
+          let parsedJson = null;
+          let configText = '';
+          try {
+            parsedJson = JSON.parse(rawText);
+            configText = parsedJson.config || rawText;
+          } catch (jsonErr) {
+            configText = rawText;
+          }
+          
+          return { parsedJson, configText };
+        } catch (e) {
+          console.warn(`Failed to fetch from endpoint: ${url}`, e);
+        }
+      }
+      throw new Error('All API endpoints failed.');
+    }
+
+    async function generateConfig() {
+      const genBtn = getById('main_gen_btn');
+      const genTextSpan = getById('gen_btn_inner_text');
+      const refreshIconContainer = genBtn.querySelector('.refresh-icon');
+      
+      try {
+        genBtn.classList.add('generating');
+        genBtn.disabled = true;
+        
+        // Swap the standard spinning icon with custom pulse ring loader
+        refreshIconContainer.innerHTML = `<span class="cyber-spinner"></span>`;
+        genTextSpan.textContent = currentLang === 'fa' ? 'در حال ساخت کانفیگ...' : 'Generating Config...';
+        
+        showNotification(LANG_PACKS[currentLang]['fetching_warp'], 'info');
+        
+        const { parsedJson, configText } = await fetchFromAPIs();
+        const wgConfig = parseWGConfig(configText);
+        
+        const customEndpoint = getById('custom_endpoint').value.trim();
+        let customMtu = getById('custom_mtu').value.trim();
+
+        if (customEndpoint && wgConfig.peers.length > 0) {
+            wgConfig.peers[0].endpoint = customEndpoint;
+        }
+
+        const proxy = convertToProxy(wgConfig, "WARP_AmneziaWG");
+        
+        if (!customMtu) {
+            proxy.mtu = 1280;
+        } else {
+            proxy.mtu = parseInt(customMtu) || 1280;
+        }
+
+        const awgConfig = generateSingleAWGConfig(proxy);
+        
+        elements.yamlOutput.value = awgConfig;
+        
+        // Expand console output on successful completion dynamically
+        elements.yamlOutput.classList.add('expanded');
+        
+        showButtons();
+        
+        const formattedFileName = generateFormattedFileName();
+        elements.downloadBtn.onclick = () => downloadYAML(awgConfig, formattedFileName);
+        elements.copyBtn.onclick = () => copyToClipboard(elements.yamlOutput.value);
+        
+        if (parsedJson && parsedJson.account_info) {
+            const info = parsedJson.account_info;
+            const createDate = info.created ? new Date(info.created).toLocaleString('en-US') : '-';
+            
+            getById('account_details_list').innerHTML = `
+                <div class="api-info-row"><strong>Account ID:</strong> <span style="font-family: monospace;">${info.account_id || '-'}</span></div>
+                <div class="api-info-row"><strong>Device ID:</strong> <span style="font-family: monospace;">${info.device_id || '-'}</span></div>
+                <div class="api-info-row"><strong>Type:</strong> ${info.account_type || '-'}</div>
+                <div class="api-info-row"><strong>License:</strong> <span style="font-family: monospace;">${info.license || '-'}</span></div>
+                <div class="api-info-row"><strong>Created:</strong> ${createDate}</div>
+            `;
+            getById('account_info_container').classList.remove('hidden');
+        } else {
+            getById('account_info_container').classList.add('hidden');
+        }
+
+        showNotification(LANG_PACKS[currentLang]['warp_fetched'], 'success');
+      } catch (error) {
+        console.error(error);
+        showNotification(
+          currentLang === 'fa' 
+            ? 'خطا در دریافت اطلاعات از سرور. لطفا اتصال اینترنت یا پروکسی خود را بررسی کنید.' 
+            : 'Failed to retrieve config from server. Please check your internet or proxy settings.',
+          'error'
+        );
+      } finally {
+        genBtn.classList.remove('generating');
+        genBtn.disabled = false;
+        
+        refreshIconContainer.innerHTML = `
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+        `;
+        genTextSpan.textContent = LANG_PACKS[currentLang]['fetch_warp'];
+      }
+    }
+
+    function generateAmneziaDefaults() {
+      const selectedOption = getBySelector('input[name="junk"]:checked')?.id;
+      
+      const configs = {
+        junk1: { jc: 3, jmin: 1, jmax: 3 },
+        junk2: { jc: 5, jmin: 10, jmax: 40 },
+        junk3: {
+          jc: parseInt(getById('jc1').value) || 3,
+          jmin: parseInt(getById('jmin1').value) || 1,
+          jmax: parseInt(getById('jmax1').value) || 3
+        }
+      };
+
+      const config = configs[selectedOption] || configs.junk3;
+      
+      if (config.jmax <= config.jmin) {
+        config.jmax = config.jmin + 1;
+      }
+
+      const result = {
+        ...config,
+        s1: 0,
+        s2: 0,
+        h1: 1,
+        h2: 2,
+        h3: 3,
+        h4: 4
+      };
+
+      const isVersion15Enabled = getById('enableAmnezia15')?.checked;
+      if (isVersion15Enabled) {
+        result.i1 = getById('i1_1')?.value || '<b 0xc70000000108ce1bf31eec7d93360000449e227e4596ed7f75c4d35ce31880b4133107c822c6355b51f0d7c1bba96d5c210a48aca01885fed0871cfc37d59137d73b506dc013bb4a13c060ca5b04b7ae215af71e37d6e8ff1db235f9fe0c25cb8b492471054a7c8d0d6077d430d07f6e87a8699287f6e69f54263c7334a8e144a29851429bf2e350e519445172d36953e96085110ce1fb641e5efad42c0feb4711ece959b72cc4d6f3c1e83251adb572b921534f6ac4b10927167f41fe50040a75acef62f45bded67c0b45b9d655ce374589cad6f568b8475b2e8921ff98628f86ff2eb5bcce6f3ddb7dc89e37c5b5e78ddc8d93a58896e530b5f9f1448ab3b7a1d1f24a63bf981634f6183a21af310ffa52e9ddf5521561760288669de01a5f2f1a4f922e68d0592026bbe4329b654d4f5d6ace4f6a23b8560b720a5350691c0037b10acfac9726add44e7d3e880ee6f3b0d6429ff33655c297fee786bb5ac032e48d2062cd45e305e6d8d8b82bfbf0fdbc5ec09943d1ad02b0b5868ac4b24bb10255196be883562c35a713002014016b8cc5224768b3d330016cf8ed9300fe6bf39b4b19b3667cddc6e7c7ebe4437a58862606a2a66bd4184b09ab9d2cd3d3faed4d2ab71dd821422a9540c4c5fa2a9b2e6693d411a22854a8e541ed930796521f03a54254074bc4c5bca152a1723260e7d70a24d49720acc544b41359cfc252385bda7de7d05878ac0ea0343c77715e145160e6562161dfe2024846dfda3ce99068817a2418e66e4f37dea40a21251c8a034f83145071d93baadf050ca0f95dc9ce2338fb082d64fbc8faba905cec66e65c0e1f9b003c32c943381282d4ab09bef9b6813ff3ff5118623d2617867e25f0601df583c3ac51bc6303f79e68d8f8de4b8363ec9c7728b3ec5fcd5274edfca2a42f2727aa223c557afb33f5bea4f64aeb252c0150ed734d4d8eccb257824e8e090f65029a3a042a51e5cc8767408ae07d55da8507e4d009ae72c47ddb138df3cab6cc023df2532f88fb5a4c4bd917fafde0f3134be09231c389c70bc55cb95a779615e8e0a76a2b4d943aabfde0e394c985c0cb0376930f92c5b6998ef49ff4a13652b787503f55c4e3d8eebd6e1bc6db3a6d405d8405bd7a8db7cefc64d16e0d105a468f3d33d29e5744a24c4ac43ce0eb1bf6b559aed520b91108cda2de6e2c4f14bc4f4dc58712580e07d217c8cca1aaf7ac04bab3e7b1008b966f1ed4fba3fd93a0a9d3a27127e7aa587fbcc60d548300146bdc126982a58ff5342fc41a43f83a3d2722a26645bc961894e339b953e78ab395ff2fb854247ad06d446cc2944a1aefb90573115dc198f5c1efbc22bc6d7a74e41e666a643d5f85f57fde81b87ceff95353d22ae8bab11684180dd142642894d8dc34e402f802c2fd4a73508ca99124e428d67437c871dd96e506ffc39c0fc401f666b437adca41fd563cbcfd0fa22fbbf8112979c4e677fb533d981745cceed0fe96da6cc0593c430bbb71bcbf924f70b4547b0bb4d41c94a09a9ef1147935a5c75bb2f721fbd24ea6a9f5c9331187490ffa6d4e34e6bb30c2c54a0344724f01088fb2751a486f425362741664efb287bce66c4a544c96fa8b124d3c6b9eaca170c0b530799a6e878a57f402eb0016cf2689d55c76b2a91285e2273763f3afc5bc9398273f5338a06d>';
+        result.i2 = getById('i2_1')?.value || '';
+        result.i3 = getById('i3_1')?.value || '';
+        result.i4 = getById('i4_1')?.value || '';
+        result.i5 = getById('i5_1')?.value || '';
+      }
+
+      if (getById('enableAmnezia3')?.checked) {
+        const v = (id, def) => (getById(id)?.value || '').trim() || def;
+        result.awg3 = {
+          ContentPaddingAddition: v('awg3_cpa', '27-97'),
+          MaxHandshakeAttempts: v('awg3_mha', '18-26'),
+          KeepaliveTimeout: v('awg3_kt', '9-16'),
+          RejectAfterTime: v('awg3_rat', '171-196'),
+          RekeyAfterTime: v('awg3_rkat', '116-131'),
+          RekeyTimeout: v('awg3_rt', '6-9')
+        };
+      }
+
+      if (getById('enableAmnezia31')?.checked) {
+        result.awg31 = {
+          randomTrailers: !!getById('awg31_trailers')?.checked,
+          disableCookies: !!getById('awg31_cookies')?.checked
+        };
+      }
+
+      return result;
+    }
+
+    function parseWGConfig(text) {
+      const config = { 
+        interface: { amneziaOptions: {} },
+        peers: []
+      };
+      let currentSection = null;
+
+      const lines = text.split('\n');
+      
+      for (const line of lines) {
+        const trimmedLine = line.trim();
+        if (!trimmedLine) continue;
+
+        if (trimmedLine.startsWith('[') && trimmedLine.endsWith(']')) {
+          currentSection = trimmedLine.slice(1, -1).toLowerCase();
+          if (currentSection === 'peer') {
+            config.peers.push({ amneziaOptions: {} });
+          }
+          continue;
+        }
+
+        const equalIndex = trimmedLine.indexOf('=');
+        if (equalIndex === -1) continue;
+
+        const key = trimmedLine.slice(0, equalIndex).trim().toLowerCase();
+        const value = trimmedLine.slice(equalIndex + 1).trim();
+
+        if (currentSection === 'interface') {
+          const target = [...AMNEZIA_KEYS, ...AMNEZIA15_KEYS].includes(key) 
+            ? config.interface.amneziaOptions 
+            : config.interface;
+          target[key] = value;
+        } else if (currentSection === 'peer' && config.peers.length > 0) {
+          const peer = config.peers[config.peers.length - 1];
+          
+          if ([...AMNEZIA_KEYS, ...AMNEZIA15_KEYS].includes(key)) {
+            peer.amneziaOptions[key] = value;
+          } else if (key === 'presharedkey') {
+            peer.presharedKey = value;
+          } else {
+            peer[key] = value;
+          }
+        }
+      }
+
+      return config;
+    }
+
+    function convertToProxy(wgConfig, fileName) {
+      const { interface: interfaceData, peers } = wgConfig;
+      const peerData = peers[0];
+      
+      if (!peerData?.endpoint) {
+        throw new Error('Missing peer endpoint');
+      }
+
+      const [server, port] = peerData.endpoint.split(':');
+      const dnsList = interfaceData.dns ? interfaceData.dns.split(',').map(d => d.trim()) : [];
+      
+      let options = generateAmneziaDefaults();
+      for (const key of AMNEZIA15_KEYS) {
+        if (interfaceData.amneziaOptions[key] || peerData.amneziaOptions[key]) {
+          options[key] = interfaceData.amneziaOptions[key] || peerData.amneziaOptions[key];
+        }
+      }
+      for (const key of AMNEZIA_KEYS) {
+        if (interfaceData.amneziaOptions[key] || peerData.amneziaOptions[key]) {
+          options[key] = interfaceData.amneziaOptions[key] || peerData.amneziaOptions[key];
+        }
+      }
+
+      return {
+        name: peerData.name || fileName,
+        originalName: peerData.name || fileName,
+        type: "wireguard",
+        server,
+        port: parseInt(port),
+        ip: interfaceData.address,
+        private_key: interfaceData.privatekey,
+        public_key: peerData.publickey,
+        preshared_key: peerData.presharedKey,
+        allowed_ips: peerData.allowedips.split(',').map(ip => `'${ip.trim()}'`),
+        udp: true,
+        mtu: 1280,
+        remote_dns_resolve: true,
+        dns: dnsList,
+        'amnezia-options': options
+      };
+    }
+
+    function generateSingleAWGConfig(proxy) {
+      const options = proxy['amnezia-options'] || {};
+      
+      const configLines = [
+        `# Generated AmneziaWG Config`,
+        `[Interface]`,
+        `PrivateKey = ${proxy.private_key}`,
+        `Address = ${proxy.ip}`
+      ];
+
+      if (proxy.dns?.length > 0) {
+        configLines.push(`DNS = ${proxy.dns.join(', ')}`);
+      }
+
+      configLines.push(`MTU = ${proxy.mtu}`);
+
+      configLines.push(
+        `Jc = ${options.jc || 3}`,
+        `Jmin = ${options.jmin || 1}`,
+        `Jmax = ${options.jmax || 3}`,
+        `S1 = ${options.s1 || 0}`,
+        `S2 = ${options.s2 || 0}`,
+        `H1 = ${options.h1 || 1}`,
+        `H2 = ${options.h2 || 2}`,
+        `H3 = ${options.h3 || 3}`,
+        `H4 = ${options.h4 || 4}`
+      );
+
+      if (options.i1) configLines.push(`I1 = ${options.i1}`);
+      if (options.i2) configLines.push(`I2 = ${options.i2}`);
+      if (options.i3) configLines.push(`I3 = ${options.i3}`);
+      if (options.i4) configLines.push(`I4 = ${options.i4}`);
+      if (options.i5) configLines.push(`I5 = ${options.i5}`);
+
+      if (options.awg3) {
+        for (const [k, val] of Object.entries(options.awg3)) {
+          configLines.push(`${k} = ${val}`);
+        }
+      }
+      if (options.awg31) {
+        if (options.awg31.randomTrailers) configLines.push(`RandomTrailers = on`);
+        if (options.awg31.disableCookies) configLines.push(`DisableCookies = on`);
+      }
+
+      configLines.push(
+        ``,
+        `[Peer]`,
+        `PublicKey = ${proxy.public_key}`
+      );
+
+      if (proxy.preshared_key) {
+        configLines.push(`PresharedKey = ${proxy.preshared_key}`);
+      }
+
+      configLines.push(
+        `AllowedIPs = ${proxy.allowed_ips.join(', ').replace(/'/g, '')}`,
+        `Endpoint = ${proxy.server}:${proxy.port}`
+      );
+
+      return configLines.join('\n');
+    }
+
+    function downloadYAML(content, fileName) {
+      const blob = new Blob([content], { type: 'text/yaml; charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName || 'amnezia.conf';
+      document.body.appendChild(link);
+      link.click();
+      setTimeout(() => {
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }, 100);
+    }
+
+    function copyToClipboard(text) {
+      if (!text) {
+        showNotification(LANG_PACKS[currentLang]['nothing_to_copy'], 'error');
+        return;
+      }
+      navigator.clipboard.writeText(text).then(() => {
+        showNotification(LANG_PACKS[currentLang]['config_copied'], 'success');
+      }).catch(err => {
+        console.error('Failed to copy text: ', err);
+      });
+    }
+
+    function showButtons() {
+      elements.downloadBtn.classList.remove('hidden');
+      elements.copyBtn.classList.remove('hidden');
+    }
+
+    function toggleLanguage() {
+        const nextLang = currentLang === 'fa' ? 'en' : 'fa';
+        switchLanguage(nextLang);
+    }
+
+    function switchLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem("lang", currentLang);
+      
+      const toggleBtn = getById('lang-toggle-btn');
+      if (toggleBtn) {
+          toggleBtn.textContent = lang === 'fa' ? 'En' : 'Fa';
+      }
+      
+      translatePage(lang);
+      fetchEndpointIPs();
+    }
+
+    function setupJunkOptionsTrigger() {
+        const radios = getAllBySelector('input[name="junk"]');
+        radios.forEach(radio => {
+            radio.addEventListener('change', () => {
+                const isCustomSelected = getById('junk3').checked;
+                getById('standard-junk-inputs').classList.toggle('hidden', !isCustomSelected);
+            });
+        });
+    }
+
+    function toggleAmnezia15() {
+      const isChecked = getById('enableAmnezia15')?.checked || false;
+      getById('amnezia15-inputs')?.classList.toggle('hidden', !isChecked);
+    }
+
+    function toggleAmnezia3() {
+      getById('amnezia3-inputs')?.classList.toggle('hidden', !getById('enableAmnezia3')?.checked);
+    }
+
+    function toggleAmnezia31() {
+      getById('amnezia31-inputs')?.classList.toggle('hidden', !getById('enableAmnezia31')?.checked);
+    }
+
+    function applyAmneziaSet(n) {
+      const set = AMNEZIA15_SETS[n];
+      if (!set) return;
+      AMNEZIA15_KEYS.forEach((key, idx) => {
+        const el = getById(`i${idx + 1}_1`);
+        if (el) el.value = set[key] || '';
+      });
+      getAllBySelector('.amnezia-set-btn').forEach(btn => {
+        btn.style.outline = btn.dataset.set === String(n) ? '2px solid var(--accent-pub)' : 'none';
+      });
+    }
+
+    function randomizeAwg3() {
+      const range = (lo, hi) => {
+        const a = getRandomInt(lo, hi);
+        const b = getRandomInt(a, hi);
+        return a === b ? `${a}` : `${a}-${b}`;
+      };
+      getById('awg3_cpa').value = range(20, 120);
+      getById('awg3_mha').value = range(15, 30);
+      getById('awg3_kt').value = range(8, 18);
+      getById('awg3_rat').value = range(160, 200);
+      getById('awg3_rkat').value = range(110, 135);
+      getById('awg3_rt').value = range(5, 10);
+    }
+
+    function translatePage(lang) {
+      document.body.className = `lang-${lang} ` + (document.body.classList.contains('light') ? 'light' : 'dark');
+      const dict = LANG_PACKS[lang];
+      
+      getAllBySelector("[data-i18n]").forEach(element => {
+        const key = element.getAttribute("data-i18n");
+        if (dict[key]) element.textContent = dict[key];
+      });
+
+      getAllBySelector("[data-i18n-placeholder]").forEach(element => {
+        const key = element.getAttribute("data-i18n-placeholder");
+        if (dict[key]) element.placeholder = dict[key];
+      });
+    }
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      document.body.classList.toggle('dark');
+      const currentTheme = document.body.classList.contains('dark') ? 'dark' : 'light';
+      localStorage.setItem('theme', currentTheme);
+      translatePage(currentLang);
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('theme') || 'dark';
+      document.body.classList.remove('light', 'dark');
+      document.body.classList.add(savedTheme);
+
+      setupJunkOptionsTrigger();
+      switchLanguage(currentLang);
+      
+      getById('enableAmnezia15').addEventListener('change', toggleAmnezia15);
+      getById('enableAmnezia3').addEventListener('change', toggleAmnezia3);
+      getById('enableAmnezia31').addEventListener('change', toggleAmnezia31);
+      getById('randomAwg3Btn').onclick = randomizeAwg3;
+      getAllBySelector('.amnezia-set-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyAmneziaSet(btn.dataset.set));
+      });
+      applyAmneziaSet(1);
+      toggleAmnezia15();
+      
+      getById('randomJunkBtn').onclick = function() {
+        const jc = getRandomInt(1, 128);
+        const jmin = getRandomInt(1, 1279);
+        const jmax = getRandomInt(jmin + 1, 1280);
+        getById('jc1').value = jc;
+        getById('jmin1').value = jmin;
+        getById('jmax1').value = jmax;
+      };
+    });
+  </script>
+</body>
+</html>
