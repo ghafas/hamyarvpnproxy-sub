@@ -1126,7 +1126,7 @@
                   <div style="display: flex; gap: 0.75rem;">
                       <div style="flex: 2; display: flex; flex-direction: column; gap: 0.25rem;">
                           <label class="input-label" style="font-size: 0.75rem;">Endpoint</label>
-                          <input id="custom_endpoint" class="modern-input" style="text-align: left;" placeholder="engage.cloudflareclient.com:2408">
+                          <input id="custom_endpoint" class="modern-input" style="text-align: left;" placeholder="host:port یا [IPv6]:port">
                       </div>
                       <div style="flex: 1; display: flex; flex-direction: column; gap: 0.25rem;">
                           <label class="input-label" style="font-size: 0.75rem;">MTU</label>
@@ -1674,7 +1674,7 @@
         
         if (index === 0) {
             item.classList.add('selected');
-            getById('custom_endpoint').value = ip;
+            if (!getById('custom_endpoint').value.trim()) getById('custom_endpoint').value = ip;
         }
         
         item.onclick = function() {
@@ -2072,7 +2072,7 @@
 
       configLines.push(
         `AllowedIPs = ${proxy.allowed_ips.join(', ').replace(/'/g, '')}`,
-        `Endpoint = ${proxy.server}:${proxy.port}`,
+        `Endpoint = ${proxy.server.includes(':') ? '[' + proxy.server + ']' : proxy.server}:${proxy.port}`,
         `PersistentKeepalive = ${proxy.keepalive ?? 25}`
       );
 
