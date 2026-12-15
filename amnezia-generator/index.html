@@ -1246,6 +1246,30 @@
                       </div>
                   </div>
 
+                  <!-- Amnezia 2.0 -->
+                  <label class="modern-checkbox" id="amnezia20-toggle-label">
+                      <div class="checkbox">
+                          <input type="checkbox" id="enableAmnezia20" class="hidden"/>
+                          <span class="checkmark"></span>
+                          <span class="option-label" style="margin-right: 8px; margin-left: 8px;">فعال‌سازی AmneziaWG 2.0 (S3/S4 و H1-H4 Range)</span>
+                      </div>
+                  </label>
+                  <div id="amnezia20-inputs" class="custom-inputs hidden">
+                      <div class="notice warn" style="font-size:.78rem">این مقادیر باید دقیقاً با تنظیمات سرور خودت یکی باشند. روی WARP عمومی Cloudflare یا سروری که AWG 2.0 ندارد فعال نکن؛ احتمال قطع کامل اتصال وجود دارد.</div>
+                      <div class="custom-inputs-row">
+                          <div class="input-group"><label class="input-label">S3</label><input id="awg20_s3" class="modern-input" type="number" min="0" max="65535" value="16"></div>
+                          <div class="input-group"><label class="input-label">S4</label><input id="awg20_s4" class="modern-input" type="number" min="0" max="65535" value="16"></div>
+                      </div>
+                      <div class="custom-inputs-row">
+                          <div class="input-group"><label class="input-label">H1 Range</label><input id="awg20_h1" class="modern-input" value="100-200"></div>
+                          <div class="input-group"><label class="input-label">H2 Range</label><input id="awg20_h2" class="modern-input" value="300-400"></div>
+                      </div>
+                      <div class="custom-inputs-row">
+                          <div class="input-group"><label class="input-label">H3 Range</label><input id="awg20_h3" class="modern-input" value="500-600"></div>
+                          <div class="input-group"><label class="input-label">H4 Range</label><input id="awg20_h4" class="modern-input" value="700-800"></div>
+                      </div>
+                  </div>
+
                   <!-- Amnezia 3.0 -->
                   <label class="modern-checkbox" id="amnezia3-toggle-label">
                       <div class="checkbox">
@@ -1432,7 +1456,7 @@
 
   <script>
     // ── Javascript Logic ─────────────────────────────────────── */
-    const AMNEZIA_KEYS = ['jc', 'jmin', 'jmax', 's1', 's2', 'h1', 'h2', 'h3', 'h4'];
+    const AMNEZIA_KEYS = ['jc', 'jmin', 'jmax', 's1', 's2', 's3', 's4', 'h1', 'h2', 'h3', 'h4'];
     const AMNEZIA15_KEYS = ['i1', 'i2', 'i3', 'i4', 'i5'];
     const AMNEZIA15_SETS = {
       1: {
@@ -1887,6 +1911,27 @@
         result.i5 = getById('i5_1')?.value || '';
       }
 
+      if (getById('enableAmnezia20')?.checked) {
+        const numeric = (id, label) => {
+          const n = Number(getById(id)?.value);
+          if (!Number.isInteger(n) || n < 0 || n > 65535) throw new Error(label + ' باید بین 0 تا 65535 باشد.');
+          return n;
+        };
+        const range = (id, label) => {
+          const value = (getById(id)?.value || '').trim();
+          if (!/^\\d+(?:-\\d+)?$/.test(value)) throw new Error(label + ' باید عدد یا بازه مثل 100-200 باشد.');
+          const [lo, hi] = value.split('-').map(Number);
+          if (hi !== undefined && (lo >= hi || hi > 4294967295)) throw new Error(label + ' بازه معتبر نیست.');
+          return value;
+        };
+        result.s3 = numeric('awg20_s3', 'S3');
+        result.s4 = numeric('awg20_s4', 'S4');
+        result.h1 = range('awg20_h1', 'H1');
+        result.h2 = range('awg20_h2', 'H2');
+        result.h3 = range('awg20_h3', 'H3');
+        result.h4 = range('awg20_h4', 'H4');
+      }
+
       if (getById('enableAmnezia3')?.checked) {
         const v = (id, def) => (getById(id)?.value || '').trim() || def;
         result.awg3 = {
@@ -2143,6 +2188,10 @@
       getById('amnezia15-inputs')?.classList.toggle('hidden', !isChecked);
     }
 
+    function toggleAmnezia20() {
+      getById('amnezia20-inputs')?.classList.toggle('hidden', !getById('enableAmnezia20')?.checked);
+    }
+
     function toggleAmnezia3() {
       getById('amnezia3-inputs')?.classList.toggle('hidden', !getById('enableAmnezia3')?.checked);
     }
@@ -2233,6 +2282,7 @@
       };
       
       getById('enableAmnezia15').addEventListener('change', toggleAmnezia15);
+      getById('enableAmnezia20').addEventListener('change', toggleAmnezia20);
       getById('enableAmnezia3').addEventListener('change', toggleAmnezia3);
       getById('enableAmnezia31').addEventListener('change', toggleAmnezia31);
       getById('randomAwg3Btn').onclick = randomizeAwg3;
@@ -2241,6 +2291,7 @@
       });
       applyAmneziaSet(1);
       toggleAmnezia15();
+      toggleAmnezia20();
       
       getById('randomJunkBtn').onclick = function() {
         const jc = getRandomInt(1, 128);
