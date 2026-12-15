@@ -2325,6 +2325,8 @@
       getById('clearWGConfig').onclick = () => {
         importedWGConfig = null;
         getById('importWGFile').value = '';
+        getById('custom_endpoint').value = '';
+        fetchEndpointIPs();
         getById('importWGStatus').textContent = 'فایل واردشده پاک شد؛ دریافت WARP فعال است.';
         getById('main_gen_btn').disabled = false;
         getById('gen_btn_inner_text').textContent = LANG_PACKS[currentLang]['fetch_warp'];
