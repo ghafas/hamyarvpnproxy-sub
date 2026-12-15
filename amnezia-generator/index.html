@@ -1952,9 +1952,9 @@
       if (getById('enableAmnezia3')?.checked) {
         const v = (id, def) => (getById(id)?.value || '').trim() || def;
         const range16 = (value, label) => {
-          const m = /^(\\d+)(?:-(\\d+))?$/.exec(String(value));
-          if (!m) throw new Error(label + ' باید عدد یا بازه عددی باشد.');
-          const lo = Number(m[1]), hi = m[2] ? Number(m[2]) : lo;
+          const parts = String(value).split('-');
+          if (parts.length > 2 || parts.some(part => part.trim() === '' || !Number.isInteger(Number(part)))) throw new Error(label + ' باید عدد یا بازه عددی باشد.');
+          const lo = Number(parts[0]), hi = parts.length === 2 ? Number(parts[1]) : lo;
           if (lo > 65535 || hi > 65535 || lo > hi) throw new Error(label + ' باید در محدوده 0 تا 65535 باشد.');
           return value;
         };
