@@ -1792,7 +1792,7 @@
       
       try {
         if (getById('enableAmnezia20')?.checked && !importedWGConfig) throw new Error('AmneziaWG 2.0 به پارامترهای هماهنگ سمت سرور نیاز دارد. ابتدا فایل .conf سرور خودت را وارد کن؛ این حالت را روی WARP عمومی Cloudflare فعال نکن.');
-        if (!importedWGConfig && (getById('awg3_cpa')?.value.trim() || getById('awg3_hpk')?.value.trim() || getById('awg31_trailers')?.checked)) throw new Error('ContentPaddingAddition، HeaderProtectionKey و RandomTrailers به سرور سازگار AWG 3.x نیاز دارند. ابتدا فایل سرور خودت را وارد کن.');
+        if (!importedWGConfig && ((getById('enableAmnezia3')?.checked && (getById('awg3_cpa')?.value.trim() || getById('awg3_hpk')?.value.trim())) || (getById('enableAmnezia31')?.checked && getById('awg31_trailers')?.checked))) throw new Error('ContentPaddingAddition، HeaderProtectionKey و RandomTrailers به سرور سازگار AWG 3.x نیاز دارند. ابتدا فایل سرور خودت را وارد کن.');
         genBtn.classList.add('generating');
         genBtn.disabled = true;
         
