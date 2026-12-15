@@ -1466,6 +1466,7 @@
     const AMNEZIA_KEYS = ['jc', 'jmin', 'jmax', 's1', 's2', 's3', 's4', 'h1', 'h2', 'h3', 'h4'];
     const AMNEZIA15_KEYS = ['i1', 'i2', 'i3', 'i4', 'i5'];
     const AMNEZIA3_KEYS = ['headerprotectionkey', 'contentpaddingaddition', 'maxhandshakeattempts', 'keepalivetimeout', 'rejectaftertime', 'rekeyaftertime', 'rekeytimeout'];
+    const AMNEZIA31_KEYS = ['randomtrailers', 'disablecookies'];
     const AMNEZIA15_SETS = {
       1: {
         i1: '<r 2><b 0x0100000100000000000003777777056170706c6503636f6d0000010001>',
@@ -2008,7 +2009,7 @@
         const value = trimmedLine.slice(equalIndex + 1).trim();
 
         if (currentSection === 'interface') {
-          const target = [...AMNEZIA_KEYS, ...AMNEZIA15_KEYS, ...AMNEZIA3_KEYS].includes(key) 
+          const target = [...AMNEZIA_KEYS, ...AMNEZIA15_KEYS, ...AMNEZIA3_KEYS, ...AMNEZIA31_KEYS].includes(key) 
             ? config.interface.amneziaOptions 
             : config.interface;
           target[key] = value;
@@ -2056,14 +2057,12 @@
       const dnsList = interfaceData.dns ? interfaceData.dns.split(',').map(d => d.trim()) : [];
       let options = preserveExisting ? {} : generateAmneziaDefaults();
       for (const key of AMNEZIA15_KEYS) {
-        if (interfaceData.amneziaOptions[key] || peerData.amneziaOptions[key]) {
-          options[key] = interfaceData.amneziaOptions[key] || peerData.amneziaOptions[key];
-        }
+        const value = interfaceData.amneziaOptions[key] || peerData.amneziaOptions[key];
+        if (value && (preserveExisting || options[key] === undefined)) options[key] = value;
       }
       for (const key of AMNEZIA_KEYS) {
-        if (interfaceData.amneziaOptions[key] || peerData.amneziaOptions[key]) {
-          options[key] = interfaceData.amneziaOptions[key] || peerData.amneziaOptions[key];
-        }
+        const value = interfaceData.amneziaOptions[key] || peerData.amneziaOptions[key];
+        if (value && (preserveExisting || options[key] === undefined)) options[key] = value;
       }
       const awg3Names = {headerprotectionkey:'HeaderProtectionKey',contentpaddingaddition:'ContentPaddingAddition',maxhandshakeattempts:'MaxHandshakeAttempts',keepalivetimeout:'KeepaliveTimeout',rejectaftertime:'RejectAfterTime',rekeyaftertime:'RekeyAfterTime',rekeytimeout:'RekeyTimeout'};
       const importedAwg3 = {};
@@ -2072,6 +2071,12 @@
         if (value) importedAwg3[awg3Names[key]] = value;
       }
       if (Object.keys(importedAwg3).length) options.awg3 = preserveExisting ? importedAwg3 : {...importedAwg3, ...(options.awg3 || {})};
+      const importedAwg31 = {};
+      for (const key of AMNEZIA31_KEYS) {
+        const value = interfaceData.amneziaOptions[key] || peerData.amneziaOptions[key];
+        if (value !== undefined) importedAwg31[key === 'randomtrailers' ? 'randomTrailers' : 'disableCookies'] = String(value).toLowerCase() === 'on' || String(value).toLowerCase() === 'true';
+      }
+      if (Object.keys(importedAwg31).length) options.awg31 = preserveExisting ? importedAwg31 : {...importedAwg31, ...(options.awg31 || {})};
 
       return {
         name: peerData.name || fileName,
