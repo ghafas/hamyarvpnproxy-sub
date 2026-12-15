@@ -10,7 +10,7 @@ A Persian-first static web app for preparing and managing Cloudflare WARP over M
 - Transport profiles: `auto`, `h3`, and `h2`.
 - Manual WARP endpoint override (`server` and `server_port`); the scanner is disabled when a fixed endpoint is selected.
 - WARP tunnel mode selection: MASQUE, WireGuard, and AmneziaWG (`awg`).
-- AmneziaWG parameter profiles for 1.0, 1.5, and 2.0, including I1 for 1.5 and ranged H headers plus S3/S4 for 2.0.
+- WARP-compatible AmneziaWG profiles: 1.0 junk parameters and 1.5/2.0 client-side I1 decoy packet. Cloudflare WARP peers use standard WireGuard headers, so H/S obfuscation fields are deliberately omitted.
 - Hiddify endpoint scanner toggle, MTU, DNS, unique scanner identifier, and cache configuration.
 - One-click generation of auto/H3/H2 test profiles.
 - JSON download, clipboard copy, and locally generated QR when the QR library is available.
@@ -38,9 +38,9 @@ The generated profile is a sing-box/Hiddify Core configuration with an `endpoint
 
 ## Important AmneziaWG notes
 
-- AWG 1.0/1.5/2.0 parameter sets are generated locally in the browser. The remote WARP endpoint and the selected Hiddify Core build must support the corresponding mode and parameters; a syntactically valid profile is not proof of a successful handshake.
+- AWG settings are generated locally in the browser. Cloudflare WARP peers use standard WireGuard headers; changing `s1`–`s4` or `h1`–`h4` would break the handshake, so the WARP-specific generator only uses client-side junk and special packets (`jc`, `jmin`, `jmax`, `i1`).
 - Manual `server` / `server_port` overrides the automatic endpoint and disables endpoint scanning. Use an address and port that actually serve the selected WARP protocol.
-- AWG 3.1 transport-protection fields are not generated in this version because they are not part of the documented WARP endpoint `awg` field set used here.
+- This is not a full native AmneziaWG server profile. Full AWG 2.0/3.1 server-side obfuscation requires a server configured with matching parameters; those fields are not enabled for Cloudflare WARP.
 
 ## Compatibility
 
