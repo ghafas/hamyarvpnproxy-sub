@@ -1933,7 +1933,7 @@
           const value = (getById(id)?.value || '').trim();
           if (!/^\d+(?:-\d+)?$/.test(value)) throw new Error(label + ' باید عدد یا بازه مثل 100-200 باشد.');
           const [lo, hi] = value.split('-').map(Number);
-          if (hi !== undefined && (lo >= hi || hi > 4294967295)) throw new Error(label + ' بازه معتبر نیست.');
+          if (lo > 4294967295 || (hi !== undefined && (lo >= hi || hi > 4294967295))) throw new Error(label + ' بازه معتبر نیست.');
           return value;
         };
         result.s3 = numeric('awg20_s3', 'S3');
@@ -1951,15 +1951,22 @@
 
       if (getById('enableAmnezia3')?.checked) {
         const v = (id, def) => (getById(id)?.value || '').trim() || def;
+        const range16 = (value, label) => {
+          const m = /^(\\d+)(?:-(\\d+))?$/.exec(String(value));
+          if (!m) throw new Error(label + ' باید عدد یا بازه عددی باشد.');
+          const lo = Number(m[1]), hi = m[2] ? Number(m[2]) : lo;
+          if (lo > 65535 || hi > 65535 || lo > hi) throw new Error(label + ' باید در محدوده 0 تا 65535 باشد.');
+          return value;
+        };
         result.awg3 = {
-          MaxHandshakeAttempts: v('awg3_mha', '18-26'),
-          KeepaliveTimeout: v('awg3_kt', '9-16'),
-          RejectAfterTime: v('awg3_rat', '171-196'),
-          RekeyAfterTime: v('awg3_rkat', '116-131'),
-          RekeyTimeout: v('awg3_rt', '6-9')
+          MaxHandshakeAttempts: range16(v('awg3_mha', '18-26'), 'MaxHandshakeAttempts'),
+          KeepaliveTimeout: range16(v('awg3_kt', '9-16'), 'KeepaliveTimeout'),
+          RejectAfterTime: range16(v('awg3_rat', '171-196'), 'RejectAfterTime'),
+          RekeyAfterTime: range16(v('awg3_rkat', '116-131'), 'RekeyAfterTime'),
+          RekeyTimeout: range16(v('awg3_rt', '6-9'), 'RekeyTimeout')
         };
         const cpa = v('awg3_cpa', '');
-        if (cpa) result.awg3.ContentPaddingAddition = cpa;
+        if (cpa) result.awg3.ContentPaddingAddition = range16(cpa, 'ContentPaddingAddition');
         const hpk = v('awg3_hpk', '');
         if (hpk) {
           let bytes;
