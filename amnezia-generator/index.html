@@ -1919,7 +1919,7 @@
         };
         const range = (id, label) => {
           const value = (getById(id)?.value || '').trim();
-          if (!/^\\d+(?:-\\d+)?$/.test(value)) throw new Error(label + ' باید عدد یا بازه مثل 100-200 باشد.');
+          if (!/^\d+(?:-\d+)?$/.test(value)) throw new Error(label + ' باید عدد یا بازه مثل 100-200 باشد.');
           const [lo, hi] = value.split('-').map(Number);
           if (hi !== undefined && (lo >= hi || hi > 4294967295)) throw new Error(label + ' بازه معتبر نیست.');
           return value;
@@ -1930,6 +1930,11 @@
         result.h2 = range('awg20_h2', 'H2');
         result.h3 = range('awg20_h3', 'H3');
         result.h4 = range('awg20_h4', 'H4');
+        const parseH = value => { const p = String(value).split('-').map(Number); return [p[0], p[1] ?? p[0]]; };
+        const headers = [result.h1, result.h2, result.h3, result.h4].map(parseH);
+        for (let i = 0; i < headers.length; i++) for (let j = i + 1; j < headers.length; j++) {
+          if (headers[i][0] <= headers[j][1] && headers[j][0] <= headers[i][1]) throw new Error('بازه‌های H1 تا H4 نباید با هم هم‌پوشانی داشته باشند.');
+        }
       }
 
       if (getById('enableAmnezia3')?.checked) {
