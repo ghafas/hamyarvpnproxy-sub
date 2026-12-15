@@ -1282,7 +1282,7 @@
                       <div class="custom-inputs-row">
                           <div class="input-group">
                               <label class="input-label">ContentPaddingAddition</label>
-                              <input id="awg3_cpa" class="modern-input" placeholder="برای WARP خاموش بماند" disabled>
+                              <input id="awg3_cpa" class="modern-input" placeholder="مثلاً 20-80؛ فقط با سرور سازگار">
                           </div>
                           <div class="input-group">
                               <label class="input-label">MaxHandshakeAttempts</label>
@@ -1307,12 +1307,19 @@
                               <input id="awg3_rt" class="modern-input" placeholder="6-9">
                           </div>
                       </div>
+                      <div class="custom-inputs-row">
+                          <div class="input-group"><label class="input-label">S1</label><input id="awg3_s1" class="modern-input" type="number" min="12" max="65535" value="12"></div>
+                          <div class="input-group"><label class="input-label">S2</label><input id="awg3_s2" class="modern-input" type="number" min="12" max="65535" value="12"></div>
+                          <div class="input-group"><label class="input-label">S3</label><input id="awg3_s3" class="modern-input" type="number" min="12" max="65535" value="12"></div>
+                          <div class="input-group"><label class="input-label">S4</label><input id="awg3_s4" class="modern-input" type="number" min="12" max="65535" value="12"></div>
+                      </div>
+                      <div class="input-group" style="margin:8px 0"><label class="input-label">HeaderProtectionKey (Base64 · دقیقاً ۳۲ بایت · باید با سرور یکسان باشد)</label><input id="awg3_hpk" class="modern-input" dir="ltr" placeholder="Base64 32-byte key"></div>
                       <button type="button" class="randombtn modern-secondary-btn" id="randomAwg3Btn" style="width: 100%;">
                           <span data-i18n="generate_random">تولید مقادیر تصادفی</span>
                       </button>
                   </div>
 
-<div class="notice" style="margin:12px 0;padding:10px;border:1px solid var(--border-accent-pub);border-radius:8px;font-size:.8rem;line-height:1.7">حالت WARP-safe: مقادیر H1–H4 و S1–S4 باید در حالت استاندارد باقی بمانند؛ ContentPaddingAddition و RandomTrailers غیرفعال‌اند چون سمت Cloudflare قابل تنظیم نیست. پارامترهای Junk و I1–I5 قابل استفاده‌اند.</div>                  <!-- Amnezia 3.1 -->
+<div class="notice" style="margin:12px 0;padding:10px;border:1px solid var(--border-accent-pub);border-radius:8px;font-size:.8rem;line-height:1.7">برای WARP عمومی Cloudflare، پارامترهای اختصاصی سمت سرور مثل H1–H4 سفارشی، S3/S4، HeaderProtectionKey، ContentPaddingAddition و RandomTrailers را فعال نکن. برای سرور شخصی AWG 2.0/3.x، همه مقادیر باید با سرور دقیقاً هماهنگ باشند.</div>                  <!-- Amnezia 3.1 -->
                   <label class="modern-checkbox" id="amnezia31-toggle-label">
                       <div class="checkbox">
                           <input type="checkbox" id="enableAmnezia31" class="hidden"/>
@@ -1323,9 +1330,9 @@
                   <div id="amnezia31-inputs" class="custom-inputs hidden">
                       <label class="modern-checkbox">
                           <div class="checkbox">
-                              <input type="checkbox" id="awg31_trailers" class="hidden" disabled/>
+                              <input type="checkbox" id="awg31_trailers" class="hidden"/>
                               <span class="checkmark"></span>
-                              <span class="option-label" style="margin-right: 8px; margin-left: 8px;">Random trailers (برای WARP خاموش)</span>
+                              <span class="option-label" style="margin-right: 8px; margin-left: 8px;">Random trailers (فقط اگر سرور AWG 3.1 هم فعال باشد)</span>
                           </div>
                       </label>
                       <label class="modern-checkbox">
@@ -1458,6 +1465,7 @@
     // ── Javascript Logic ─────────────────────────────────────── */
     const AMNEZIA_KEYS = ['jc', 'jmin', 'jmax', 's1', 's2', 's3', 's4', 'h1', 'h2', 'h3', 'h4'];
     const AMNEZIA15_KEYS = ['i1', 'i2', 'i3', 'i4', 'i5'];
+    const AMNEZIA3_KEYS = ['headerprotectionkey', 'contentpaddingaddition', 'maxhandshakeattempts', 'keepalivetimeout', 'rejectaftertime', 'rekeyaftertime', 'rekeytimeout'];
     const AMNEZIA15_SETS = {
       1: {
         i1: '<r 2><b 0x0100000100000000000003777777056170706c6503636f6d0000010001>',
@@ -1783,6 +1791,7 @@
       
       try {
         if (getById('enableAmnezia20')?.checked && !importedWGConfig) throw new Error('AmneziaWG 2.0 به پارامترهای هماهنگ سمت سرور نیاز دارد. ابتدا فایل .conf سرور خودت را وارد کن؛ این حالت را روی WARP عمومی Cloudflare فعال نکن.');
+        if (!importedWGConfig && (getById('awg3_cpa')?.value.trim() || getById('awg3_hpk')?.value.trim() || getById('awg31_trailers')?.checked)) throw new Error('ContentPaddingAddition، HeaderProtectionKey و RandomTrailers به سرور سازگار AWG 3.x نیاز دارند. ابتدا فایل سرور خودت را وارد کن.');
         genBtn.classList.add('generating');
         genBtn.disabled = true;
         
@@ -1947,11 +1956,23 @@
           RekeyAfterTime: v('awg3_rkat', '116-131'),
           RekeyTimeout: v('awg3_rt', '6-9')
         };
+        const cpa = v('awg3_cpa', '');
+        if (cpa) result.awg3.ContentPaddingAddition = cpa;
+        const hpk = v('awg3_hpk', '');
+        if (hpk) {
+          let bytes;
+          try { bytes = atob(hpk); } catch { throw new Error('HeaderProtectionKey باید Base64 معتبر باشد.'); }
+          if (bytes.length !== 32) throw new Error('HeaderProtectionKey باید دقیقاً ۳۲ بایت باشد.');
+          const sizes = ['awg3_s1','awg3_s2','awg3_s3','awg3_s4'].map(id => Number(getById(id)?.value));
+          if (sizes.some(n => !Number.isInteger(n) || n < 12 || n > 65535)) throw new Error('برای Header Protection، مقادیر S1 تا S4 باید حداقل ۱۲ باشند.');
+          [result.s1,result.s2,result.s3,result.s4] = sizes;
+          result.awg3.HeaderProtectionKey = hpk;
+        }
       }
 
       if (getById('enableAmnezia31')?.checked) {
         result.awg31 = {
-          randomTrailers: false,
+          randomTrailers: !!getById('awg31_trailers')?.checked,
           disableCookies: !!getById('awg31_cookies')?.checked
         };
       }
@@ -1987,14 +2008,14 @@
         const value = trimmedLine.slice(equalIndex + 1).trim();
 
         if (currentSection === 'interface') {
-          const target = [...AMNEZIA_KEYS, ...AMNEZIA15_KEYS].includes(key) 
+          const target = [...AMNEZIA_KEYS, ...AMNEZIA15_KEYS, ...AMNEZIA3_KEYS].includes(key) 
             ? config.interface.amneziaOptions 
             : config.interface;
           target[key] = value;
         } else if (currentSection === 'peer' && config.peers.length > 0) {
           const peer = config.peers[config.peers.length - 1];
           
-          if ([...AMNEZIA_KEYS, ...AMNEZIA15_KEYS].includes(key)) {
+          if ([...AMNEZIA_KEYS, ...AMNEZIA15_KEYS, ...AMNEZIA3_KEYS].includes(key)) {
             peer.amneziaOptions[key] = value;
           } else if (key === 'presharedkey') {
             peer.presharedKey = value;
@@ -2044,6 +2065,13 @@
           options[key] = interfaceData.amneziaOptions[key] || peerData.amneziaOptions[key];
         }
       }
+      const awg3Names = {headerprotectionkey:'HeaderProtectionKey',contentpaddingaddition:'ContentPaddingAddition',maxhandshakeattempts:'MaxHandshakeAttempts',keepalivetimeout:'KeepaliveTimeout',rejectaftertime:'RejectAfterTime',rekeyaftertime:'RekeyAfterTime',rekeytimeout:'RekeyTimeout'};
+      const importedAwg3 = {};
+      for (const key of AMNEZIA3_KEYS) {
+        const value = interfaceData.amneziaOptions[key] || peerData.amneziaOptions[key];
+        if (value) importedAwg3[awg3Names[key]] = value;
+      }
+      if (Object.keys(importedAwg3).length) options.awg3 = preserveExisting ? importedAwg3 : {...importedAwg3, ...(options.awg3 || {})};
 
       return {
         name: peerData.name || fileName,
