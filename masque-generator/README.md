@@ -9,8 +9,6 @@ A Persian-first static web app for preparing and managing Cloudflare WARP over M
 - Hiddify Core endpoint configuration using `type: "warp"`, `mode: "masque"`, `masque.enabled`, and `masque.vhttp`.
 - Transport profiles: `auto`, `h3`, and `h2`.
 - Manual WARP endpoint override (`server` and `server_port`); the scanner is disabled when a fixed endpoint is selected.
-- WARP tunnel mode selection: MASQUE, WireGuard, and AmneziaWG (`awg`).
-- WARP-compatible AmneziaWG profiles: 1.0 junk parameters and 1.5/2.0 client-side I1 decoy packet. Cloudflare WARP peers use standard WireGuard headers, so H/S obfuscation fields are deliberately omitted.
 - Hiddify endpoint scanner toggle, MTU, DNS, unique scanner identifier, and cache configuration.
 - One-click generation of auto/H3/H2 test profiles.
 - JSON download, clipboard copy, and locally generated QR when the QR library is available.
@@ -36,11 +34,9 @@ The generated profile is a sing-box/Hiddify Core configuration with an `endpoint
 - The operator selector is report metadata only. It does not identify the ISP or simulate MCI, Irancell, Rightel, TCI, or Shatel conditions.
 - Persistent uptime, packet-loss, jitter, and cross-operator measurements require a separately operated probe service or repeated measurements from the user's device. The static page does not invent these measurements.
 
-## Important AmneziaWG notes
+## Related generator
 
-- AWG settings are generated locally in the browser. Cloudflare WARP peers use standard WireGuard headers; changing `s1`–`s4` or `h1`–`h4` would break the handshake, so the WARP-specific generator only uses client-side junk and special packets (`jc`, `jmin`, `jmax`, `i1`).
-- Manual `server` / `server_port` overrides the automatic endpoint and disables endpoint scanning. Use an address and port that actually serve the selected WARP protocol.
-- This is not a full native AmneziaWG server profile. Full AWG 2.0/3.1 server-side obfuscation requires a server configured with matching parameters; those fields are not enabled for Cloudflare WARP.
+Native AmneziaWG `.conf` generation (AmneziaVPN / WG Tunnel) is available at https://ghafas.github.io/hamyarvpnproxy-sub/amnezia-generator/ .
 
 ## Compatibility
 
