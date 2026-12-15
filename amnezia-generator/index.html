@@ -1782,6 +1782,7 @@
       const refreshIconContainer = genBtn.querySelector('.refresh-icon');
       
       try {
+        if (getById('enableAmnezia20')?.checked && !importedWGConfig) throw new Error('AmneziaWG 2.0 به پارامترهای هماهنگ سمت سرور نیاز دارد. ابتدا فایل .conf سرور خودت را وارد کن؛ این حالت را روی WARP عمومی Cloudflare فعال نکن.');
         genBtn.classList.add('generating');
         genBtn.disabled = true;
         
@@ -1854,9 +1855,9 @@
       } catch (error) {
         console.error(error);
         showNotification(
-          currentLang === 'fa' 
-            ? 'خطا در دریافت اطلاعات از سرور. لطفا اتصال اینترنت یا پروکسی خود را بررسی کنید.' 
-            : 'Failed to retrieve config from server. Please check your internet or proxy settings.',
+          currentLang === 'fa'
+            ? (error.message || 'خطا در ساخت کانفیگ؛ تنظیمات را بررسی کن.')
+            : (error.message || 'Configuration generation failed; check the selected settings.'),
           'error'
         );
       } finally {
