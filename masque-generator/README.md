@@ -11,6 +11,8 @@ A Persian-first static web app for preparing and managing Cloudflare WARP over M
 - WARP Auto handshake race across WireGuard, AmneziaWG and MASQUE; the fastest successful handshake is selected, then the scanner handles failover.
 - Scanner noise search with selectable `dns-google`, `dns-cloudflare`, `quic-mimic`, `sip`, `stun`, `xray-random`, and `quic` presets.
 - Optional fake-packet noise (`quic`, `raw`, or default mode), custom scan ports/CIDRs, max RTT, probe timeout, scan count/concurrency, fallback IPs, WARP+ license key, MASQUE SNI, QUIC keepalive, reconnect delay, MTU discovery and TLS ClientHello fragmentation for HTTP/2.
+- Live IPv4 prefix lookup by country (Iran, Germany, Netherlands, US, Turkey, Finland, UK, France, Russia and Singapore) using RIPEstat Country Resource List.
+- Live IPv4 prefix lookup by Iranian ISP ASN for MCI, Irancell, Rightel, TCI, Shatel, Shatel Mobile, Asiatech, Respina, Pishgaman and MobinNet using RIPEstat announced-prefixes data. Selected prefixes can be appended to the scanner CIDR list with duplicate removal.
 - Import a Hiddify Core JSON with existing outbounds and chain WARP through a selected VLESS/Reality/Trojan/Shadowsocks or other outbound tag (`detour`). Sensitive chained profiles are not written to local history.
 - Manual WARP endpoint override (`server` and `server_port`); the scanner is disabled when a fixed endpoint is selected.
 - Hiddify endpoint scanner toggle, MTU, DNS, unique scanner identifier, and cache configuration.
@@ -36,7 +38,8 @@ The generated profile is a sing-box/Hiddify Core configuration with an `endpoint
 - Hiddify Core's MASQUE scanner performs protocol-level endpoint probes from the actual device/network and can remember scores per network.
 - Browser checks use HTTPS requests only. Due to browser security restrictions they cannot perform arbitrary ICMP, unrestricted TCP/UDP scans, or a genuine QUIC/MASQUE handshake.
 - The browser download test is a best-effort throughput sample. It may fail because of CORS, filtering, or network conditions, and measures the route currently used by the browser.
-- The operator selector is report metadata only. It does not identify the ISP or simulate MCI, Irancell, Rightel, TCI, or Shatel conditions.
+- The builder's operator field remains report metadata; the separate ISP/ASN range selector fetches announced prefixes for the selected provider. It does not detect the user's current ISP, and an ASN's announced prefixes are not proof that an endpoint is reachable or suitable for WARP. Actual testing must run from the target operator's network.
+- Country and ASN prefix retrieval requires a working connection to RIPEstat and browser access to its API (including CORS). If the API is unavailable, manual CIDR entry remains available. The selector imports IPv4 prefixes only; it does not scan every address inside a large prefix in the browser.
 - Persistent uptime, packet-loss, jitter, and cross-operator measurements require a separately operated probe service or repeated measurements from the user's device. The static page does not invent these measurements.
 
 ## Related generator
