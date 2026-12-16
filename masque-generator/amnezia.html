@@ -2114,7 +2114,7 @@
     function generateSingleAWGConfig(proxy) {
       const options = proxy['amnezia-options'] || {};
       
-      const profileTitle = (getById('config_name')?.value || 'Hamyar-AmneziaWG').replace(/[\\r\\n]+/g, ' ').trim().slice(0, 64) || 'Hamyar-AmneziaWG';
+      const profileTitle = (getById('config_name')?.value || 'Hamyar-AmneziaWG').replace(/[\r\n]+/g, ' ').trim().slice(0, 64) || 'Hamyar-AmneziaWG';
       const configLines = [
         `#profile-title: ${profileTitle}`,
         `# Generated AmneziaWG Config`,
