@@ -40,12 +40,16 @@ jobs:
       - name: Validate canonical feeds and client profiles
         run: python src/validate_outputs.py
       - name: Install Sing-box for real tunnel tests
+        id: install_singbox
+        continue-on-error: true
         run: curl -fsSL https://sing-box.app/install.sh | sh
       - name: Test real tunnel connectivity (separate from speed)
+        if: steps.install_singbox.outcome == 'success'
         run: python src/test_download_speed.py
         env:
           TEST_PER_PROTOCOL: "10"
       - name: Measure real download speed through each tunnel
+        if: steps.install_singbox.outcome == 'success'
         run: python src/test_real_speed.py
         env:
           SPEED_PER_PROTOCOL: "10"
