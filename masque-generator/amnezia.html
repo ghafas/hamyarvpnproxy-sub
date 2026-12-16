@@ -2248,7 +2248,7 @@
         }
         const endpoint = splitEndpoint(peer.endpoint);
         const allowed = peer.allowedips.split(',').map(x => x.trim()).filter(Boolean);
-        if (!allowed.length || allowed.some(x => !/^([0-9.]+|[0-9a-f:]+)\\/(\\d{1,3})$/i.test(x))) throw new Error('AllowedIPs باید CIDR معتبر داشته باشد.');
+        if (!allowed.length || allowed.some(x => !/^([0-9.]+|[0-9a-f:]+)\/(\d{1,3})$/i.test(x))) throw new Error('AllowedIPs باید CIDR معتبر داشته باشد.');
         if (parsed.interface.mtu && (!Number.isInteger(Number(parsed.interface.mtu)) || Number(parsed.interface.mtu) < 576 || Number(parsed.interface.mtu) > 9000)) throw new Error('MTU خارج از محدوده ۵۷۶ تا ۹۰۰۰ است.');
         result.style.borderColor = 'rgba(34,197,94,.55)';
         result.style.color = 'var(--btn-ok-text)';
