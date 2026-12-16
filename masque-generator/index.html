@@ -94,7 +94,7 @@
   <div class="field"><label>پورت‌های سفارشی</label><input id="scanDashPorts" placeholder="443, 8443" dir="ltr"></div>
  </div>
  <div class="scanner-status" id="scanDashStatus"><strong>آماده تنظیم اسکن</strong><br><small>با اعمال تنظیمات، پروفایل Hiddify ساخته می‌شود. اسکن واقعی پس از واردکردن و فعال‌کردن پروفایل در Hiddify انجام می‌شود.</small></div>
-<div class="scan-results"><h3 style="margin:0 0 8px">نتایج اسکن و اندپوینت‌ها</h3><p class="muted" style="font-size:12px">خروجی اسکنر واقعی را وارد کن. قالب هر خط: IP:PORT,STATUS,RTT. فقط وضعیت صریح healthy/ok/success سالم تأییدشده محسوب می‌شود.</p><textarea id="scanResultInput" placeholder="162.159.198.1:443,healthy,85&#10;[2001:db8::1]:443,ok,110&#10;162.159.198.2:443,failed,timeout"></textarea><div class="scan-result-actions"><button type="button" class="primary" id="parseScanResults">پردازش نتایج</button><button type="button" id="copyHealthyEndpoints">کپی سالم‌ها</button><button type="button" id="copyAllEndpoints">کپی همه</button><button type="button" id="downloadHealthyEndpoints">دانلود سالم‌ها</button></div><div class="scanner-stats"><div class="scanner-stat"><b id="scanResultTotal">۰</b><small>کل</small></div><div class="scanner-stat"><b id="scanResultHealthy">۰</b><small>سالم تأییدشده</small></div><div class="scanner-stat"><b id="scanResultFailed">۰</b><small>ناموفق</small></div><div class="scanner-stat"><b id="scanResultSelected">۰</b><small>انتخاب‌شده</small></div></div><div id="scanResultList" class="scan-result-list muted">هنوز نتیجه‌ای وارد نشده است.</div><div class="scan-result-actions"><button type="button" id="sendSelectedToBuilder">فرستادن انتخاب به سازنده WARP</button><button type="button" id="sendHealthyToBuilder">فرستادن سالم‌ها به سازنده</button><button type="button" id="buildProfilesForHealthy">ساخت پروفایل جداگانه برای همه سالم‌ها</button></div><div class="notice warn" id="scanImportStatus">برای هر پروفایل WARP یک اندپوینت دستی انتخاب می‌شود؛ برای چند اندپوینت، پروفایل‌های جداگانه بساز.</div></div>
+<div class="scan-results"><h3 style="margin:0 0 8px">نتایج اسکن و اندپوینت‌ها</h3><p class="muted" style="font-size:12px">خروجی اسکنر واقعی را وارد کن. قالب هر خط: IP:PORT,STATUS,RTT. فقط وضعیت صریح healthy/ok/success سالم تأییدشده محسوب می‌شود.</p><div class="notice" style="margin:8px 0"><strong>اتصال به WarpScout:</strong> اسکن واقعی را با برنامه WarpScout روی همین گوشی اجرا کن؛ سپس گزارش JSON را از بخش گزارش برنامه ذخیره و اینجا وارد کن. اسکن در گوشی انجام می‌شود و سایت فقط گزارش را می‌خواند. <a href="https://github.com/openwarpkit/warpscout-android/releases" target="_blank" rel="noopener">دریافت WarpScout اندروید</a> · <a href="https://github.com/vernette/warpscout" target="_blank" rel="noopener">نسخه اصلی و CLI</a></div><div class="field"><label for="warpScoutFile">واردکردن فایل گزارش WarpScout (JSON / JSONL / TXT)</label><input id="warpScoutFile" type="file" accept=".json,.jsonl,.txt,application/json,text/plain"></div><textarea id="scanResultInput" placeholder="فایل JSON گزارش WarpScout را انتخاب کن یا خروجی را اینجا بچسبان. قالب دستی نیز پشتیبانی می‌شود: 162.159.198.1:443,healthy,85"></textarea><div class="scan-result-actions"><button type="button" class="primary" id="parseScanResults">پردازش گزارش / نتایج</button><button type="button" id="copyHealthyEndpoints">کپی سالم‌ها</button><button type="button" id="copyAllEndpoints">کپی همه</button><button type="button" id="downloadHealthyEndpoints">دانلود سالم‌ها</button></div><div class="scanner-stats"><div class="scanner-stat"><b id="scanResultTotal">۰</b><small>کل</small></div><div class="scanner-stat"><b id="scanResultHealthy">۰</b><small>سالم تأییدشده</small></div><div class="scanner-stat"><b id="scanResultFailed">۰</b><small>ناموفق</small></div><div class="scanner-stat"><b id="scanResultSelected">۰</b><small>انتخاب‌شده</small></div></div><div id="scanResultList" class="scan-result-list muted">هنوز نتیجه‌ای وارد نشده است.</div><div class="scan-result-actions"><button type="button" id="sendSelectedToBuilder">فرستادن انتخاب به سازنده WARP</button><button type="button" id="sendHealthyToBuilder">فرستادن سالم‌ها به سازنده</button><button type="button" id="buildProfilesForHealthy">ساخت پروفایل جداگانه برای همه سالم‌ها</button></div><div class="notice warn" id="scanImportStatus">برای هر پروفایل WARP یک اندپوینت دستی انتخاب می‌شود؛ برای چند اندپوینت، پروفایل‌های جداگانه بساز.</div></div>
  <div class="actions"><button type="button" class="primary" id="applyScanDashboard">اعمال تنظیمات و ساخت پروفایل</button><button type="button" id="resetScanDashboard">بازنشانی پیشنهادی</button></div>
  <p class="muted" style="font-size:12px">نکته: تعداد تلاش با تعداد IP سالم یکی نیست. هسته فعلی Hiddify حداکثر ۴ Endpoint پاسخ‌گو را در هر دور اسکن جمع می‌کند، امتیاز می‌دهد و بهترین را فعال می‌کند. این پنل نتیجه جعلی یا پینگ ساختگی نشان نمی‌دهد.</p>
 </div>
@@ -238,26 +238,82 @@ $('scanPreset').onchange=()=>{
 
 const SCAN_RESULTS_KEY='hamyar_masque_scan_results_v1';let scanResults=[];
 function endpointText(e){return e.host.includes(':')?'['+e.host+']:'+e.port:e.host+':'+e.port}
-function parseEndpointLine(line){
- const raw=line.trim();if(!raw)return null;let host='',port='',status='unknown',rtt='';
- try{if(raw.startsWith('{')){const o=JSON.parse(raw);host=String(o.ip||o.host||o.server||o.address||'');port=String(o.port||o.server_port||'');status=String(o.status||o.state||o.result||'unknown').toLowerCase();rtt=String(o.rtt??o.latency??o.ping??'');}
- else{const parts=raw.split(/[;,\t ]+/).filter(Boolean),addr=parts[0];if(addr.startsWith('[')){const m=addr.match(/^\[([^\]]+)\]:(\d+)$/);if(m){host=m[1];port=m[2]}}else{const m=addr.match(/^(.+):(\d+)$/);if(m){host=m[1];port=m[2]}}status=(parts[1]||'unknown').toLowerCase();rtt=parts[2]||''}}catch{return null}
+function parseAddress(value,portValue){
+ let host='',port=String(portValue||'');const addr=String(value||'').trim();
+ if(addr.startsWith('[')){const m=addr.match(/^\[([^\]]+)\](?::(\d+))?$/);if(m){host=m[1];if(!port)port=m[2]||''}}
+ else{const m=addr.match(/^(.+?):(\d+)$/);if(m){host=m[1];if(!port)port=m[2]}else host=addr}
+ return {host,port};
+}
+function makeScanRecord(o,forced){
+ if(!o||typeof o!=='object')return null;
+ const a=parseAddress(o.endpoint||o.address||o.server||o.host||o.ip,o.port||o.server_port),host=a.host,port=a.port;
  const ip4=/^(?:\d{1,3}\.){3}\d{1,3}$/.test(host)&&host.split('.').every(n=>+n<=255),ip6=host.includes(':')&&/^[0-9a-f:]+$/i.test(host),domain=/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i.test(host),pn=Number(port);
  if(!(ip4||ip6||domain)||!Number.isInteger(pn)||pn<1||pn>65535)return null;
- const healthy=['healthy','ok','success','alive','good','سالم'].includes(status),failed=['failed','fail','dead','timeout','error','bad','ناموفق'].includes(status);
- return {host,port:String(pn),status:healthy?'healthy':failed?'failed':'unknown',rtt:rtt.replace(/[^0-9.a-zA-Z]/g,'').slice(0,20),healthy,selected:healthy};
+ let status='unknown';
+ if(forced==='healthy'||(o.working===true&&o.durable===true))status='healthy';
+ else if(forced==='failed'||o.torn===true||(o.working===true&&o.durable===false))status='failed';
+ else{const raw=String(o.status||o.state||o.result||'').toLowerCase();if(['healthy','ok','success','alive','good','سالم'].includes(raw))status='healthy';else if(['failed','fail','dead','timeout','error','bad','ناموفق'].includes(raw))status='failed'}
+ const ping=o.ping_ms??o.pingMs??o.endpoint_ping_ms??o.endpointPingMs??o.ping??o.latency??o.rtt??o.tun_ping_ms??o.tunPingMs;
+ const rtt=ping===null||ping===undefined?'':(typeof ping==='number'?ping+'ms':String(ping));
+ return {host,port:String(pn),status,rtt:rtt.replace(/[^0-9.a-zA-Z]/g,'').slice(0,20),healthy:status==='healthy',selected:status==='healthy',node:String(o.node||o.colo||''),country:String(o.seen_as||o.node_country||o.country||''),speed:String(o.speed_mbps??o.speedMbps??''),protocol:String(o.proto||o.protocol||'')};
+}
+function parseWarpScoutObject(root){
+ const out=[];let meta={protocol:'',total:null};
+ function addList(list,forced){if(Array.isArray(list))list.forEach(x=>{const e=makeScanRecord(x,forced);if(e)out.push(e)})}
+ if(root&&root.event==='done'&&root.result)root=root.result;
+ if(root&&root.report&&typeof root.report==='object'){meta.protocol=root.report.protocol||'';meta.total=root.report.testedCount??root.report.total??null;addList(root.report.results,null)}
+ else if(root&&typeof root==='object'){
+  meta.protocol=root.proto||root.protocol||'';meta.total=root.total??root.testedCount??null;
+  if(Array.isArray(root.working)){addList(root.working,'healthy');addList(root.torn,'failed')}
+  else if(Array.isArray(root.results)){addList(root.results,null);addList(root.torn,'failed')}
+  else if(Array.isArray(root.endpoints)){addList(root.endpoints,null)}
+  else if(Array.isArray(root.picks)){addList(root.picks,'healthy')}
+  else if(root.event==='endpoint'&&root.endpoint){const e=makeScanRecord(root.endpoint,root.endpoint.torn?'failed':null);if(e)out.push(e)}
+ }
+ return {items:out,meta};
+}
+function parseWarpScoutText(raw){
+ const value=raw.trim();if(!value)return null;
+ try{const parsed=JSON.parse(value);const got=parseWarpScoutObject(parsed);if(got.items.length)return got}catch{}
+ const events=value.split(/\r?\n/).map(line=>{try{return JSON.parse(line)}catch{return null}}).filter(Boolean);
+ if(events.length){
+  const done=events.find(x=>x.event==='done'&&x.result);
+  if(done){const got=parseWarpScoutObject(done.result);if(got.items.length)return got}
+  const out=[];events.filter(x=>x.event==='endpoint'&&x.endpoint).forEach(x=>{const e=makeScanRecord(x.endpoint,x.endpoint.torn?'failed':null);if(e)out.push(e)});
+  if(out.length)return {items:out,meta:{protocol:'WarpScout stream (نتایج موقت)',total:null}};
+ }
+ return null;
+}
+function parseEndpointLine(line){
+ const raw=line.trim();if(!raw)return null;let host='',port='',status='unknown',rtt='';
+ try{if(raw.startsWith('{')){const o=JSON.parse(raw),a=parseAddress(o.endpoint||o.ip||o.host||o.server||o.address,o.port||o.server_port);host=a.host;port=a.port;status=String(o.status||o.state||o.result||'unknown').toLowerCase();rtt=String(o.rtt??o.latency??o.ping??'')}
+ else{const parts=raw.split(/[;,\t ]+/).filter(Boolean),a=parseAddress(parts[0]);host=a.host;port=a.port;status=(parts[1]||'unknown').toLowerCase();rtt=parts[2]||''}}catch{return null}
+ return makeScanRecord({host,port,status,rtt},null);
 }
 function persistScanResults(){try{localStorage.setItem(SCAN_RESULTS_KEY,JSON.stringify(scanResults))}catch{}}
 function renderScanResults(){
  const good=scanResults.filter(x=>x.healthy).length,bad=scanResults.filter(x=>x.status==='failed').length;
  $('scanResultTotal').textContent=scanResults.length.toLocaleString('fa-IR');$('scanResultHealthy').textContent=good.toLocaleString('fa-IR');$('scanResultFailed').textContent=bad.toLocaleString('fa-IR');$('scanResultSelected').textContent=scanResults.filter(x=>x.selected).length.toLocaleString('fa-IR');
- $('scanResultList').innerHTML=scanResults.length?scanResults.map((e,i)=>'<label class="scan-result-row"><span><input type="checkbox" data-scan-index="'+i+'" '+(e.selected?'checked':'')+' '+(!e.healthy?'disabled':'')+'></span><span>'+escapeHtml(endpointText(e))+'</span><small>'+(e.healthy?'سالم تأییدشده':e.status==='failed'?'ناموفق':'وضعیت نامشخص')+(e.rtt?' · '+escapeHtml(e.rtt):'')+'</small></label>').join(''):'هنوز نتیجه‌ای وارد نشده است.';
+ $('scanResultList').innerHTML=scanResults.length?scanResults.map((e,i)=>'<label class="scan-result-row"><span><input type="checkbox" data-scan-index="'+i+'" '+(e.selected?'checked':'')+' '+(!e.healthy?'disabled':'')+'></span><span>'+escapeHtml(endpointText(e))+'</span><small>'+(e.healthy?'سالم تأییدشده':e.status==='failed'?'ناموفق':'وضعیت نامشخص')+(e.rtt?' · '+escapeHtml(e.rtt):'')+(e.node?' · '+escapeHtml(e.node):'')+(e.country?' · '+escapeHtml(e.country):'')+(e.speed?' · '+escapeHtml(e.speed)+' Mbps':'')+'</small></label>').join(''):'هنوز نتیجه‌ای وارد نشده است.';
  $('scanResultList').querySelectorAll('[data-scan-index]').forEach(el=>el.addEventListener('change',()=>{scanResults[Number(el.dataset.scanIndex)].selected=el.checked;persistScanResults();renderScanResults()}));
  const sel=$('scannedEndpointSelect'),old=sel.value;sel.innerHTML='<option value="">انتخاب اندپوینت سالم</option>'+scanResults.map((e,i)=>e.healthy?'<option value="'+i+'">'+escapeHtml(endpointText(e))+(e.rtt?' · '+escapeHtml(e.rtt):'')+'</option>':'').join('');if(old&&sel.querySelector('option[value="'+old+'"]'))sel.value=old;
 }
 function selectedEndpoints(healthyOnly){return scanResults.filter(e=>(!healthyOnly||e.healthy)&&e.selected)}
 function copyEndpoints(items){if(!items.length){$('scanImportStatus').textContent='موردی برای کپی انتخاب نشده است.';return}const out=items.map(endpointText).join('\n');navigator.clipboard.writeText(out).then(()=>$('scanImportStatus').textContent=items.length+' اندپوینت کپی شد.').catch(()=>{$('scanResultInput').value=out;$('scanImportStatus').textContent='کپی خودکار ممکن نشد؛ فهرست در کادر ورودی قرار گرفت.'})}
-$('parseScanResults').onclick=()=>{const parsed=$('scanResultInput').value.split(/\r?\n/).map(parseEndpointLine).filter(Boolean),map=new Map();parsed.forEach(e=>{const k=endpointText(e),prev=map.get(k);if(!prev||e.healthy||e.status==='failed')map.set(k,e)});scanResults=Array.from(map.values());persistScanResults();renderScanResults();$('scanImportStatus').textContent=scanResults.length+' اندپوینت معتبر پردازش شد؛ '+scanResults.filter(e=>e.healthy).length+' مورد با وضعیت سالم صریح شناسایی شد. موارد نامشخص سالم محسوب نشده‌اند.'};
+function importScanText(){
+ const raw=$('scanResultInput').value,warp=parseWarpScoutText(raw);let parsed=[],meta=null;
+ if(warp){parsed=warp.items;meta=warp.meta}else parsed=raw.split(/\r?\n/).map(parseEndpointLine).filter(Boolean);
+ const map=new Map();parsed.forEach(e=>{const k=endpointText(e),prev=map.get(k);if(!prev||e.healthy||e.status==='failed')map.set(k,e)});
+ scanResults=Array.from(map.values());persistScanResults();renderScanResults();
+ const good=scanResults.filter(e=>e.healthy).length,bad=scanResults.filter(e=>e.status==='failed').length;
+ $('scanImportStatus').textContent=(meta?'گزارش WarpScout':'نتایج دستی')+' پردازش شد · '+scanResults.length+' اندپوینت · '+good+' سالم · '+bad+' ناموفق'+(meta&&meta.protocol?' · پروتکل '+meta.protocol:'')+(meta&&meta.total!==null?' · بررسی‌شده '+meta.total:'')+'.';
+}
+$('parseScanResults').onclick=importScanText;
+$('warpScoutFile').addEventListener('change',async ev=>{
+ const file=ev.target.files&&ev.target.files[0];if(!file)return;
+ try{$('scanResultInput').value=await file.text();importScanText();$('scanImportStatus').textContent='فایل '+file.name+' خوانده شد. '+$('scanImportStatus').textContent}
+ catch(err){$('scanImportStatus').textContent='خواندن فایل ناموفق بود: '+err.message}
+});
 $('copyHealthyEndpoints').onclick=()=>copyEndpoints(scanResults.filter(e=>e.healthy));$('copyAllEndpoints').onclick=()=>copyEndpoints(scanResults);$('downloadHealthyEndpoints').onclick=()=>{const a=scanResults.filter(e=>e.healthy);if(!a.length){$('scanImportStatus').textContent='اندپوینت سالم تأییدشده‌ای وجود ندارد.';return}download('hamyar-healthy-endpoints.txt',a.map(endpointText).join('\n'),'text/plain')};
 function sendEndpointsToBuilder(items){if(!items.length){$('scanImportStatus').textContent='ابتدا یک اندپوینت سالم انتخاب کن.';return}const first=items[0],idx=scanResults.indexOf(first);$('scannedEndpointSelect').value=String(idx);$('manualEndpoint').checked=true;$('manualServer').value=first.host;$('manualPort').value=first.port;updateBuilderFields();$('scannedEndpointNotice').textContent='اندپوینت '+endpointText(first)+' برای پروفایل بعدی انتخاب شد. برای بقیه، هر بار یک مورد انتخاب و پروفایل جداگانه بساز.';$('scanImportStatus').textContent=items.length+' مورد انتخاب شد؛ اولین اندپوینت در سازنده قرار گرفت. برای بقیه پروفایل مستقل بساز.';tab('builder')}
 $('sendSelectedToBuilder').onclick=()=>sendEndpointsToBuilder(selectedEndpoints(true));$('sendHealthyToBuilder').onclick=()=>sendEndpointsToBuilder(scanResults.filter(e=>e.healthy));
