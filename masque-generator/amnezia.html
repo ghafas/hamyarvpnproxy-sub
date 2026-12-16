@@ -1413,7 +1413,7 @@
                   </button>
               </div>
               <div id="wgValidationResult" class="hidden" style="margin:12px 0;padding:12px;border:1px solid var(--border-accent-pub);border-radius:10px;font-size:.82rem;line-height:1.8"></div>
-              <div id="wgQrPanel" class="hidden" style="margin:12px 0;padding:14px;text-align:center;border:1px solid var(--border-accent-pub);border-radius:12px;background:var(--bg-card)"><div id="wgQrCode" style="display:inline-block;background:#fff;padding:12px;border-radius:8px"></div><p style="font-size:.78rem;color:var(--text-muted);margin-top:8px">این QR حاوی کل فایل کانفیگ و کلید خصوصی است؛ فقط با کلاینت یا فرد مورداعتماد به اشتراک بگذار.</p></div>
+              <div id="wgQrPanel" class="hidden" style="margin:12px 0;padding:14px;text-align:center;border:1px solid var(--border-accent-pub);border-radius:12px;background:var(--bg-card)"><div id="wgQrCode" style="display:inline-block;background:#fff;padding:12px;border-radius:8px"></div><div style="margin-top:10px"><button type="button" id="downloadWgQrPng" class="modern-secondary-btn">دانلود تصویر QR (PNG)</button></div><p style="font-size:.78rem;color:var(--text-muted);margin-top:8px">این QR حاوی کل فایل کانفیگ و کلید خصوصی است؛ فقط با کلاینت یا فرد مورداعتماد به اشتراک بگذار.</p></div>
           </div>
       </div>
     </div>
@@ -1864,7 +1864,7 @@
         elements.validateWgBtn.onclick = () => validateGeneratedWG();
         elements.showWgQrBtn.onclick = () => showGeneratedWGQr();
         elements.shareWgFileBtn.onclick = () => shareGeneratedWGFile(formattedFileName.replace(/\\.conf$/i, '') + '-WG-Tunnel.conf');
-         elements.downloadWgTunnelBtn.onclick = () => downloadYAML(awgConfig, formattedFileName.replace(/\.conf$/i, '') + '-WG-Tunnel.conf');
+         elements.downloadWgTunnelBtn.onclick = () => { if (!validateGeneratedWG()) return; downloadYAML(awgConfig, formattedFileName.replace(/\.conf$/i, '') + '-WG-Tunnel.conf'); }
         
         if (parsedJson && parsedJson.account_info) {
             const info = parsedJson.account_info;
@@ -2264,7 +2264,7 @@
 
     function showGeneratedWGQr() {
       const raw = elements.yamlOutput.value || '';
-      if (!raw) return;
+      if (!raw || !validateGeneratedWG()) return;
       const panel = getById('wgQrPanel'), target = getById('wgQrCode');
       panel.classList.remove('hidden'); target.innerHTML = '';
       if (!window.QRCode) { target.textContent = 'کتابخانه QR بارگذاری نشده؛ فایل CONF را دانلود کن.'; return; }
@@ -2273,9 +2273,11 @@
       catch { target.textContent = 'ساخت QR ناموفق بود؛ فایل CONF را دانلود کن.'; }
     }
 
+    getById('downloadWgQrPng').onclick = () => { const box=getById('wgQrCode'), canvas=box.querySelector('canvas'), img=box.querySelector('img'); const data=canvas?canvas.toDataURL('image/png'):(img&&img.src?img.src:''); if(!data){showNotification('ابتدا QR معتبر را نمایش بده.','error');return;} const a=document.createElement('a');a.href=data;a.download='Hamyar-WG-Tunnel-QR.png';a.click();};
+
     async function shareGeneratedWGFile(fileName) {
       const raw = elements.yamlOutput.value || '';
-      if (!raw) return;
+      if (!raw || !validateGeneratedWG()) return;
       const file = new File([raw], fileName || 'Hamyar-AmneziaWG.conf', {type:'text/plain'});
       try {
         if (navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))) {
