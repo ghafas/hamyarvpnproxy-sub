@@ -24,6 +24,7 @@
 <div class="row"><div class="field"><label>حالت تونل</label><select id="warpMode"><option value="auto">Auto · مسابقه Handshake بین WG / AWG / MASQUE</option><option value="masque">MASQUE · مناسب شبکه‌های مسدودکننده UDP</option><option value="awg">AmneziaWG</option><option value="wg">WireGuard</option></select></div><div class="field"><label>روش انتقال MASQUE</label><select id="transport"><option value="auto">Auto · H3 و fallback به H2</option><option value="h3">فقط H3 / QUIC</option><option value="h2">فقط H2 / TCP</option></select></div></div>
 <div class="row"><div class="field"><label>MTU</label><select id="mtu"><option>1280</option><option>1320</option><option>1360</option><option>1400</option><option>1420</option></select></div><div class="field"><label>DNS</label><select id="dns"><option value="1.1.1.1">Cloudflare · 1.1.1.1</option><option value="8.8.8.8">Google · 8.8.8.8</option><option value="9.9.9.9">Quad9</option></select></div></div>
 <div class="row"><div class="field"><label>کلید لایسنس WARP+ (اختیاری)</label><input id="license" placeholder="خالی = WARP رایگان" dir="ltr"></div><div class="field"><label>اپراتور (برچسب گزارش)</label><select id="operator"><option>MCI / همراه اول</option><option>Irancell / ایرانسل</option><option>Rightel / رایتل</option><option>TCI / مخابرات</option><option>Shatel / شاتل</option><option>Other</option></select></div></div>
+<div class="field"><label>پروفایل تنظیمات اختصاصی اپراتور</label><div class="actions"><button type="button" id="saveOperatorProfile">ذخیره تنظیمات فعلی برای این اپراتور</button><button type="button" id="loadOperatorProfile">بارگذاری تنظیمات ذخیره‌شده</button></div><small>تنظیمات اسکن، شدت جست‌وجو و نویز را پس از تست روی هر اپراتور جداگانه ذخیره کن. تشخیص خودکار اپراتور انجام نمی‌شود.</small><div id="operatorProfileStatus" class="notice warn">هنوز تنظیم اختصاصی ذخیره نشده است.</div></div>
 <div class="field"><label>اندپوینت دستی</label><div class="check"><input type="checkbox" id="manualEndpoint"><label for="manualEndpoint">استفاده از IP یا دامنه دلخواه (با انتخاب این گزینه اسکنر خاموش می‌شود)</label></div></div>
 <div class="row" id="manualEndpointFields" style="display:none"><div class="field"><label>آدرس سرور / IP</label><input id="manualServer" placeholder="162.159.198.1 یا host.example.com" dir="ltr"></div><div class="field"><label>پورت</label><input id="manualPort" type="number" min="1" max="65535" value="443" dir="ltr"></div></div>
 <div class="check"><input type="checkbox" id="scanner" checked><label for="scanner">اسکنر واقعی Endpoint و Failover در Hiddify Core</label></div>
@@ -157,6 +158,25 @@ function validateConfig(c){
  return true
 }
 function save(p){try{validateConfig(p.config)}catch(e){alert('اعتبارسنجی پروفایل ناموفق بود: '+e.message);return}show(p);if(p.config.outbounds?.length){alert('پروفایل زنجیره‌ای نمایش داده شد اما برای جلوگیری از ذخیره کلیدها و اطلاعات سرور، در تاریخچه محلی ذخیره نشد. فایل را دانلود کن.');return}const a=getProfiles(),sig=JSON.stringify(p.config),same=a.findIndex(x=>JSON.stringify(x.config)===sig);if(same>=0)a.splice(same,1);a.unshift(p);setProfiles(a)}
+
+
+const OPERATOR_PROFILES='hamyar_masque_operator_profiles_v1';
+function readOperatorProfiles(){try{return JSON.parse(localStorage.getItem(OPERATOR_PROFILES)||'{}')}catch{return {}}}
+function currentOperatorSettings(){
+ return {scanPreset:$('scanPreset').value,maxRtt:$('scanMaxRtt').value,timeout:$('scanTimeout').value,count:$('scanCount').value,concurrency:$('scanConcurrency').value,searchNoise:$('searchNoise').checked,noisePresets:Array.from($('noisePresets').selectedOptions).map(o=>o.value),noiseMode:$('noiseMode').value,noiseCount:$('noiseCount').value,noiseDelay:$('noiseDelay').value,noiseSize:$('noiseSize').value};
+}
+$('saveOperatorProfile').onclick=()=>{
+ const all=readOperatorProfiles(),key=$('operator').value;all[key]=currentOperatorSettings();localStorage.setItem(OPERATOR_PROFILES,JSON.stringify(all));
+ $('operatorProfileStatus').textContent='تنظیمات فعلی برای '+key+' ذخیره شد.';
+};
+$('loadOperatorProfile').onclick=()=>{
+ const key=$('operator').value,p=readOperatorProfiles()[key];
+ if(!p){$('operatorProfileStatus').textContent='برای '+key+' هنوز تنظیمی ذخیره نشده است.';return}
+ $('scanPreset').value=p.scanPreset||'balanced';$('scanMaxRtt').value=p.maxRtt||'1s';$('scanTimeout').value=p.timeout||'2s';$('scanCount').value=p.count||64;$('scanConcurrency').value=p.concurrency||8;
+ $('searchNoise').checked=!!p.searchNoise;$('noiseMode').value=p.noiseMode||'off';$('noiseCount').value=p.noiseCount||'2-4';$('noiseDelay').value=p.noiseDelay||'10-30';$('noiseSize').value=p.noiseSize||'5-10';
+ Array.from($('noisePresets').options).forEach(o=>o.selected=(p.noisePresets||[]).includes(o.value));updateBuilderFields();
+ $('operatorProfileStatus').textContent='تنظیمات ذخیره‌شده '+key+' بارگذاری شد.';
+};
 
 const scanPresets={
  balanced:{rtt:'1s',timeout:'2s',count:64,concurrency:8},
