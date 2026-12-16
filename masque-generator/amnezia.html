@@ -1859,8 +1859,8 @@
         showButtons();
         
         const formattedFileName = generateFormattedFileName();
-        elements.downloadBtn.onclick = () => downloadYAML(awgConfig, formattedFileName);
-        elements.copyBtn.onclick = () => copyToClipboard(elements.yamlOutput.value);
+        elements.downloadBtn.onclick = () => { if (validateGeneratedWG()) downloadYAML(awgConfig, formattedFileName); };
+        elements.copyBtn.onclick = () => { if (validateGeneratedWG()) copyToClipboard(elements.yamlOutput.value); };
         elements.validateWgBtn.onclick = () => validateGeneratedWG();
         elements.showWgQrBtn.onclick = () => showGeneratedWGQr();
         elements.shareWgFileBtn.onclick = () => shareGeneratedWGFile(formattedFileName.replace(/\\.conf$/i, '') + '-WG-Tunnel.conf');
