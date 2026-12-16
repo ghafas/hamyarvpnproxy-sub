@@ -1400,7 +1400,8 @@
                       </svg>
                   </button>
                   <!-- Icon Only Copy Button -->
-                  <button class="download-btn hidden" id="copyBtn" title="Copy To Clipboard">
+                  <button class="download-btn hidden" id="downloadWgTunnelBtn" title="Download .conf for WG Tunnel" style="width:auto;padding:0 12px;font-size:12px">دانلود برای WG Tunnel (.conf)</button>
+                   <button class="download-btn hidden" id="copyBtn" title="Copy To Clipboard">
                       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                           <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                           <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -1553,7 +1554,8 @@
     const elements = {
       yamlOutput: getById('yamlOutput'),
       downloadBtn: getById('downloadBtn'),
-      copyBtn: getById('copyBtn')
+      copyBtn: getById('copyBtn'),
+       downloadWgTunnelBtn: getById('downloadWgTunnelBtn')
     };
 
     // Modal Control functions
@@ -1850,6 +1852,7 @@
         const formattedFileName = generateFormattedFileName();
         elements.downloadBtn.onclick = () => downloadYAML(awgConfig, formattedFileName);
         elements.copyBtn.onclick = () => copyToClipboard(elements.yamlOutput.value);
+         elements.downloadWgTunnelBtn.onclick = () => downloadYAML(awgConfig, formattedFileName.replace(/\.conf$/i, '') + '-WG-Tunnel.conf');
         
         if (parsedJson && parsedJson.account_info) {
             const info = parsedJson.account_info;
@@ -2209,6 +2212,7 @@
     function showButtons() {
       elements.downloadBtn.classList.remove('hidden');
       elements.copyBtn.classList.remove('hidden');
+       elements.downloadWgTunnelBtn.classList.remove('hidden');
     }
 
     function toggleLanguage() {
