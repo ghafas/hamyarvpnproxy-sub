@@ -77,7 +77,7 @@
 <div class="card wide scanner-dashboard">
  <div class="scanner-head"><div><h2 style="margin:0">اسکنر پیشرفته WARP Endpoint</h2><small class="muted">تنظیم اسکن واقعی در Hiddify Core · داشبورد کنترل و آماده‌سازی</small></div><span class="pill">Core Scanner</span></div>
  <div class="scanner-stats">
-  <div class="scanner-stat"><b id="scanDashCount">۱۲۸</b><small>تعداد تلاش</small></div>
+  <div class="scanner-stat"><b id="scanDashCountDisplay">۱۲۸</b><small>تعداد تلاش</small></div>
   <div class="scanner-stat"><b id="scanDashConcurrency">۸</b><small>هم‌زمان</small></div>
   <div class="scanner-stat"><b id="scanDashFamily">دوگانه</b><small>خانواده IP</small></div>
   <div class="scanner-stat"><b id="scanDashMode">Auto</b><small>پروتکل تونل</small></div>
@@ -89,7 +89,7 @@
   <div class="field"><label>پروفایل اسکن</label><select id="scanDashPreset"><option value="balanced">متعادل</option><option value="stable">پایدار</option><option value="deep">عمیق</option><option value="custom">دستی</option></select></div>
   <div class="field"><label>حداکثر RTT</label><input id="scanDashRtt" value="1s" dir="ltr"></div>
   <div class="field"><label>Timeout</label><input id="scanDashTimeout" value="2s" dir="ltr"></div>
-  <div class="field"><label>تعداد تلاش</label><input id="scanDashCount" type="number" min="1" max="512" value="128" dir="ltr"></div>
+  <div class="field"><label>تعداد تلاش</label><input id="scanDashCountInput" type="number" min="1" max="512" value="128" dir="ltr"></div>
   <div class="field"><label>تست هم‌زمان</label><input id="scanDashConcurrencyInput" type="number" min="1" max="32" value="8" dir="ltr"></div>
   <div class="field"><label>پورت‌های سفارشی</label><input id="scanDashPorts" placeholder="443, 8443" dir="ltr"></div>
  </div>
@@ -236,7 +236,7 @@ $('scanPreset').onchange=()=>{
 };
 function updateScanDashboard(){
  const fam=$('scanDashFamilySelect').value,mode=$('scanDashModeSelect').value;
- $('scanDashCount').textContent=Number($('scanDashCount').value||$('scanDashCount').textContent).toLocaleString('fa-IR');
+ $('scanDashCountDisplay').textContent=Number($('scanDashCountInput').value||128).toLocaleString('fa-IR');
  $('scanDashConcurrency').textContent=Number($('scanDashConcurrencyInput').value||8).toLocaleString('fa-IR');
  $('scanDashFamily').textContent=fam==='both'?'دوگانه':fam==='ipv4'?'IPv4':'IPv6';
  $('scanDashMode').textContent=mode.toUpperCase();
@@ -248,14 +248,14 @@ function dashPresetApply(){
 }
 ['scanDashModeSelect','scanDashFamilySelect','scanDashCount','scanDashConcurrencyInput'].forEach(id=>$(id).addEventListener('change',updateScanDashboard));
 $('scanDashPreset').onchange=dashPresetApply;
-['scanDashRtt','scanDashTimeout','scanDashCount','scanDashConcurrencyInput'].forEach(id=>$(id).addEventListener('input',()=>{$('scanDashPreset').value='custom';updateScanDashboard()}));
+['scanDashRtt','scanDashTimeout','scanDashCountInput','scanDashConcurrencyInput'].forEach(id=>$(id).addEventListener('input',()=>{$('scanDashPreset').value='custom';updateScanDashboard()}));
 $('resetScanDashboard').onclick=()=>{$('scanDashModeSelect').value='auto';$('scanDashTransport').value='auto';$('scanDashFamilySelect').value='both';$('scanDashPreset').value='balanced';$('scanDashPorts').value='';dashPresetApply();$('scanDashStatus').innerHTML='<strong>تنظیمات پیشنهادی بازنشانی شد.</strong>'};
 $('applyScanDashboard').onclick=()=>{
  try{
   $('warpMode').value=$('scanDashModeSelect').value;$('transport').value=$('scanDashTransport').value;
   $('scanIpFamily').value=$('scanDashFamilySelect').value;$('scanPreset').value=$('scanDashPreset').value==='custom'?'balanced':$('scanDashPreset').value;
   $('scanMaxRtt').value=$('scanDashRtt').value.trim();$('scanTimeout').value=$('scanDashTimeout').value.trim();
-  $('scanCount').value=$('scanDashCount').value;$('scanConcurrency').value=$('scanDashConcurrencyInput').value;
+  $('scanCount').value=$('scanDashCountInput').value;$('scanConcurrency').value=$('scanDashConcurrencyInput').value;
   $('scanPorts').value=$('scanDashPorts').value;$('scanner').checked=true;$('manualEndpoint').checked=false;updateBuilderFields();
   const p=build();save(p);tab('builder');
   $('scanDashStatus').innerHTML='<strong>پروفایل اسکن ساخته شد.</strong><br><small>اکنون فایل JSON را در Hiddify وارد و فعال کن تا Core اسکن واقعی را اجرا کند.</small>';
