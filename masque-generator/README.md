@@ -18,6 +18,10 @@ A Persian-first static web app for preparing and managing Cloudflare WARP over M
 - Import a Hiddify Core JSON with existing outbounds and chain WARP through a selected VLESS/Reality/Trojan/Shadowsocks or other outbound tag (`detour`). Sensitive chained profiles are not written to local history.
 - Manual WARP endpoint override (`server` and `server_port`); the scanner is disabled when a fixed endpoint is selected.
 - Hiddify endpoint scanner toggle, MTU, DNS, unique scanner identifier, and cache configuration.
+- Scanner intensity presets (stable, balanced, deep) that tune probe count, concurrency, timeout and acceptable RTT; the selected operator is report metadata, not automatic carrier detection.
+- Extended structural validation for endpoint tags, route target, MTU, scanner CIDRs/ports, detour references and manual endpoint/scanner conflicts.
+- Three-pass Cloudflare download benchmark with median/average throughput, saved local comparison history, and health-report export. Run it after enabling the profile in Hiddify; it measures the current browser route, not a particular endpoint IP.
+- QR generation remains available for supported profile sizes; large JSON profiles should be transferred as files.
 - One-click generation of six WARP profiles: Auto, MASQUE Auto, MASQUE H2, MASQUE H3, WireGuard, and AmneziaWG.
 - Optional WARP+ license key and custom MASQUE server name.
 - JSON download, clipboard copy, and locally generated QR when the QR library is available.
@@ -39,9 +43,11 @@ The generated profile is a sing-box/Hiddify Core configuration with an `endpoint
 
 - Hiddify Core's MASQUE scanner performs protocol-level endpoint probes from the actual device/network and can remember scores per network.
 - Browser checks use HTTPS requests only. Due to browser security restrictions they cannot perform arbitrary ICMP, unrestricted TCP/UDP scans, or a genuine QUIC/MASQUE handshake.
-- The browser download test is a best-effort throughput sample. It may fail because of CORS, filtering, or network conditions, and measures the route currently used by the browser.
+- The browser download benchmark performs three best-effort downloads and reports median/average throughput. Run it after enabling the profile in Hiddify; it measures the current browser route, not an individual Endpoint. CORS, filtering, cache, and server load can affect results.
+- Hiddify Core's scanner ranks endpoints by handshake success/score and RTT, not by bulk download throughput. A real per-endpoint throughput ranking would require a supported Hiddify Core control/measurement interface or a separately operated probe service; this static page does not claim to provide one.
 - The builder's operator field remains report metadata; the separate ISP/ASN range selector fetches announced prefixes for the selected provider. It does not detect the user's current ISP, and an ASN's announced prefixes are not proof that an endpoint is reachable or suitable for WARP. Actual testing must run from the target operator's network.
 - Country and ASN prefix retrieval requires a working connection to RIPEstat and browser access to its API (including CORS). If the API is unavailable, manual CIDR entry remains available. The selector imports IPv4 prefixes only; it does not scan every address inside a large prefix in the browser.
+- Operator selection is a manual label for reports. The site does not infer the current carrier, and scanner intensity presets are generic rather than empirically tuned per operator.
 - Persistent uptime, packet-loss, jitter, and cross-operator measurements require a separately operated probe service or repeated measurements from the user's device. The static page does not invent these measurements.
 
 ## Integrated AmneziaWG generator
