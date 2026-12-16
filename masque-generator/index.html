@@ -165,7 +165,7 @@ $('exportReport').onclick=()=>{const ps=getProfiles(),checks=JSON.parse(localSto
 $('themeBtn').onclick=()=>document.body.classList.toggle('light');$('langBtn').onclick=()=>alert('ترجمه کامل انگلیسی در نسخه بعدی اضافه می‌شود؛ فعلاً رابط اصلی فارسی است.');
 function tab(id){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));['builder','lab','profiles','clients','security','amnezia'].forEach(x=>$(x).classList.toggle('hidden',x!==id));if(id==='profiles')renderProfiles()}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
-renderProfiles();$('lastCheck').textContent=JSON.parse(localStorage.getItem(CHECK)||'[]')[0]?.at?new Date(JSON.parse(localStorage.getItem(CHECK))[0].at).toLocaleTimeString():'—';
+renderProfiles();if(new URLSearchParams(location.search).get('tool')==='amnezia')tab('amnezia');$('lastCheck').textContent=JSON.parse(localStorage.getItem(CHECK)||'[]')[0]?.at?new Date(JSON.parse(localStorage.getItem(CHECK))[0].at).toLocaleTimeString():'—';
 if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
 })();
 </script></body></html>
