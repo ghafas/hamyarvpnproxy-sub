@@ -1118,6 +1118,11 @@
 
               <!-- Custom Endpoint Selection & MTU Layout -->
               <div class="custom-inputs" style="margin-bottom: 1.25rem;">
+                  <div style="display:flex;flex-direction:column;gap:.25rem;margin-bottom:.9rem">
+                      <label class="input-label" style="font-size:.75rem" for="config_name">نام کانفیگ در Hiddify</label>
+                      <input id="config_name" class="modern-input" value="Hamyar-AmneziaWG" maxlength="64" placeholder="مثلاً Hamyar-AmneziaWG">
+                      <small style="color:var(--text-muted)">این نام برای فایل خروجی استفاده می‌شود؛ هنگام واردکردن فایل در Hiddify معمولاً نام فایل به‌عنوان نام پروفایل نمایش داده می‌شود.</small>
+                  </div>
                   <!-- Endpoint List Box populated dynamically with selection ticks -->
                   <div id="endpoint_list_box" class="endpoint-list-box">
                       <div id="loading_ips_msg" style="padding: 1rem; text-align: center; color: var(--text-muted); font-size: 0.8rem;" data-i18n="loading_ips">در حال دریافت ای پی ها ...</div>
@@ -1736,14 +1741,15 @@
 
     // Generates date and hour formatted file name
     function generateFormattedFileName() {
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = now.getMonth() + 1;
-        const day = now.getDate();
-        const hours = now.getHours();
-        const minutes = String(now.getMinutes()).padStart(2, '0');
-        
-        return `Configwireguard${year}-${month}-${day}_${hours}-${minutes}.conf`;
+        const rawName = (getById('config_name')?.value || '').trim() || 'Hamyar-AmneziaWG';
+        const safeName = rawName
+          .replace(/[\\\\/:*?"<>|]+/g, '-')
+          .replace(/\\s+/g, '-')
+          .replace(/[^\\p{L}\\p{N}._-]/gu, '')
+          .replace(/-+/g, '-')
+          .replace(/^[-.]+|[-.]+$/g, '')
+          .slice(0, 64) || 'Hamyar-AmneziaWG';
+        return safeName + '.conf';
     }
 
     // Multi-API Fetching Logic with Rotation and Fallback (4 endpoints)
