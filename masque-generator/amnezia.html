@@ -1743,15 +1743,14 @@
     function generateFormattedFileName() {
         const rawName = (getById('config_name')?.value || '').trim() || 'Hamyar-AmneziaWG';
         const safeName = rawName
-          .replace(/[\\\\/:*?"<>|]+/g, '-')
-          .replace(/\\s+/g, '-')
-          .replace(/[^\\p{L}\\p{N}._-]/gu, '')
+          .replace(/[\\\/:*?"<>|]+/g, '-')
+          .replace(/\s+/g, '-')
+          .replace(/[^\p{L}\p{N}._-]/gu, '')
           .replace(/-+/g, '-')
           .replace(/^[-.]+|[-.]+$/g, '')
           .slice(0, 64) || 'Hamyar-AmneziaWG';
         return safeName + '.conf';
     }
-
     // Multi-API Fetching Logic with Rotation and Fallback (4 endpoints)
     async function fetchFromAPIs() {
       const endpoints = [
