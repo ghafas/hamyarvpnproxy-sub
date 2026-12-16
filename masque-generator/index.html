@@ -11,11 +11,12 @@
 </style>
 </head>
 <body><main class="wrap">
-<header class="top"><div class="brand"><div class="logo">M</div><div><h1>Hamyar MASQUE Lab</h1><small>WARP · MASQUE · Network diagnostics</small></div></div><div class="actions"><a href="../amnezia-generator/" style="color:var(--a);border:1px solid var(--line);border-radius:10px;padding:8px 11px;text-decoration:none">سازنده AmneziaWG</a><button id="themeBtn">روشن / تاریک</button><button id="langBtn">English</button></div></header>
+<header class="top"><div class="brand"><div class="logo">M</div><div><h1>Hamyar MASQUE Lab</h1><small>WARP · MASQUE · Network diagnostics</small></div></div><div class="actions"><button id="themeBtn">روشن / تاریک</button><button id="langBtn">English</button></div></header>
 <div class="pills"><span class="pill">پردازش محلی</span><span class="pill">بدون ذخیره کلید روی سرور</span><span class="pill">خروجی Hiddify Core</span><span class="pill">نسخه آزمایشی</span></div>
 <nav class="tabs">
-<button class="tab active" data-tab="builder">ساخت پروفایل</button><button class="tab" data-tab="lab">آزمایشگاه شبکه</button><button class="tab" data-tab="profiles">مدیریت پروفایل‌ها</button><button class="tab" data-tab="clients">کلاینت‌ها</button><button class="tab" data-tab="security">امنیت و گزارش</button>
+<button class="tab active" data-tab="builder">ساخت پروفایل</button><button class="tab" data-tab="lab">آزمایشگاه شبکه</button><button class="tab" data-tab="profiles">مدیریت پروفایل‌ها</button><button class="tab" data-tab="clients">کلاینت‌ها</button><button class="tab" data-tab="security">امنیت و گزارش</button><button class="tab" data-tab="amnezia">سازنده AmneziaWG</button>
 </nav>
+<section id="amnezia" class="hidden"><div class="card" style="padding:0;overflow:hidden"><iframe title="Hamyar AmneziaWG Generator" src="./amnezia.html" loading="lazy" style="display:block;width:100%;height:calc(100vh - 150px);min-height:900px;border:0;background:#060d1f" allow="clipboard-read; clipboard-write"></iframe></div></section>
 <section id="builder" class="grid">
 <div class="card"><h2>ساخت WARP MASQUE</h2>
 <div class="notice">حالت پیشنهادی برای شبکه‌های محدود: WARP Auto همراه اسکنر و جست‌وجوی نویز. ثبت دستگاه WARP توسط Hiddify Core انجام می‌شود؛ این صفحه کلید خصوصی را به سرور ارسال نمی‌کند.</div>
@@ -162,7 +163,7 @@ $('backup').onclick=async()=>{const pass=$('backupPass').value;if(pass.length<8)
 $('restoreBackup').onclick=async()=>{const f=$('backupFile').files[0],pass=$('backupPass').value;if(!f||pass.length<8){$('backupStatus').textContent='فایل پشتیبان و گذرواژه را انتخاب کن.';return}try{const o=JSON.parse(await f.text()),key=await derive(pass,new Uint8Array(o.salt)),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(o.iv)},key,new Uint8Array(o.data)),data=JSON.parse(new TextDecoder().decode(plain));setProfiles(data.profiles||[]);localStorage.setItem(CHECK,JSON.stringify(data.checks||[]));$('backupStatus').textContent='بازیابی با موفقیت انجام شد.'}catch(e){$('backupStatus').textContent='رمز اشتباه است یا فایل آسیب دیده.'}};
 $('exportReport').onclick=()=>{const ps=getProfiles(),checks=JSON.parse(localStorage.getItem(CHECK)||'[]'),safe={generatedAt:new Date().toISOString(),profileCount:ps.length,profiles:ps.map(p=>({name:p.name,transport:p.transport,mtu:p.mtu,dns:p.dns,operator:p.operator,createdAt:p.createdAt})),checks:checks.map(c=>({at:c.at,operator:c.operator,results:c.results.map(r=>({ok:r.ok,ms:r.ms,note:r.note}))}))};const s=JSON.stringify(safe,null,2);$('report').textContent=s;download('hamyar-masque-health-report.json',s,'application/json')};
 $('themeBtn').onclick=()=>document.body.classList.toggle('light');$('langBtn').onclick=()=>alert('ترجمه کامل انگلیسی در نسخه بعدی اضافه می‌شود؛ فعلاً رابط اصلی فارسی است.');
-function tab(id){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));['builder','lab','profiles','clients','security'].forEach(x=>$(x).classList.toggle('hidden',x!==id));if(id==='profiles')renderProfiles()}
+function tab(id){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));['builder','lab','profiles','clients','security','amnezia'].forEach(x=>$(x).classList.toggle('hidden',x!==id));if(id==='profiles')renderProfiles()}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 renderProfiles();$('lastCheck').textContent=JSON.parse(localStorage.getItem(CHECK)||'[]')[0]?.at?new Date(JSON.parse(localStorage.getItem(CHECK))[0].at).toLocaleTimeString():'—';
 if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
