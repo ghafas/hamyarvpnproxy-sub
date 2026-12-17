@@ -798,6 +798,15 @@
 
         .endpoint-item.selected .endpoint-tick { opacity: 1; }
 
+        .saved-endpoint-tools{margin:.65rem 0 .85rem;padding:.75rem;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;display:flex;flex-direction:column;gap:.55rem}
+        .saved-endpoint-tools textarea{min-height:76px;resize:vertical;text-align:left;direction:ltr}
+        .saved-endpoint-actions{display:flex;gap:.45rem;flex-wrap:wrap}
+        .saved-endpoint-actions button{flex:1;min-width:110px}
+        .endpoint-item{gap:.5rem}
+        .endpoint-item .endpoint-ip{flex:1;overflow-wrap:anywhere}
+        .endpoint-delete{width:auto!important;padding:.15rem .45rem!important;font-size:.72rem!important;color:#ef7777!important;border-color:transparent!important;background:transparent!important}
+        .endpoint-source{font-size:.65rem;color:var(--accent-priv);white-space:nowrap}
+
         /* Output Textarea styled as mechanical terminal console - Expandable dynamically */
         .textarea1 {
             width: 100%;
@@ -1129,6 +1138,17 @@
                       <div id="loading_ips_msg" style="padding: 1rem; text-align: center; color: var(--text-muted); font-size: 0.8rem;" data-i18n="loading_ips">در حال دریافت ای پی ها ...</div>
                   </div>
 
+                  <div class="saved-endpoint-tools">
+                      <div class="settings-group-title" style="margin:0">مدیریت IPهای سالم و اختصاصی</div>
+                      <small style="color:var(--text-muted)">IP و پورت فعلی را از فیلد Endpoint ذخیره کن یا چند مورد را هر کدام در یک خط وارد کن. موارد ذخیره‌شده فقط در همین مرورگر باقی می‌مانند.</small>
+                      <textarea id="saved_endpoint_bulk" class="modern-input" placeholder="162.159.198.2:443&#10;[2606:4700:103::1]:443"></textarea>
+                      <div class="saved-endpoint-actions">
+                          <button type="button" class="modern-secondary-btn" id="save_current_endpoint">ذخیره Endpoint فعلی</button>
+                          <button type="button" class="modern-secondary-btn" id="import_saved_endpoints">افزودن فهرست</button>
+                          <button type="button" class="modern-secondary-btn" id="clear_saved_endpoints">پاک‌کردن IPهای ذخیره‌شده</button>
+                      </div>
+                      <small id="saved_endpoint_status" style="color:var(--text-muted)">IPهای ذخیره‌شده به فهرست بالا اضافه می‌شوند.</small>
+                  </div>
                   <div style="display: flex; gap: 0.75rem;">
                       <div style="flex: 2; display: flex; flex-direction: column; gap: 0.25rem;">
                           <label class="input-label" style="font-size: 0.75rem;">Endpoint</label>
@@ -1712,40 +1732,95 @@
         }
       } 
 
-    // Creates interactive items with selection ticks
+    const SAVED_AWG_ENDPOINTS_KEY = 'hamyar_awg_saved_endpoints_v1';
+
+    function readSavedAwgEndpoints() {
+      try {
+        const value = JSON.parse(localStorage.getItem(SAVED_AWG_ENDPOINTS_KEY) || '[]');
+        return Array.isArray(value) ? value.filter(x => typeof x === 'string') : [];
+      } catch { return []; }
+    }
+
+    function writeSavedAwgEndpoints(items) {
+      const unique = [...new Set(items.map(x => String(x).trim()).filter(Boolean))];
+      localStorage.setItem(SAVED_AWG_ENDPOINTS_KEY, JSON.stringify(unique));
+      return unique;
+    }
+
+    function normalizeAwgEndpoint(value) {
+      const parsed = splitEndpoint(value);
+      return (parsed.server.includes(':') ? '[' + parsed.server + ']' : parsed.server) + ':' + parsed.port;
+    }
+
+    function addAwgEndpoints(values) {
+      const current = readSavedAwgEndpoints();
+      let added = 0, rejected = 0;
+      for (const raw of values) {
+        const value = String(raw || '').trim();
+        if (!value || value.startsWith('#')) continue;
+        try {
+          const normalized = normalizeAwgEndpoint(value);
+          if (!current.some(x => x.toLowerCase() === normalized.toLowerCase())) {
+            current.push(normalized);
+            added++;
+          }
+        } catch { rejected++; }
+      }
+      writeSavedAwgEndpoints(current);
+      fetchEndpointIPs();
+      return {added, rejected, total: current.length};
+    }
+
+    // Renders public IP feed plus user-saved endpoints from this browser.
     function populateIPBox(ips) {
       const listContainer = getById('endpoint_list_box');
+      const saved = readSavedAwgEndpoints();
+      const merged = [...new Set([...(ips || []), ...saved])];
+      const current = getById('custom_endpoint').value.trim();
       listContainer.innerHTML = '';
-      
-      ips.forEach((ip, index) => {
+      if (!merged.length) listContainer.textContent = 'هیچ Endpointی در فهرست نیست.';
+
+      merged.forEach((ip, index) => {
+        const isSaved = saved.some(x => x.toLowerCase() === ip.toLowerCase());
         const item = document.createElement('div');
         item.className = 'endpoint-item';
         item.setAttribute('data-ip', ip);
-        
-        if (index === 0) {
-            item.classList.add('selected');
-            if (!getById('custom_endpoint').value.trim()) getById('custom_endpoint').value = ip;
+        if (current && current.toLowerCase() === ip.toLowerCase()) item.classList.add('selected');
+        else if (!current && index === 0) {
+          item.classList.add('selected');
+          getById('custom_endpoint').value = ip;
         }
-        
         item.onclick = function() {
-            getAllBySelector('.endpoint-item').forEach(el => el.classList.remove('selected'));
-            item.classList.add('selected');
-            getById('custom_endpoint').value = ip;
+          getAllBySelector('.endpoint-item').forEach(el => el.classList.remove('selected'));
+          item.classList.add('selected');
+          getById('custom_endpoint').value = ip;
         };
-
         const ipSpan = document.createElement('span');
         ipSpan.className = 'endpoint-ip';
         ipSpan.textContent = ip;
-
+        const source = document.createElement('span');
+        source.className = 'endpoint-source';
+        source.textContent = isSaved ? 'ذخیره‌شده' : 'منبع عمومی';
         const tickSpan = document.createElement('span');
         tickSpan.className = 'endpoint-tick';
         tickSpan.textContent = '✓';
-
-        item.appendChild(ipSpan);
-        item.appendChild(tickSpan);
+        item.append(ipSpan, source, tickSpan);
+        if (isSaved) {
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'endpoint-delete';
+          remove.textContent = 'حذف';
+          remove.title = 'حذف از IPهای ذخیره‌شده';
+          remove.onclick = event => {
+            event.stopPropagation();
+            writeSavedAwgEndpoints(readSavedAwgEndpoints().filter(x => x.toLowerCase() !== ip.toLowerCase()));
+            populateIPBox(ips || []);
+            getById('saved_endpoint_status').textContent = 'Endpoint از فهرست ذخیره‌شده حذف شد.';
+          };
+          item.appendChild(remove);
+        }
         listContainer.appendChild(item);
       });
-
       const genBtn = getById('main_gen_btn');
       if (genBtn) genBtn.disabled = false;
     }
@@ -2420,6 +2495,28 @@
         getById('gen_btn_inner_text').textContent = LANG_PACKS[currentLang]['fetch_warp'];
       };
       
+      getById('save_current_endpoint').onclick = () => {
+        const value = getById('custom_endpoint').value.trim();
+        if (!value) { showNotification('ابتدا IP:PORT را در فیلد Endpoint وارد یا از فهرست انتخاب کن.','error'); return; }
+        const result = addAwgEndpoints([value]);
+        getById('saved_endpoint_status').textContent = result.added ? 'Endpoint ذخیره شد و به فهرست اضافه شد.' : (result.rejected ? 'فرمت Endpoint معتبر نیست؛ از host:port یا [IPv6]:port استفاده کن.' : 'این Endpoint از قبل ذخیره شده است.');
+        showNotification(result.added ? 'Endpoint ذخیره شد.' : 'Endpoint جدیدی اضافه نشد.', result.added ? 'success' : 'info');
+      };
+      getById('import_saved_endpoints').onclick = () => {
+        const lines = getById('saved_endpoint_bulk').value.split(/[\\n,;]+/).map(x => x.trim()).filter(Boolean);
+        if (!lines.length) { showNotification('فهرست IPها را وارد کن.','error'); return; }
+        const result = addAwgEndpoints(lines);
+        getById('saved_endpoint_bulk').value = '';
+        getById('saved_endpoint_status').textContent = result.added + ' مورد اضافه شد؛ ' + result.rejected + ' مورد نامعتبر؛ مجموع ذخیره‌شده: ' + result.total + '.';
+        showNotification(result.added + ' Endpoint اضافه شد.', result.rejected ? 'info' : 'success');
+      };
+      getById('clear_saved_endpoints').onclick = () => {
+        if (!readSavedAwgEndpoints().length) { showNotification('فهرست ذخیره‌شده خالی است.','info'); return; }
+        writeSavedAwgEndpoints([]);
+        fetchEndpointIPs();
+        getById('saved_endpoint_status').textContent = 'IPهای اختصاصی ذخیره‌شده پاک شدند؛ فهرست عمومی باقی ماند.';
+      };
+
       getById('enableAmnezia15').addEventListener('change', toggleAmnezia15);
       getById('enableAmnezia20').addEventListener('change', toggleAmnezia20);
       getById('enableAmnezia3').addEventListener('change', toggleAmnezia3);
