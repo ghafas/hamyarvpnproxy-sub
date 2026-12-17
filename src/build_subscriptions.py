@@ -967,6 +967,8 @@ LANTERN_WORKER_URL = "https://lantern.darkpx.workers.dev/sub"
 RADIKAL_VERIFIED_URL = "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt"
 RADIKAL_TOP100_URL = "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt"
 MORPHEUS_LITE_URL = "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/lite.txt"
+MORPHEUS_BEST_URL = "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best.txt"
+AU1RXX_V2RAY_URL = "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/v2ray-base64.txt"
 NEXUS_LIGHT_URL = "https://raw.githubusercontent.com/ninjastrikers/nexus-nodes/main/configs/light.txt"
 
 
@@ -1182,6 +1184,8 @@ def main() -> None:
         ("GitHub-Radikal-Verified", RADIKAL_VERIFIED_URL),
         ("GitHub-Radikal-Top100", RADIKAL_TOP100_URL),
         ("GitHub-Morpheus-Lite", MORPHEUS_LITE_URL),
+        ("GitHub-Morpheus-Best", MORPHEUS_BEST_URL),
+        ("GitHub-Au1rxx", AU1RXX_V2RAY_URL),
         ("GitHub-Nexus-Light", NEXUS_LIGHT_URL),
     ):
         try:
@@ -1223,7 +1227,8 @@ def main() -> None:
     seen: dict[str, set[str]] = defaultdict(set)
     duplicates_removed: dict[str, int] = defaultdict(int)
     source_order = (*CHANNELS, "GitHub-Radikal-Top100", "GitHub-Radikal-Verified",
-                    "GitHub-Morpheus-Lite", "GitHub-Nexus-Light", "OpenProxyList",
+                    "GitHub-Morpheus-Lite", "GitHub-Morpheus-Best", "GitHub-Au1rxx",
+                    "GitHub-Nexus-Light", "OpenProxyList",
                     "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit",
                     "NiREvilSSTime", "SubCheckerCreator", "ShadowsBack",
                     "LanternWorker", "PreviousPublished")
@@ -1475,7 +1480,7 @@ def main() -> None:
     # Structural collection health; live verification is reported separately.
     build_health = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "sources": [*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "SubCheckerCreator", "ShadowsBack", "PreviousPublished"],
+        "sources": [*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "SubCheckerCreator", "ShadowsBack", "GitHub-Radikal-Verified", "GitHub-Radikal-Top100", "GitHub-Morpheus-Lite", "GitHub-Morpheus-Best", "GitHub-Au1rxx", "GitHub-Nexus-Light", "PreviousPublished"],
         "protocol_counts": {p: len(found.get(p, [])) for p in SCHEMES},
         "total_unique_structurally_valid": sum(len(found.get(p, [])) for p in SCHEMES),
         "duplicates_removed": {p: duplicates_removed.get(p, 0) for p in SCHEMES},
@@ -1528,7 +1533,7 @@ def main() -> None:
 <a href="tested.txt">Real-transfer-tested · Base64 (populated after speed-test job)</a>
 <a href="tested-plain.txt">Real-transfer-tested · Plain text</a>
 <ul>{links}</ul>
-<p>Sources: <a href="https://t.me/SOSkeyNET">@SOSkeyNET</a> · <a href="https://t.me/meliproxyy">@meliproxyy</a> · <a href="https://t.me/persianvpnhub">@persianvpnhub</a> · <a href="https://t.me/oneclickvpnkeys">@oneclickvpnkeys</a> · <a href="https://t.me/VPNBaz">@VPNBaz</a> · <a href="https://t.me/surfboardv2ray">@surfboardv2ray</a> · <a href="https://raw.githubusercontent.com/patterniha/Free-Configs/main/configs.txt">Patterniha</a> · <a href="https://raw.githubusercontent.com/Maskkost93/kizyak-vpn-4.0/refs/heads/main/kizyakbeta8.txt">Kizyak</a> · <a href="https://raw.githubusercontent.com/wuqb2i4f/xray-config-toolkit/main/output/base64/mix-uri">Xray Config Toolkit</a> · <a href="https://raw.githubusercontent.com/NiREvil/vless/main/sub/SSTime">NiREvil SSTime</a> · <a href="https://raw.githubusercontent.com/hamedp-71/Sub_Checker_Creator/refs/heads/main/final.txt">Sub Checker Creator</a> · <a href="https://shadows-back.pages.dev/">Shadows Back</a></p>
+<p>Sources: <a href="https://t.me/SOSkeyNET">@SOSkeyNET</a> · <a href="https://t.me/meliproxyy">@meliproxyy</a> · <a href="https://t.me/persianvpnhub">@persianvpnhub</a> · <a href="https://t.me/oneclickvpnkeys">@oneclickvpnkeys</a> · <a href="https://t.me/VPNBaz">@VPNBaz</a> · <a href="https://t.me/surfboardv2ray">@surfboardv2ray</a> · <a href="https://raw.githubusercontent.com/patterniha/Free-Configs/main/configs.txt">Patterniha</a> · <a href="https://raw.githubusercontent.com/Maskkost93/kizyak-vpn-4.0/refs/heads/main/kizyakbeta8.txt">Kizyak</a> · <a href="https://raw.githubusercontent.com/wuqb2i4f/xray-config-toolkit/main/output/base64/mix-uri">Xray Config Toolkit</a> · <a href="https://raw.githubusercontent.com/NiREvil/vless/main/sub/SSTime">NiREvil SSTime</a> · <a href="https://raw.githubusercontent.com/hamedp-71/Sub_Checker_Creator/refs/heads/main/final.txt">Sub Checker Creator</a> · <a href="https://shadows-back.pages.dev/">Shadows Back</a> · <a href="https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best.txt">Morpheus Best</a> · <a href="https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/v2ray-base64.txt">Au1rxx</a></p>
 </html>""", encoding="utf-8")
     counts = ", ".join(f"{p}={len(found.get(p, []))}" for p in SCHEMES)
     skipped = ", ".join(f"{p}={n}" for p, n in sorted(clash_skipped.items()) if n)
