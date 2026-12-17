@@ -1131,9 +1131,26 @@ def main() -> None:
     (OUTPUT_DIR / "clash-iran-rules.yaml").write_text(yaml.safe_dump(iran_clash_rules, allow_unicode=True, sort_keys=False), encoding="utf-8")
     # Collect each source independently. A busy first channel must not consume
     # the global protocol quota before the remaining channels are scanned.
+    custom_cfg_path = Path("data/custom_sources.json")
+    custom_cfg = {"channels": [], "feeds": []}
+    if custom_cfg_path.exists():
+        try:
+            loaded_cfg = json.loads(custom_cfg_path.read_text(encoding="utf-8"))
+            if isinstance(loaded_cfg, dict):
+                custom_cfg.update(loaded_cfg)
+        except (ValueError, OSError) as exc:
+            print(f"Custom source config could not be read; using built-in sources only: {exc}")
+    custom_channels = [str(x).strip() for x in custom_cfg.get("channels", []) if str(x).strip()]
+    custom_feeds = [
+        item for item in custom_cfg.get("feeds", [])
+        if isinstance(item, dict) and item.get("name") and item.get("url")
+    ]
+    active_channels = tuple(dict.fromkeys((*CHANNELS, *custom_channels)))
+    custom_feed_names = [str(item["name"]) for item in custom_feeds]
+
     per_channel: dict[str, dict[str, list[str]]] = {}
     pages = 0
-    for channel in CHANNELS:
+    for channel in active_channels:
         channel_found: dict[str, list[str]] = defaultdict(list)
         channel_seen: dict[str, set[str]] = defaultdict(set)
         before = None
@@ -1187,6 +1204,7 @@ def main() -> None:
         ("GitHub-Morpheus-Best", MORPHEUS_BEST_URL),
         ("GitHub-Au1rxx", AU1RXX_V2RAY_URL),
         ("GitHub-Nexus-Light", NEXUS_LIGHT_URL),
+        *((str(item["name"]), str(item["url"])) for item in custom_feeds),
     ):
         try:
             external_items = fetch_external_feed(session, source_url)
@@ -1226,12 +1244,12 @@ def main() -> None:
     found: dict[str, list[str]] = defaultdict(list)
     seen: dict[str, set[str]] = defaultdict(set)
     duplicates_removed: dict[str, int] = defaultdict(int)
-    source_order = (*CHANNELS, "GitHub-Radikal-Top100", "GitHub-Radikal-Verified",
+    source_order = (*active_channels, "GitHub-Radikal-Top100", "GitHub-Radikal-Verified",
                     "GitHub-Morpheus-Lite", "GitHub-Morpheus-Best", "GitHub-Au1rxx",
                     "GitHub-Nexus-Light", "OpenProxyList",
                     "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit",
                     "NiREvilSSTime", "SubCheckerCreator", "ShadowsBack",
-                    "LanternWorker", "PreviousPublished")
+                    "LanternWorker", *custom_feed_names, "PreviousPublished")
     for protocol in SCHEMES:
         source_lists = [per_channel[channel].get(protocol, []) for channel in source_order]
         max_source_count = max((len(items) for items in source_lists), default=0)
@@ -1480,7 +1498,7 @@ def main() -> None:
     # Structural collection health; live verification is reported separately.
     build_health = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "sources": [*CHANNELS, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "SubCheckerCreator", "ShadowsBack", "GitHub-Radikal-Verified", "GitHub-Radikal-Top100", "GitHub-Morpheus-Lite", "GitHub-Morpheus-Best", "GitHub-Au1rxx", "GitHub-Nexus-Light", "PreviousPublished"],
+        "sources": [*active_channels, "OpenProxyList", "Shadowmere", "Patterniha", "Kizyak", "XrayConfigToolkit", "NiREvilSSTime", "SubCheckerCreator", "ShadowsBack", "GitHub-Radikal-Verified", "GitHub-Radikal-Top100", "GitHub-Morpheus-Lite", "GitHub-Morpheus-Best", "GitHub-Au1rxx", "GitHub-Nexus-Light", *custom_feed_names, "PreviousPublished"],
         "protocol_counts": {p: len(found.get(p, [])) for p in SCHEMES},
         "total_unique_structurally_valid": sum(len(found.get(p, [])) for p in SCHEMES),
         "duplicates_removed": {p: duplicates_removed.get(p, 0) for p in SCHEMES},
