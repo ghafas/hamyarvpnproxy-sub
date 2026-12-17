@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>مدیریت منابع | همیار</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#142238;--line:#2b405c;--text:#e7eef8;--muted:#a8b7ca;--accent:#38bdf8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#183653,transparent 45%),var(--bg);color:var(--text);font:15px/1.9 Vazirmatn,Tahoma,sans-serif}
+main{width:min(100% - 24px,850px);margin:30px auto}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;margin:14px 0;box-shadow:0 12px 35px #02081744}
+h1{font-size:25px;margin:0 0 4px}h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px;margin:0}
+label{display:block;margin:12px 0 5px;font-weight:600;font-size:13px}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0e1929;color:var(--text);font:inherit}
+button,.back{display:inline-block;border:0;border-radius:10px;padding:11px 17px;background:#087ca8;color:white;font:700 14px Vazirmatn;cursor:pointer;text-decoration:none;margin-top:14px}
+button:hover,.back:hover{background:#0c91c2}.note{border-right:3px solid #38bdf8;padding:8px 12px;background:#0e1b2b;border-radius:8px;color:#c4d8ea;font-size:13px}
+.list{display:grid;gap:8px}.item{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#0e1b2b;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;overflow-wrap:anywhere}.tag{font-size:11px;color:#a5e5ff;background:#12354a;border-radius:20px;padding:2px 8px;white-space:nowrap}
+footer{color:var(--muted);font-size:12px;text-align:center;margin:20px}
+@media(max-width:520px){.card{padding:16px}h1{font-size:21px}.item{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body><main>
+<section class="card">
+<h1>مدیریت منابع همیار</h1>
+<p class="muted">افزودن یا حذف کانال تلگرام و لینک اشتراک بدون ویرایش کد برنامه.</p>
+<p class="note">برای جلوگیری از دسترسی ناامن به مخزن، ثبت نهایی از طریق حساب GitHub انجام می‌شود. پس از ارسال درخواست، همیار منبع را به فهرست خود اضافه یا از آن حذف می‌کند و بازسازی اشتراک‌ها را آغاز می‌کند. فقط مالک و همکاران مخزن مجاز به ثبت تغییر هستند.</p>
+<a class="back" href="../">بازگشت به داشبورد همیار</a>
+</section>
+<section class="card">
+<h2>ثبت یا حذف منبع</h2>
+<form id="source-form">
+<label for="action">عملیات</label><select id="action"><option value="add">افزودن منبع</option><option value="remove">حذف منبع</option></select>
+<label for="kind">نوع منبع</label><select id="kind"><option value="channel">کانال تلگرام</option><option value="feed">لینک ساب / فایل اشتراک</option></select>
+<label for="name">نام نمایشی منبع</label><input id="name" maxlength="60" placeholder="مثلاً MyNewSource" required>
+<label id="value-label" for="value">نام کانال یا آدرس ساب</label><input id="value" placeholder="@ChannelName یا https://..." required>
+<p class="muted" id="hint">برای کانال، نام کاربری بدون @ هم قابل قبول است.</p>
+<button type="submit">ادامه در GitHub برای ثبت</button>
+</form>
+</section>
+<section class="card">
+<h2>منابعی که خودت اضافه کرده‌ای</h2><div id="source-list" class="list"><p class="muted">در حال دریافت فهرست منابع…</p></div>
+</section>
+<footer>همیار VPN Proxy · مدیریت منابع سفارشی</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function updateHint(){
+ const ch=$('kind').value==='channel';
+ $('value-label').textContent=ch?'نام کاربری کانال تلگرام':'آدرس کامل HTTPS ساب';
+ $('value').placeholder=ch?'مثلاً NewProxyChannel':'https://example.com/sub.txt';
+ $('hint').textContent=ch?'نام کانال را بدون @ وارد کن.':'فقط لینک HTTPS عمومی و بدون نام کاربری/رمز پذیرفته می‌شود.';
+}
+$('kind').addEventListener('change',updateHint);
+fetch('../custom_sources.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
+ const rows=[...(data.channels||[]).map(x=>({type:'کانال تلگرام',name:'@'+x})),...(data.feeds||[]).map(x=>({type:'لینک ساب',name:x.name+' — '+x.url}))];
+ $('source-list').innerHTML=rows.length?rows.map(x=>'<div class="item"><span>'+escapeHtml(x.name)+'</span><span class="tag">'+x.type+'</span></div>').join(''):'<p class="muted">هنوز منبع سفارشی ثبت نشده است.</p>';
+}).catch(()=>$('source-list').innerHTML='<p class="muted">فهرست منابع فعلاً در دسترس نیست.</p>');
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('source-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ const action=$('action').value,kind=$('kind').value,name=$('name').value.trim(),value=$('value').value.trim();
+ if(!name||!value){alert('نام و مقدار منبع را وارد کن.');return;}
+ if(kind==='channel'&&!/^[A-Za-z0-9_]{5,32}$/.test(value.replace(/^@/,''))){alert('نام کاربری کانال معتبر نیست.');return;}
+ if(kind==='feed'){try{const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password)throw 0;}catch(_){alert('لینک باید HTTPS معتبر و بدون اطلاعات ورود باشد.');return;}}
+ const body=['ACTION: '+action,'TYPE: '+kind,'NAME: '+name,'VALUE: '+value,'','این درخواست از پنل مدیریت منابع همیار ارسال شده است.'].join('\n');
+ const title='[Hamyar Source Manager] '+(action==='add'?'Add ':'Remove ')+name;
+ const url='https://github.com/ghafas/hamyarvpnproxy-sub/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(body);
+ location.href=url;
+});
+</script></body></html>
