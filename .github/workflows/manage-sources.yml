@@ -1,0 +1,38 @@
+name: Manage custom proxy sources
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  actions: write
+  issues: write
+
+jobs:
+  update-sources:
+    if: startsWith(github.event.issue.title, '[Hamyar Source Manager]') && (github.event.issue.author_association == 'OWNER' || github.event.issue.author_association == 'MEMBER' || github.event.issue.author_association == 'COLLABORATOR')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate and update source registry
+        env:
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+        run: python src/manage_custom_sources.py
+      - name: Commit source registry
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/custom_sources.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Manage custom proxy sources"
+          git push
+      - name: Trigger subscription rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run update.yml --ref main
+      - name: Close request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue close "${{ github.event.issue.number }}" --comment "درخواست منبع با موفقیت ثبت شد. بازسازی خروجی‌های همیار آغاز شد."
