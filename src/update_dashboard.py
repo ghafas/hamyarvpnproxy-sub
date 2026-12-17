@@ -278,7 +278,7 @@ html[data-theme="light"] .theme-select{{background:#fff}}
 <main>
 <header>
  <div class="brand"><div class="logo">H</div><div><h1>همیار وی‌پی‌ان پروکسی</h1><p class="subtitle">اشتراک‌های عمومی، آمار جمع‌آوری و سنجش کیفیت کانفیگ‌ها</p></div></div>
- <div class="header-actions"><button type="button" id="qr-scan-open" class="qr-share" style="position:static">اسکن QR</button><label class="section-note" for="theme-choice">قالب</label><select id="theme-choice" class="theme-select" aria-label="انتخاب قالب"><option value="dark">تاریک</option><option value="light">روشن</option><option value="system">مطابق دستگاه</option></select><span class="status">● داشبورد آمار واقعی</span></div>
+ <div class="header-actions"><a href="sources-manager/" class="status" style="text-decoration:none">⚙ مدیریت منابع</a><button type="button" id="qr-scan-open" class="qr-share" style="position:static">اسکن QR</button><label class="section-note" for="theme-choice">قالب</label><select id="theme-choice" class="theme-select" aria-label="انتخاب قالب"><option value="dark">تاریک</option><option value="light">روشن</option><option value="system">مطابق دستگاه</option></select><span class="status">● داشبورد آمار واقعی</span></div>
 </header>
 
 <section class="stats" aria-label="آمار کلی">
