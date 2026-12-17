@@ -1718,11 +1718,17 @@
             console.error('All IP fetch attempts failed.', fallbackErr);
           }
 
-          getById('endpoint_list_box').innerHTML = `
-            <div style="padding: 1rem; text-align: center; color: var(--danger); font-size: 0.8rem; font-weight: bold;">
-                ${currentLang === 'fa' ? 'صفحه رو بروزرسانی کنید، آی‌پی یافت نشد' : 'IP not found, please refresh the page'}
-            </div>
-        `;
+          if (readSavedAwgEndpoints().length) {
+            populateIPBox([]);
+            const status = getById('saved_endpoint_status');
+            if (status) status.textContent = 'منبع عمومی در دسترس نیست؛ IPهای ذخیره‌شده همچنان قابل استفاده‌اند.';
+          } else {
+            getById('endpoint_list_box').innerHTML = `
+              <div style="padding: 1rem; text-align: center; color: var(--danger); font-size: 0.8rem; font-weight: bold;">
+                  ${currentLang === 'fa' ? 'صفحه رو بروزرسانی کنید، آی‌پی یافت نشد' : 'IP not found, please refresh the page'}
+              </div>
+            `;
+          }
           showNotification(
             currentLang === 'fa'
               ? 'صفحه رو بروزرسانی کنید، آی‌پی یافت نشد'
@@ -2503,7 +2509,7 @@
         showNotification(result.added ? 'Endpoint ذخیره شد.' : 'Endpoint جدیدی اضافه نشد.', result.added ? 'success' : 'info');
       };
       getById('import_saved_endpoints').onclick = () => {
-        const lines = getById('saved_endpoint_bulk').value.split(/[\\n,;]+/).map(x => x.trim()).filter(Boolean);
+        const lines = getById('saved_endpoint_bulk').value.split(/[\n,;]+/).map(x => x.trim()).filter(Boolean);
         if (!lines.length) { showNotification('فهرست IPها را وارد کن.','error'); return; }
         const result = addAwgEndpoints(lines);
         getById('saved_endpoint_bulk').value = '';
