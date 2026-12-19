@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+import hashlib
 import os
 import shutil
 import socket
@@ -16,7 +17,7 @@ from urllib.parse import urlsplit
 
 import requests
 
-from build_subscriptions import SCHEMES, decode_b64, protocol_of, uri_to_singbox
+from build_subscriptions import SCHEMES, connection_fingerprint, decode_b64, protocol_of, uri_to_singbox
 
 PUBLIC = Path("public")
 SING_BOX = os.environ.get("SING_BOX_BIN", "sing-box")
@@ -191,6 +192,63 @@ def write_feed(name: str, items: list[str]) -> None:
     (PUBLIC / f"{name}-plain.txt").write_text(raw.decode("utf-8"), encoding="utf-8")
 
 
+def load_previous_history() -> dict:
+    """Load the last published history snapshot; tolerate first-run and transient failures."""
+    url = "https://ghafas.github.io/hamyarvpnproxy-sub/speed-history.json"
+    try:
+        response = requests.get(url, timeout=(5, 12), headers={"Cache-Control": "no-cache"})
+        if response.ok:
+            value = response.json()
+            if isinstance(value, dict) and isinstance(value.get("snapshots"), list):
+                return value
+    except (requests.RequestException, ValueError):
+        pass
+    local = PUBLIC / "speed-history.json"
+    if local.exists():
+        try:
+            value = json.loads(local.read_text(encoding="utf-8"))
+            if isinstance(value, dict) and isinstance(value.get("snapshots"), list):
+                return value
+        except (OSError, ValueError):
+            pass
+    return {"snapshots": []}
+
+
+def write_speed_ranked_profile(results: list[dict]) -> int:
+    """Shortlist by measured download score; Sing-box urltest still chooses by latency."""
+    source = PUBLIC / "singbox.json"
+    if not source.exists() or not results:
+        return 0
+    try:
+        config = json.loads(source.read_text(encoding="utf-8"))
+        outbound_by_fingerprint = {}
+        for outbound in config.get("outbounds", []):
+            if outbound.get("type") in {"direct", "urltest", "selector"}:
+                continue
+            node = dict(outbound)
+            tag = node.pop("tag", None)
+            if tag:
+                fingerprint = json.dumps(node, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+                outbound_by_fingerprint[fingerprint] = tag
+        tags = []
+        for result in results:
+            tag = outbound_by_fingerprint.get(connection_fingerprint(result["uri"]))
+            if tag and tag not in tags:
+                tags.append(tag)
+            if len(tags) >= 10:
+                break
+        auto = next((item for item in config.get("outbounds", []) if item.get("tag") == "auto" and item.get("type") == "urltest"), None)
+        if not tags or auto is None:
+            return 0
+        auto["outbounds"] = tags
+        (PUBLIC / "singbox-speed-ranked.json").write_text(
+            json.dumps(config, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        )
+        return len(tags)
+    except (OSError, ValueError, TypeError, KeyError):
+        return 0
+
+
 def main() -> None:
     if not shutil.which(SING_BOX):
         raise SystemExit(f"sing-box binary not found: {SING_BOX}")
@@ -241,6 +299,43 @@ def main() -> None:
         "results": results,
     }
     (PUBLIC / "speedtest.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    history = load_previous_history()
+    snapshots = history.get("snapshots", [])
+    current_snapshot = {
+        "tested_at": report["tested_at"],
+        "tested_count": tested_count,
+        "passed_count": len(results),
+        "top": [
+            {
+                "id": hashlib.sha256(item["uri"].encode("utf-8")).hexdigest()[:16],
+                "protocol": item["protocol"],
+                "median_mbps": item["median_mbps"],
+                "stability_ratio": item["stability_ratio"],
+                "score": item["score"],
+            }
+            for item in results[:100]
+        ],
+    }
+    if not snapshots or snapshots[-1].get("tested_at") != current_snapshot["tested_at"]:
+        snapshots.append(current_snapshot)
+    history = {
+        "generated_at": report["tested_at"],
+        "retention": "latest 56 scheduled snapshots (approximately 7 days at a 3-hour interval)",
+        "identity": "SHA-256 prefix of the exact public share URI; remarks or formatting changes may create a new history identity",
+        "snapshots": snapshots[-56:],
+    }
+    (PUBLIC / "speed-history.json").write_text(
+        json.dumps(history, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+    )
+
+    ranked_nodes = write_speed_ranked_profile(results)
+    report["speed_ranked_nodes"] = ranked_nodes
+    report["speed_ranked_profile"] = (
+        "singbox-speed-ranked.json: runtime urltest chooses by latency among up to 10 nodes shortlisted by measured download score"
+        if ranked_nodes else None
+    )
+    report["history_snapshots"] = len(history["snapshots"])
+    (PUBLIC / "speedtest.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
     print(f"Finished real download tests: {len(results)}/{tested_count} passed.", flush=True)
 
 
