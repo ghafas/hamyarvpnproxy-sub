@@ -242,7 +242,7 @@ def write_speed_ranked_profile(results: list[dict]) -> int:
             return 0
         auto["outbounds"] = tags
         (PUBLIC / "singbox-speed-ranked.json").write_text(
-            json.dumps(config, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+            json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
         return len(tags)
     except (OSError, ValueError, TypeError, KeyError):
@@ -325,7 +325,7 @@ def main() -> None:
         "snapshots": snapshots[-56:],
     }
     (PUBLIC / "speed-history.json").write_text(
-        json.dumps(history, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(history, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
 
     ranked_nodes = write_speed_ranked_profile(results)
@@ -335,7 +335,7 @@ def main() -> None:
         if ranked_nodes else None
     )
     report["history_snapshots"] = len(history["snapshots"])
-    (PUBLIC / "speedtest.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    (PUBLIC / "speedtest.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Finished real download tests: {len(results)}/{tested_count} passed.", flush=True)
 
 
