@@ -66,6 +66,9 @@ def main() -> None:
     health = load_json("health.json")
     connectivity = load_json("tested.json")
     speed = load_json("speedtest.json")
+    history = load_json("speed-history.json")
+    history_count = len(history.get("snapshots", []))
+    ranked_nodes = int(speed.get("speed_ranked_nodes", 0))
     protocol_counts = health.get("protocol_counts", {})
     conn_counts = connectivity.get("protocol_counts", {})
     speed_counts = speed.get("protocol_counts", {})
@@ -113,9 +116,10 @@ def main() -> None:
         for p in clash_protocols
     )
     singbox_protocols = ("vless", "vmess", "trojan", "ss", "hysteria", "hysteria2", "tuic", "socks")
-    singbox_links = link("singbox.json", "پروفایل کامل Sing-box", hint="پیکربندی کامل با انتخاب‌گر خودکار") + link(
-        "singbox-no-ss.json", "Sing-box بدون Shadowsocks", hint="نسخه جایگزین"
-    ) + "".join(
+    singbox_links = link("singbox.json", "پروفایل کامل Sing-box", hint="پیکربندی کامل با انتخاب‌گر خودکار")
+    if ranked_nodes:
+        singbox_links += link("singbox-speed-ranked.json", "Sing-box با فهرست منتخب سرعت", ranked_nodes, "فهرست محدودشده با تست دانلود؛ انتخاب نهایی بر اساس تأخیر")
+    singbox_links += link("singbox-no-ss.json", "Sing-box بدون Shadowsocks", hint="نسخه جایگزین") + "".join(
         link(f"singbox-{p}.json", PROTOCOL_LABELS[p], hint="پروفایل اختصاصی پروتکل")
         for p in singbox_protocols
     )
@@ -201,6 +205,7 @@ def main() -> None:
         link("speedtest.txt", "تست سرعت · Base64", speed_total),
         link("speedtest-plain.txt", "تست سرعت · متن ساده"),
         link("speedtest.json", "گزارش جزئیات سرعت"),
+        link("speed-history.json", f"تاریخچه کیفیت · {history_count} نوبت"),
         link("fast.txt", "سریع‌تر از ۵ مگابیت", fast_total),
         link("top10.txt", "۱۰ کانفیگ برتر"),
         link("top25.txt", "۲۵ کانفیگ برتر"),
