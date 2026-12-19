@@ -167,7 +167,7 @@ def main() -> None:
     android_apps = "".join([
         app_card("v2rayNG", "گزینه مناسب برای ساب Xray شامل VLESS، VMess، Trojan و Shadowsocks.", "https://github.com/2dust/v2rayNG", "https://github.com/2dust/v2rayNG/releases"),
         app_card("Hiddify", "کلاینت ساده و چندسکویی؛ از فرمت‌های V2Ray، Clash و Sing-box پشتیبانی می‌کند.", "https://github.com/hiddify/hiddify-app", "https://github.com/hiddify/hiddify-app/releases"),
-        app_card("NekoBox for Android", "کلاینت پیشرفته مبتنی بر Sing-box برای کاربران حرفه‌ای.", "https://github.com/MatsuriDayo/NekoBoxForAndroid", "https://github.com/MatsuriDayo/NekoBoxForAndroid/releases"),
+        app_card("ArasClient", "کلاینت اندرویدی مبتنی بر Xray با امکانات پیشرفته مدیریت و آزمایش اتصال؛ سازگاری هر پروتکل را جداگانه بررسی کنید.", "https://github.com/ArasTey/ArasClient", "https://github.com/ArasTey/ArasClient/releases"),
         app_card("sing-box for Android", "کلاینت رسمی Sing-box؛ مناسب فایل JSON همیار.", "https://github.com/SagerNet/sing-box-for-android", "https://github.com/SagerNet/sing-box/releases"),
         app_card("Clash Meta for Android", "برای دریافت فایل clash.yaml و پروفایل‌های Mihomo.", "https://github.com/MetaCubeX/ClashMetaForAndroid", "https://github.com/MetaCubeX/ClashMetaForAndroid/releases"),
         app_card("FlClash", "کلاینت چندسکویی مبتنی بر Mihomo با رابط کاربری ساده.", "https://github.com/chen08209/FlClash", "https://github.com/chen08209/FlClash/releases"),
