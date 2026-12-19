@@ -256,6 +256,22 @@ table{{width:100%;border-collapse:collapse;min-width:500px}}th,td{{padding:10px 
 footer{{margin-top:30px;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:18px;color:var(--muted);font-size:12px}}
 .times{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}}.time{{background:#111c2d;border:1px solid var(--line);padding:10px 12px;border-radius:10px;overflow-wrap:anywhere}}.time b{{display:block;color:#c5d5e8;font-size:12px}}.time span{{font-size:11px;color:var(--muted);direction:ltr;display:block;text-align:right}}
 .app-groups{{display:grid;grid-template-columns:1fr;gap:14px}}.app-group{{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:15px}}.app-group h3{{margin:0 0 4px;font-size:16px}}.app-note{{color:var(--muted);font-size:12px;margin:0 0 12px}}.app-grid{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}.app-card{{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}}.app-card-heading{{display:flex;align-items:center;gap:10px;min-height:44px}}.app-icon{{width:42px;height:42px;flex:0 0 42px;object-fit:contain;border-radius:11px;background:var(--panel2);border:1px solid var(--line);padding:3px}}.app-card b{{display:block;color:var(--text);font-size:14px}}.app-card p{{margin:4px 0 10px;color:var(--muted);font-size:12px;line-height:1.7}}.app-actions{{display:flex;flex-wrap:wrap;gap:8px}}.app-actions a{{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:11px;background:var(--panel2)}}@media(max-width:520px){{.app-grid{{grid-template-columns:1fr}}}}
+
+.main-nav{{position:sticky;top:8px;z-index:50;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:14px 0 4px;padding:8px;background:#101d30dd;backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:15px;box-shadow:0 8px 24px #02081733}}
+.main-nav::-webkit-scrollbar{{display:none}}
+.main-nav a{{flex:1 0 auto;text-align:center;padding:8px 16px;border-radius:10px;color:var(--muted);font-size:13px;font-weight:700;transition:background .18s,color .18s}}
+.main-nav a:hover,.main-nav a.active{{background:linear-gradient(120deg,#0e7490,#1d4ed8);color:#fff}}
+.page-section{{scroll-margin-top:86px;margin-top:22px;padding:18px;background:linear-gradient(145deg,#122137aa,#0e1929aa);border:1px solid #263a52;border-radius:22px;box-shadow:0 12px 30px #02081720}}
+.page-section>.section:first-child{{margin-top:8px}}
+.page-section>.section{{margin-top:22px}}
+.page-section>.section:first-of-type{{margin-top:8px}}
+.page-section>.section-head{{margin-bottom:14px}}
+#home .stats{{margin-top:8px}}
+@media(max-width:720px){{.main-nav{{top:5px;margin:9px 0 2px;padding:6px;gap:4px}}.main-nav a{{padding:8px 13px;font-size:12px}}.page-section{{padding:12px;border-radius:17px;margin-top:14px;scroll-margin-top:68px}}}}
+@media(prefers-color-scheme:light){{html[data-theme="system"] .main-nav{{background:#ffffffdd}}html[data-theme="system"] .page-section{{background:linear-gradient(145deg,#ffffff,#f5f8fc);border-color:var(--line)}}}}
+html[data-theme="light"] .main-nav{{background:#ffffffdd}}
+html[data-theme="light"] .page-section{{background:linear-gradient(145deg,#ffffff,#f5f8fc);border-color:var(--line)}}
+
 :root{{color-scheme:dark}}
 html[data-theme="light"]{{color-scheme:light;--bg:#f3f6fb;--panel:#ffffff;--panel2:#eaf0f8;--muted:#58677c;--line:#d6deea;--link:#075985;--text:#172235;--accent:#0284c7}}
 html[data-theme="light"] body{{background:radial-gradient(ellipse at 85% -15%,#dcecf8 0,transparent 42%),var(--bg)}}
@@ -282,6 +298,12 @@ html[data-theme="light"] .theme-select{{background:#fff}}
  <div class="header-actions"><a href="sources-manager/" class="status" style="text-decoration:none">⚙ مدیریت منابع</a><button type="button" id="qr-scan-open" class="qr-share" style="position:static">اسکن QR</button><label class="section-note" for="theme-choice">قالب</label><select id="theme-choice" class="theme-select" aria-label="انتخاب قالب"><option value="dark">تاریک</option><option value="light">روشن</option><option value="system">مطابق دستگاه</option></select><span class="status">● داشبورد آمار واقعی</span></div>
 </header>
 
+<nav class="main-nav" aria-label="بخش‌های سایت">
+ <a href="#home">خانه</a><a href="#subscriptions">اشتراک‌ها</a><a href="#countries">کشورها</a><a href="#tools">ابزارها</a>
+</nav>
+
+<div class="page-section" id="home">
+ <div class="section-head"><h2>نمای کلی همیار</h2><span class="section-note">وضعیت و آمار آخرین گزارش‌ها</span></div>
 <section class="stats" aria-label="آمار کلی">
  <div class="stat"><span class="stat-label">کانفیگ‌های جمع‌آوری‌شده</span><span class="stat-value">{total:,}</span></div>
  <div class="stat"><span class="stat-label">اتصال موفق</span><span class="stat-value">{conn_total:,}</span></div>
@@ -289,6 +311,9 @@ html[data-theme="light"] .theme-select{{background:#fff}}
  <div class="stat"><span class="stat-label">سرعت بالاتر از ۵ Mbps</span><span class="stat-value">{fast_total:,}</span></div>
 </section>
 
+</div>
+
+<div class="page-section" id="subscriptions">
 <section class="section">
  <div class="section-head"><h2>لینک‌های جداگانه کلاینت‌ها</h2><span class="section-note">هر کلاینت در بخش مستقل؛ ساب‌های اصلی بدون فیلتر تست</span></div>
  {client_sections}
@@ -299,6 +324,9 @@ html[data-theme="light"] .theme-select{{background:#fff}}
  <div class="grid">{generic_links}</div>
 </section>
 
+</div>
+
+<div class="page-section" id="countries">
 <section class="section" id="country-search">
  <div class="section-head"><h2>جستجوی کانفیگ بر اساس کشور</h2><span class="section-note">بر اساس پرچم کشور درج‌شده در نام کانفیگ‌ها</span></div>
  <div class="country-panel">
@@ -311,6 +339,9 @@ html[data-theme="light"] .theme-select{{background:#fff}}
  </div>
 </section>
 
+</div>
+
+<div class="page-section" id="tools">
 <section class="section">
  <div class="section-head"><h2>خروجی‌های تست</h2><span class="section-note">نتایج مستقل از ساب اصلی</span></div>
  <div class="grid">{test_links}</div>
@@ -340,6 +371,8 @@ html[data-theme="light"] .theme-select{{background:#fff}}
  {app_sections}
 </section>
 
+</div>
+
 <footer>
  <div>زمان به‌روزرسانی گزارش‌ها</div>
  <div class="times">
@@ -353,6 +386,23 @@ html[data-theme="light"] .theme-select{{background:#fff}}
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
+(function(){{
+  const links = Array.from(document.querySelectorAll(".main-nav a"));
+  const sections = links.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  if ("IntersectionObserver" in window) {{
+    const observer = new IntersectionObserver(entries => {{
+      entries.forEach(entry => {{
+        if (!entry.isIntersecting) return;
+        links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
+      }});
+    }}, {{rootMargin:"-25% 0px -60% 0px",threshold:0}});
+    sections.forEach(section => observer.observe(section));
+  }}
+  links.forEach(a => a.addEventListener("click", () => {{
+    links.forEach(item => item.classList.toggle("active", item === a));
+  }}));
+  if (links[0]) links[0].classList.add("active");
+}})();
 (function(){{
   const select = document.getElementById("country-choice");
   const download = document.getElementById("country-download");
