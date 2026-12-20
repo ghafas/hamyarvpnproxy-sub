@@ -58,6 +58,8 @@ jobs:
           SPEED_MIN_BYTES: "1200000"
       - name: Build dashboard from actual reports
         run: python src/update_dashboard.py
+      - name: Build Hamyar WARP, WireGuard and MASQUE subscriptions
+        run: python src/build_warp_subscriptions.py
       - name: Include unified MASQUE generator in Pages artifact
         run: |
           mkdir -p public/masque-generator
