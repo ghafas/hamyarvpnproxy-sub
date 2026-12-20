@@ -42,6 +42,27 @@ Base URL: https://ghafas.github.io/hamyarvpnproxy-sub/
 - [WireGuard](https://ghafas.github.io/hamyarvpnproxy-sub/wireguard.txt)
 - [SOCKS](https://ghafas.github.io/hamyarvpnproxy-sub/socks.txt)
 
+## Hamyar WARP, WireGuard and MASQUE subscriptions
+
+Dedicated feed page: https://ghafas.github.io/hamyarvpnproxy-sub/warp/
+
+These feeds are mirrored into the Hamyar Pages domain from the public [SeyedNG/proxy](https://github.com/SeyedNG/proxy) project and refreshed by the existing scheduled workflow (every three hours).
+
+- WireGuard / WARP URI list: https://ghafas.github.io/hamyarvpnproxy-sub/warp/wireguard.txt
+- Combined MASQUE URI list: https://ghafas.github.io/hamyarvpnproxy-sub/warp/masque.txt
+- Xray WireGuard profile: https://ghafas.github.io/hamyarvpnproxy-sub/warp/xray-wireguard.json
+- Xray MASQUE profile: https://ghafas.github.io/hamyarvpnproxy-sub/warp/xray-masque.json
+- sing-box WireGuard profile: https://ghafas.github.io/hamyarvpnproxy-sub/warp/singbox-wireguard.json
+- sing-box MASQUE profile: https://ghafas.github.io/hamyarvpnproxy-sub/warp/singbox-masque.json
+- sing-box WireGuard with Iran routing rules: https://ghafas.github.io/hamyarvpnproxy-sub/warp/singbox-wireguard-iran.json
+- sing-box MASQUE with Iran routing rules: https://ghafas.github.io/hamyarvpnproxy-sub/warp/singbox-masque-iran.json
+- Clash / Mihomo WireGuard profile: https://ghafas.github.io/hamyarvpnproxy-sub/warp/clash-wireguard.json
+- Clash / Mihomo MASQUE profile: https://ghafas.github.io/hamyarvpnproxy-sub/warp/clash-masque.json
+- Throne MASQUE profile: https://ghafas.github.io/hamyarvpnproxy-sub/warp/throne-masque.json
+- AWG 3.1 source archive (if upstream publishes it): https://ghafas.github.io/hamyarvpnproxy-sub/warp/amneziawg-awg31.zip
+
+The WireGuard text feed contains `wireguard://` share URIs (some source entries use AmneziaWG-specific parameters); it is not a conventional `.conf` file. The AWG ZIP is a source archive, not a subscription. Compatibility depends on the client/core build, especially for MASQUE and custom AmneziaWG options. These mirrored feeds are not live-health guarantees: endpoint reachability and throughput must be tested separately on the target network. Cloudflare WARP does not guarantee a selectable foreign exit country.
+
 ## Iran Direct routing (Split Tunneling)
 
 Sing-box and Clash/Mihomo generated profiles route `.ir` domains and Iranian IPv4/IPv6 prefixes to `DIRECT`; other traffic continues through the selected proxy. The Iran IP lists are fetched from the maintained `farshidmousavii/iran-ip-ranges` project at build time and the remote rule providers refresh periodically. Xray cannot carry routing policy inside ordinary VLESS/VMess/Trojan share links, so use the separate `xray-iran-routing.json` rules in your Xray client's `routing.rules` and make sure the direct freedom outbound is tagged `direct`. These lists are based on announced/geolocated prefixes and are not a guarantee that every Iranian service is covered; some services use foreign CDNs or non-Iranian IPs. Check your banking app after enabling the rules.
