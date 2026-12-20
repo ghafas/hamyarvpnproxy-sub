@@ -115,6 +115,8 @@ def make_page(manifest: dict[str, Any]) -> str:
     cards = [
         ("wireguard.txt", "اشتراک WireGuard / WARP", "لینک‌های wireguard:// منبع؛ برخی پارامترها مختص کلاینت‌های سازگار با AmneziaWG هستند.", "اشتراک متنی"),
         ("masque.txt", "اشتراک MASQUE", "ترکیب لینک‌های MASQUE دو منبع Xray و Mahsang، با حذف موارد تکراری.", "اشتراک متنی"),
+        ("masque-xray.txt", "MASQUE برای Xray (متنی)", "لینک‌های مستقیم MASQUE از منبع Xray.", "اشتراک متنی"),
+        ("masque-mahsang.txt", "MASQUE برای Mahsang", "لینک‌های مستقیم MASQUE با پارامترهای اختصاصی این منبع.", "اشتراک متنی"),
         ("xray-wireguard.json", "WARP برای Xray", "پروفایل JSON مبتنی بر WireGuard.", "JSON"),
         ("xray-masque.json", "MASQUE برای Xray", "پروفایل JSON مخصوص هسته‌ها و نسخه‌های پشتیبان MASQUE.", "JSON"),
         ("throne-masque.json", "MASQUE برای Throne", "ساختار endpoint مناسب نسخه‌های سازگار Throne / sing-box.", "JSON"),
@@ -239,8 +241,11 @@ def main() -> None:
         write_file(zip_name, data)
         manifest["files"][zip_name] = {"source": f"{BASE}/{ZIP_SOURCE}", "format": "ZIP"}
     except Exception as exc:
-        if old_or_remote(ZIP_SOURCE, zip_name):
-            print(f"[warn] AWG archive unavailable; retaining previous published copy ({exc})")
+        fallback = old_or_remote(ZIP_SOURCE, zip_name)
+        if fallback:
+            write_file(zip_name, fallback)
+            manifest["files"][zip_name] = {"source": f"{BASE}/{ZIP_SOURCE}", "format": "ZIP"}
+            print(f"[warn] AWG archive unavailable; retained previous published copy ({exc})")
         else:
             print(f"[warn] AWG archive unavailable ({exc})")
 
