@@ -46,7 +46,7 @@ Base URL: https://ghafas.github.io/hamyarvpnproxy-sub/
 
 Dedicated feed page: https://ghafas.github.io/hamyarvpnproxy-sub/warp/
 
-These feeds are mirrored into the Hamyar Pages domain from the public [SeyedNG/proxy](https://github.com/SeyedNG/proxy) project and refreshed by the existing scheduled workflow (every three hours).
+These are independently published Hamyar links. The scheduled site workflow refreshes the source feeds and keeps the previous published copy if a source is temporarily unavailable.
 
 - WireGuard / WARP URI list: https://ghafas.github.io/hamyarvpnproxy-sub/warp/wireguard.txt
 - Combined MASQUE URI list: https://ghafas.github.io/hamyarvpnproxy-sub/warp/masque.txt
@@ -59,9 +59,24 @@ These feeds are mirrored into the Hamyar Pages domain from the public [SeyedNG/p
 - Clash / Mihomo WireGuard profile: https://ghafas.github.io/hamyarvpnproxy-sub/warp/clash-wireguard.json
 - Clash / Mihomo MASQUE profile: https://ghafas.github.io/hamyarvpnproxy-sub/warp/clash-masque.json
 - Throne MASQUE profile: https://ghafas.github.io/hamyarvpnproxy-sub/warp/throne-masque.json
-- AWG 3.1 source archive (if upstream publishes it): https://ghafas.github.io/hamyarvpnproxy-sub/warp/amneziawg-awg31.zip
+- AWG 3.1 archive (if available): https://ghafas.github.io/hamyarvpnproxy-sub/warp/amneziawg-awg31.zip
 
-The WireGuard text feed contains `wireguard://` share URIs (some source entries use AmneziaWG-specific parameters); it is not a conventional `.conf` file. The AWG ZIP is a source archive, not a subscription. Compatibility depends on the client/core build, especially for MASQUE and custom AmneziaWG options. These mirrored feeds are not live-health guarantees: endpoint reachability and throughput must be tested separately on the target network. Cloudflare WARP does not guarantee a selectable foreign exit country.
+The WireGuard text feed contains share URIs and is not a conventional .conf file. The AWG ZIP is a tools archive, not a subscription. Compatibility depends on the client/core build; MASQUE and custom AmneziaWG options are not supported by every client. These feeds are not live-health guarantees. Cloudflare WARP does not guarantee a selectable foreign exit country.
+
+### Recommended clients and tools
+
+- Hiddify: https://github.com/hiddify/hiddify-app/releases/latest
+- v2rayNG (Android): https://github.com/2dust/v2rayNG/releases/latest
+- NekoBox for Android: https://github.com/MatsuriDayo/NekoBoxForAndroid/releases/latest
+- Throne: https://github.com/throneproj/Throne/releases/latest
+- AmneziaVPN: https://github.com/amnezia-vpn/amnezia-client/releases/latest
+- WG Tunnel: https://github.com/zaneschepke/wgtunnel/releases/latest
+- Mihomo Party: https://github.com/mihomo-party-org/mihomo-party/releases/latest
+- sing-box-lx (MASQUE / AmneziaWG-capable builds): https://github.com/Leadaxe/sing-box-lx/releases
+- Xray-core (MASQUE-capable versions): https://github.com/XTLS/Xray-core/releases/latest
+- WarpScout (endpoint scanner and config exporter): https://github.com/vernette/warpscout/releases
+- CF WARP Converter: https://github.com/juerson/cfwarp-converter
+- WARP MASQUE Docker: https://github.com/akumaginkou/warp-masque
 
 ## Iran Direct routing (Split Tunneling)
 
