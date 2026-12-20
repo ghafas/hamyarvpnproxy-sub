@@ -157,8 +157,11 @@ def rename_uri(uri: str) -> str:
             uri = f"{prefix}://{encoded}"
         except (ValueError, TypeError, UnicodeError):
             pass
-    parts = urlsplit(uri)
-    return urlunsplit(parts._replace(fragment=quote(remark, safe="@")))
+    # Do not parse the whole URI here: malformed upstream IPv4 brackets can make
+    # urllib.parse.urlsplit raise ValueError even though the share URI can be
+    # retained safely. Only replace the display-name fragment.
+    base_uri = uri.split("#", 1)[0]
+    return f"{base_uri}#{quote(remark, safe='@')}"
 
 
 def protocol_of(uri: str) -> str | None:
