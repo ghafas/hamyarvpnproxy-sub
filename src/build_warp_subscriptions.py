@@ -266,7 +266,7 @@ def main() -> None:
         fallback = old_or_remote(ZIP_SOURCE, zip_name)
         if fallback:
             write_file(zip_name, fallback)
-            manifest["files"][zip_name] = {"source": f"{BASE}/{ZIP_SOURCE}", "format": "ZIP"}
+            manifest["files"][zip_name] = {"source_id": "wireguard-tools-archive", "format": "ZIP"}
             print(f"[warn] AWG archive unavailable; retained previous published copy ({exc})")
         else:
             print(f"[warn] AWG archive unavailable ({exc})")
