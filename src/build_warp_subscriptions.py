@@ -1,0 +1,253 @@
+#!/usr/bin/env python3
+"""Build Hamyar-owned WARP, WireGuard/AmneziaWG and MASQUE feeds.
+
+Upstream files are treated as untrusted input: text feeds are scheme-filtered,
+JSON is parsed before publication, and a failed/empty upstream never replaces a
+previously published copy. This mirrors source configurations; it does not
+create Cloudflare device registrations or claim that a node is online.
+"""
+from __future__ import annotations
+
+import html
+import json
+import re
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "public" / "warp"
+BASE = "https://raw.githubusercontent.com/SeyedNG/proxy/refs/heads/main"
+SITE = "https://ghafas.github.io/hamyarvpnproxy-sub"
+TIMEOUT = 35
+
+TEXT_SOURCES = {
+    "wireguard.txt": ("warp/xray-warp.txt", {"wireguard"}),
+    "masque-xray.txt": ("warp/xray-masque.txt", {"masque"}),
+    "masque-mahsang.txt": ("warp/masque-mahsang.txt", {"masque"}),
+}
+JSON_SOURCES = {
+    "xray-wireguard.json": "warp/xray-wow.json",
+    "xray-masque.json": "warp/masque-xray.json",
+    "throne-masque.json": "warp/masque-throne.json",
+    "clash-wireguard.json": "warp/clash-warp.json",
+    "clash-masque.json": "warp/masque-clash.json",
+    "singbox-wireguard.json": "warp/sing-box-warp.json",
+    "singbox-masque.json": "warp/masque-singbox.json",
+    "singbox-wireguard-iran.json": "warp/sing-box-lx-warp.json",
+    "singbox-masque-iran.json": "warp/masque-singbox-lx.json",
+}
+ZIP_SOURCE = "warp/wg.zip"
+
+def fetch(url: str) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": "HamyarVPNProxy-FeedBuilder/1.0"})
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as response:
+        if response.status != 200:
+            raise RuntimeError(f"HTTP {response.status}")
+        return response.read()
+
+def old_or_remote(relative: str, filename: str) -> bytes | None:
+    local = OUT / filename
+    if local.exists() and local.stat().st_size:
+        return local.read_bytes()
+    try:
+        return fetch(f"{SITE}/warp/{filename}")
+    except Exception:
+        return None
+
+def source_bytes(path: str, filename: str) -> bytes | None:
+    try:
+        data = fetch(f"{BASE}/{path}")
+        if not data:
+            raise ValueError("empty response")
+        return data
+    except Exception as exc:
+        fallback = old_or_remote(path, filename)
+        if fallback:
+            print(f"[warn] {path}: using last published {filename} ({exc})")
+            return fallback
+        print(f"[warn] {path}: unavailable and no previous copy ({exc})")
+        return None
+
+def valid_json(data: bytes, filename: str) -> tuple[bytes, int]:
+    obj = json.loads(data.decode("utf-8-sig"))
+    if not isinstance(obj, (dict, list)):
+        raise ValueError(f"{filename}: JSON root must be object or array")
+    count = 0
+    if isinstance(obj, list):
+        count = len(obj)
+    else:
+        for key in ("endpoints", "outbounds", "proxies"):
+            value = obj.get(key)
+            if isinstance(value, list):
+                count = max(count, len(value))
+    if count < 1:
+        raise ValueError(f"{filename}: no endpoints/outbounds/proxies found")
+    return (json.dumps(obj, ensure_ascii=False, indent=2) + "\n").encode("utf-8"), count
+
+def parse_lines(data: bytes, scheme: str) -> list[str]:
+    text = data.decode("utf-8-sig", errors="replace")
+    found: list[str] = []
+    seen: set[str] = set()
+    for raw in text.splitlines():
+        line = raw.strip().strip("\ufeff")
+        if not line or line.startswith("#") or "://" not in line:
+            continue
+        if line.split("://", 1)[0].lower() != scheme:
+            continue
+        if any(ch.isspace() for ch in line):
+            continue
+        if line not in seen:
+            seen.add(line)
+            found.append(line)
+    return found
+
+def write_file(name: str, data: bytes) -> None:
+    target = OUT / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_suffix(target.suffix + ".tmp")
+    tmp.write_bytes(data)
+    tmp.replace(target)
+
+def make_page(manifest: dict[str, Any]) -> str:
+    cards = [
+        ("wireguard.txt", "اشتراک WireGuard / WARP", "لینک‌های wireguard:// منبع؛ برخی پارامترها مختص کلاینت‌های سازگار با AmneziaWG هستند.", "اشتراک متنی"),
+        ("masque.txt", "اشتراک MASQUE", "ترکیب لینک‌های MASQUE دو منبع Xray و Mahsang، با حذف موارد تکراری.", "اشتراک متنی"),
+        ("xray-wireguard.json", "WARP برای Xray", "پروفایل JSON مبتنی بر WireGuard.", "JSON"),
+        ("xray-masque.json", "MASQUE برای Xray", "پروفایل JSON مخصوص هسته‌ها و نسخه‌های پشتیبان MASQUE.", "JSON"),
+        ("throne-masque.json", "MASQUE برای Throne", "ساختار endpoint مناسب نسخه‌های سازگار Throne / sing-box.", "JSON"),
+        ("clash-wireguard.json", "WARP برای Clash / Mihomo", "پروفایل Clash با خروجی‌های WireGuard.", "JSON"),
+        ("clash-masque.json", "MASQUE برای Clash / Mihomo", "فقط برای بیلدهایی که نوع پراکسی MASQUE را پشتیبانی می‌کنند.", "JSON"),
+        ("singbox-wireguard.json", "WARP برای sing-box", "پروفایل sing-box شامل endpointهای WireGuard.", "JSON"),
+        ("singbox-masque.json", "MASQUE برای sing-box", "پروفایل sing-box شامل endpointهای MASQUE.", "JSON"),
+        ("singbox-wireguard-iran.json", "WARP + قوانین ایران", "نسخه دارای rule-setهای مسیریابی ایران.", "JSON"),
+        ("singbox-masque-iran.json", "MASQUE + قوانین ایران", "نسخه MASQUE با rule-setهای ایران.", "JSON"),
+    ]
+    rows = []
+    for filename, title, desc, kind in cards:
+        info = manifest.get("files", {}).get(filename)
+        if not info or not (OUT / filename).exists():
+            continue
+        count = info.get("count")
+        meta = f"{count} مورد" if count is not None else kind
+        rows.append(
+            f'<article class="card"><div class="top"><span>{html.escape(kind)}</span>'
+            f'<span>{html.escape(meta)}</span></div><h2>{html.escape(title)}</h2>'
+            f'<p>{html.escape(desc)}</p><a href="{html.escape(filename)}" target="_blank" rel="noopener">دریافت اشتراک / فایل</a>'
+            f'<button type="button" data-copy="{html.escape(SITE + "/warp/" + filename)}">کپی لینک</button></article>'
+        )
+    zip_link = ""
+    if (OUT / "amneziawg-awg31.zip").exists():
+        zip_link = '<article class="card"><div class="top"><span>ZIP</span><span>بسته نرم‌افزاری</span></div><h2>بسته AWG 3.1</h2><p>فایل ZIP منبع؛ این فایل اشتراک متنی نیست.</p><a href="amneziawg-awg31.zip">دریافت فایل</a></article>'
+    updated = manifest.get("updated_at", "نامشخص")
+    return f"""<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>اشتراک‌های WARP و MASQUE | همیار VPN</title>
+<style>
+:root{{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--line:#26364d;--text:#edf4ff;--muted:#a9bad0;--accent:#69d5bd}}
+*{{box-sizing:border-box}}body{{margin:0;background:linear-gradient(145deg,#0b1220,#101d31);color:var(--text);font:15px/1.8 system-ui,Tahoma,sans-serif}}
+main{{max-width:1080px;margin:auto;padding:28px 18px 56px}}header{{padding:22px;border:1px solid var(--line);border-radius:20px;background:#111d2e}}
+h1{{font-size:clamp(23px,4vw,34px);margin:0 0 8px}}header p,.note{{color:var(--muted);margin:6px 0}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px;margin-top:20px}}
+.card{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;display:flex;flex-direction:column;align-items:flex-start}}
+.top{{width:100%;display:flex;justify-content:space-between;color:var(--muted);font-size:12px}}h2{{font-size:18px;margin:10px 0 3px}}.card p{{color:var(--muted);font-size:13px;flex:1;margin:4px 0 14px}}
+a,button{{border:1px solid #3b6d72;background:#183c43;color:#d9fff6;border-radius:10px;padding:8px 12px;text-decoration:none;font:inherit;cursor:pointer;margin:3px 0}}
+button{{background:#23344b;border-color:#3a4d66}}.note{{border-right:3px solid var(--accent);padding:9px 13px;margin-top:18px}}
+footer{{color:var(--muted);font-size:12px;margin-top:24px}}
+</style></head><body><main>
+<header><h1>اشتراک‌های WARP، WireGuard و MASQUE</h1>
+<p>منابع عمومی SeyedNG در مخزن همیار دریافت و با لینک‌های مستقل منتشر می‌شوند.</p>
+<p>آخرین دریافت: {html.escape(updated)} UTC</p></header>
+<div class="grid">{''.join(rows)}{zip_link}</div>
+<div class="note">توجه: انتشار فایل به معنی سالم یا متصل بودن همه سرورها نیست. این صفحه فعلاً دریافت و انتشار خودکار منابع را انجام می‌دهد؛ تست واقعی اتصال/سرعت هر endpoint جداگانه و از شبکه کاربر یا Runner لازم است. WARP به‌تنهایی موقعیت جغرافیایی خروجی را تضمین یا تغییر نمی‌دهد.</div>
+<footer>Hamyar VPN · منابع upstream: SeyedNG/proxy · بروزرسانی با چرخه workflow سایت همیار</footer>
+</main><script>
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{{try{{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='کپی شد';}}catch(e){{b.textContent='کپی نشد';}}}}));
+</script></body></html>"""
+
+def inject_root_link() -> None:
+    root_page = ROOT / "public" / "index.html"
+    if not root_page.exists():
+        return
+    text = root_page.read_text(encoding="utf-8")
+    start, end = "<!-- HAMYAR-WARP-LINK-START -->", "<!-- HAMYAR-WARP-LINK-END -->"
+    text = re.sub(re.escape(start) + r".*?" + re.escape(end), "", text, flags=re.S)
+    block = f"""{start}
+<div style="margin:18px auto;max-width:1100px;padding:16px;border:1px solid #398a80;border-radius:14px;background:#102b32;color:inherit;text-align:center">
+<strong>اشتراک‌های WARP، WireGuard و MASQUE همیار</strong>
+<p style="margin:6px 0">لینک‌های مستقل و بروزشونده برای کلاینت‌های سازگار</p>
+<a href="warp/" style="display:inline-block;padding:8px 14px;border-radius:9px;background:#1d625c;color:white;text-decoration:none">ورود به اشتراک‌های WARP و MASQUE</a>
+</div>
+{end}"""
+    if "</body>" in text:
+        text = text.replace("</body>", block + "\n</body>", 1)
+    else:
+        text += block
+    root_page.write_text(text, encoding="utf-8")
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    manifest: dict[str, Any] = {
+        "project": "Hamyar VPN",
+        "upstream": "https://github.com/SeyedNG/proxy",
+        "updated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+        "files": {},
+        "notes": ["Mirrored upstream configurations; no live connectivity guarantee."],
+    }
+
+    text_results: dict[str, list[str]] = {}
+    for filename, (path, schemes) in TEXT_SOURCES.items():
+        data = source_bytes(path, filename)
+        if data is None:
+            continue
+        scheme = next(iter(schemes))
+        lines = parse_lines(data, scheme)
+        if not lines:
+            print(f"[warn] {filename}: no valid {scheme} URIs; preserving previous output")
+            continue
+        write_file(filename, ("\n".join(lines) + "\n").encode("utf-8"))
+        text_results[filename] = lines
+        manifest["files"][filename] = {"source": f"{BASE}/{path}", "count": len(lines), "format": "URI list"}
+
+    masque_all: list[str] = []
+    for filename in ("masque-xray.txt", "masque-mahsang.txt"):
+        for line in text_results.get(filename, []):
+            if line not in masque_all:
+                masque_all.append(line)
+    if masque_all:
+        write_file("masque.txt", ("\n".join(masque_all) + "\n").encode("utf-8"))
+        manifest["files"]["masque.txt"] = {"source": "combined", "count": len(masque_all), "format": "URI list"}
+
+    for filename, path in JSON_SOURCES.items():
+        data = source_bytes(path, filename)
+        if data is None:
+            continue
+        try:
+            normalized, count = valid_json(data, filename)
+        except Exception as exc:
+            print(f"[warn] {filename}: invalid upstream JSON ({exc}); preserving previous output")
+            continue
+        write_file(filename, normalized)
+        manifest["files"][filename] = {"source": f"{BASE}/{path}", "count": count, "format": "JSON"}
+
+    zip_name = "amneziawg-awg31.zip"
+    try:
+        data = fetch(f"{BASE}/{ZIP_SOURCE}")
+        if data[:2] != b"PK" or len(data) < 100:
+            raise ValueError("upstream file is not a valid ZIP archive")
+        write_file(zip_name, data)
+        manifest["files"][zip_name] = {"source": f"{BASE}/{ZIP_SOURCE}", "format": "ZIP"}
+    except Exception as exc:
+        if old_or_remote(ZIP_SOURCE, zip_name):
+            print(f"[warn] AWG archive unavailable; retaining previous published copy ({exc})")
+        else:
+            print(f"[warn] AWG archive unavailable ({exc})")
+
+    write_file("manifest.json", (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    write_file("index.html", make_page(manifest).encode("utf-8"))
+    inject_root_link()
+    print(f"[ok] Published {len(manifest['files'])} WARP/WireGuard/MASQUE files to {OUT}")
+
+if __name__ == "__main__":
+    main()
