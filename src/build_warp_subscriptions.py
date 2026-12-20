@@ -114,7 +114,7 @@ def write_file(name: str, data: bytes) -> None:
 def make_page(manifest: dict[str, Any]) -> str:
     cards = [
         ("wireguard.txt", "اشتراک WireGuard / WARP", "لینک‌های wireguard:// منبع؛ برخی پارامترها مختص کلاینت‌های سازگار با AmneziaWG هستند.", "اشتراک متنی"),
-        ("masque.txt", "اشتراک MASQUE", "ترکیب لینک‌های MASQUE دو منبع Xray و Mahsang، با حذف موارد تکراری.", "اشتراک متنی"),
+        ("masque.txt", "اشتراک MASQUE", "ترکیب لینک‌های MASQUE موجود، با حذف موارد تکراری.", "اشتراک متنی"),
         ("masque-xray.txt", "MASQUE برای Xray (متنی)", "لینک‌های مستقیم MASQUE از منبع Xray.", "اشتراک متنی"),
         ("masque-mahsang.txt", "MASQUE برای Mahsang", "لینک‌های مستقیم MASQUE با پارامترهای اختصاصی این منبع.", "اشتراک متنی"),
         ("xray-wireguard.json", "WARP برای Xray", "پروفایل JSON مبتنی بر WireGuard.", "JSON"),
@@ -144,6 +144,26 @@ def make_page(manifest: dict[str, Any]) -> str:
     if (OUT / "amneziawg-awg31.zip").exists():
         zip_link = '<article class="card"><div class="top"><span>ZIP</span><span>بسته نرم‌افزاری</span></div><h2>بسته AWG 3.1</h2><p>فایل ZIP منبع؛ این فایل اشتراک متنی نیست.</p><a href="amneziawg-awg31.zip">دریافت فایل</a></article>'
     updated = manifest.get("updated_at", "نامشخص")
+    apps = [
+        ("Hiddify", "اندروید، ویندوز، مک و لینوکس؛ واردکردن اشتراک‌های سازگار", "https://github.com/hiddify/hiddify-app/releases/latest"),
+        ("v2rayNG", "اندروید؛ اشتراک‌های Xray و لینک‌های استاندارد", "https://github.com/2dust/v2rayNG/releases/latest"),
+        ("NekoBox for Android", "اندروید؛ هسته‌های سازگار با Xray و sing-box", "https://github.com/MatsuriDayo/NekoBoxForAndroid/releases/latest"),
+        ("Throne", "کلاینت چندسکویی؛ فقط نسخه‌های دارای پشتیبانی پروتکل", "https://github.com/throneproj/Throne/releases/latest"),
+        ("AmneziaVPN", "اندروید، ویندوز، مک و لینوکس؛ WireGuard و AmneziaWG", "https://github.com/amnezia-vpn/amnezia-client/releases/latest"),
+        ("WG Tunnel", "اندروید؛ پروفایل‌های WireGuard و AmneziaWG سازگار", "https://github.com/zaneschepke/wgtunnel/releases/latest"),
+        ("Mihomo Party", "ویندوز، مک و لینوکس؛ پروفایل‌های Clash/Mihomo", "https://github.com/mihomo-party-org/mihomo-party/releases/latest"),
+        ("sing-box-lx", "هسته توسعه‌یافته؛ پشتیبانی MASQUE و AmneziaWG در بیلدهای مربوط", "https://github.com/Leadaxe/sing-box-lx/releases"),
+        ("Xray-core", "هسته Xray؛ برای MASQUE به نسخه سازگار 26.10 یا جدیدتر نیاز است", "https://github.com/XTLS/Xray-core/releases/latest"),
+        ("WarpScout", "ابزار اسکن endpoint و ساخت خروجی برای Xray، sing-box و Mihomo", "https://github.com/vernette/warpscout/releases"),
+        ("CF WARP Converter", "ابزار تبدیل و ساخت پروفایل‌های WARP، WireGuard و MASQUE", "https://github.com/juerson/cfwarp-converter"),
+        ("WARP MASQUE Docker", "راه‌اندازی WARP به‌شکل SOCKS5/HTTP یا TUN روی سرور", "https://github.com/akumaginkou/warp-masque"),
+    ]
+    app_cards = "".join(
+        f'<article class="card"><div class="top"><span>برنامه / ابزار</span><span>لینک رسمی</span></div>'
+        f'<h2>{html.escape(name)}</h2><p>{html.escape(desc)}</p>'
+        f'<a href="{html.escape(url)}" target="_blank" rel="noopener">دانلود / مشاهده نسخه‌ها</a></article>'
+        for name, desc, url in apps
+    )
     return f"""<!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101827"><title>اشتراک‌های WARP و MASQUE | همیار VPN</title>
@@ -159,11 +179,14 @@ button{{background:#23344b;border-color:#3a4d66}}.note{{border-right:3px solid v
 footer{{color:var(--muted);font-size:12px;margin-top:24px}}
 </style></head><body><main>
 <header><h1>اشتراک‌های WARP، WireGuard و MASQUE</h1>
-<p>منابع عمومی SeyedNG در مخزن همیار دریافت و با لینک‌های مستقل منتشر می‌شوند.</p>
-<p>آخرین دریافت: {html.escape(updated)} UTC</p></header>
+<p>اشتراک‌های مستقل همیار برای کلاینت‌های سازگار، با بروزرسانی خودکار.</p>
+<p>آخرین بروزرسانی: {html.escape(updated)} UTC</p></header>
 <div class="grid">{''.join(rows)}{zip_link}</div>
+<h2 style="margin-top:30px">برنامه‌ها و ابزارهای موردنیاز</h2>
+<p class="note">برای MASQUE و AmneziaWG حتماً نسخه و هسته سازگار را نصب کنید؛ پشتیبانی همه نسخه‌های هر برنامه یکسان نیست.</p>
+<div class="grid">{app_cards}</div>
 <div class="note">توجه: انتشار فایل به معنی سالم یا متصل بودن همه سرورها نیست. این صفحه فعلاً دریافت و انتشار خودکار منابع را انجام می‌دهد؛ تست واقعی اتصال/سرعت هر endpoint جداگانه و از شبکه کاربر یا Runner لازم است. WARP به‌تنهایی موقعیت جغرافیایی خروجی را تضمین یا تغییر نمی‌دهد.</div>
-<footer>Hamyar VPN · منابع upstream: SeyedNG/proxy · بروزرسانی با چرخه workflow سایت همیار</footer>
+<footer>Hamyar VPN · اشتراک‌ها و ابزارهای پیشنهادی · بروزرسانی خودکار</footer>
 </main><script>
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{{try{{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='کپی شد';}}catch(e){{b.textContent='کپی نشد';}}}}));
 </script></body></html>"""
@@ -192,7 +215,6 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     manifest: dict[str, Any] = {
         "project": "Hamyar VPN",
-        "upstream": "https://github.com/SeyedNG/proxy",
         "updated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         "files": {},
         "notes": ["Mirrored upstream configurations; no live connectivity guarantee."],
@@ -210,7 +232,7 @@ def main() -> None:
             continue
         write_file(filename, ("\n".join(lines) + "\n").encode("utf-8"))
         text_results[filename] = lines
-        manifest["files"][filename] = {"source": f"{BASE}/{path}", "count": len(lines), "format": "URI list"}
+        manifest["files"][filename] = {"source_id": "warp-text-feed", "count": len(lines), "format": "URI list"}
 
     masque_all: list[str] = []
     for filename in ("masque-xray.txt", "masque-mahsang.txt"):
@@ -219,7 +241,7 @@ def main() -> None:
                 masque_all.append(line)
     if masque_all:
         write_file("masque.txt", ("\n".join(masque_all) + "\n").encode("utf-8"))
-        manifest["files"]["masque.txt"] = {"source": "combined", "count": len(masque_all), "format": "URI list"}
+        manifest["files"]["masque.txt"] = {"source_id": "combined-masque-feed", "count": len(masque_all), "format": "URI list"}
 
     for filename, path in JSON_SOURCES.items():
         data = source_bytes(path, filename)
@@ -231,7 +253,7 @@ def main() -> None:
             print(f"[warn] {filename}: invalid upstream JSON ({exc}); preserving previous output")
             continue
         write_file(filename, normalized)
-        manifest["files"][filename] = {"source": f"{BASE}/{path}", "count": count, "format": "JSON"}
+        manifest["files"][filename] = {"source_id": "warp-json-feed", "count": count, "format": "JSON"}
 
     zip_name = "amneziawg-awg31.zip"
     try:
@@ -239,7 +261,7 @@ def main() -> None:
         if data[:2] != b"PK" or len(data) < 100:
             raise ValueError("upstream file is not a valid ZIP archive")
         write_file(zip_name, data)
-        manifest["files"][zip_name] = {"source": f"{BASE}/{ZIP_SOURCE}", "format": "ZIP"}
+        manifest["files"][zip_name] = {"source_id": "wireguard-tools-archive", "format": "ZIP"}
     except Exception as exc:
         fallback = old_or_remote(ZIP_SOURCE, zip_name)
         if fallback:
