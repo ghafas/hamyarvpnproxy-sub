@@ -13,6 +13,7 @@ import json
 import re
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit, urlunsplit
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -85,7 +86,28 @@ def valid_json(data: bytes, filename: str) -> tuple[bytes, int]:
                 count = max(count, len(value))
     if count < 1:
         raise ValueError(f"{filename}: no endpoints/outbounds/proxies found")
+    obj = normalize_json_names(obj)
     return (json.dumps(obj, ensure_ascii=False, indent=2) + "\n").encode("utf-8"), count
+
+def normalize_remark(uri: str) -> str:
+    """Replace upstream display labels without changing connection parameters."""
+    parts = urlsplit(uri)
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, parts.query, "@HamyarVpnProxy"))
+
+
+def normalize_json_names(value: Any) -> Any:
+    """Remove upstream branding from JSON display-name strings."""
+    if isinstance(value, dict):
+        return {key: normalize_json_names(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [normalize_json_names(item) for item in value]
+    if isinstance(value, str):
+        return value.replace("زن زندگی آزادی", "@HamyarVpnProxy").replace(
+            "%D8%B2%D9%86%20%D8%B2%D9%86%D8%AF%DA%AF%DB%8C%20%D8%A2%D8%B2%D8%A7%D8%AF%DB%8C",
+            "@HamyarVpnProxy",
+        )
+    return value
+
 
 def parse_lines(data: bytes, scheme: str) -> list[str]:
     text = data.decode("utf-8-sig", errors="replace")
@@ -99,6 +121,7 @@ def parse_lines(data: bytes, scheme: str) -> list[str]:
             continue
         if any(ch.isspace() for ch in line):
             continue
+        line = normalize_remark(line)
         if line not in seen:
             seen.add(line)
             found.append(line)
