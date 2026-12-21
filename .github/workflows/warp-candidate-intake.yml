@@ -43,7 +43,13 @@ jobs:
                   continue
               if len(entries) >= 10:
                   raise SystemExit("Maximum 10 endpoints per issue")
-              if ":" in line and line.count(":") == 1:
+              # Accept bracketed IPv6 with an explicit port, IPv4:port, or a bare IP.
+              if line.startswith("[") and "]:" in line:
+                  host, port_s = line[1:].rsplit("]:", 1)
+                  if not port_s.isdigit():
+                      raise SystemExit("Invalid port")
+                  port = int(port_s)
+              elif line.count(":") == 1:
                   host, port_s = line.rsplit(":", 1)
                   if not port_s.isdigit():
                       raise SystemExit("Invalid port")
