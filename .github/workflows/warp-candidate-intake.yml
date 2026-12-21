@@ -2,7 +2,7 @@ name: WARP endpoint candidate intake
 
 on:
   issues:
-    types: [opened]
+    types: [opened, edited]
 
 permissions:
   contents: write
