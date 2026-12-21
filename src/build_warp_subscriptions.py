@@ -9,6 +9,7 @@ create Cloudflare device registrations or claim that a node is online.
 from __future__ import annotations
 
 import html
+import ipaddress
 import json
 import re
 import urllib.error
@@ -127,6 +128,45 @@ def parse_lines(data: bytes, scheme: str) -> list[str]:
             found.append(line)
     return found
 
+def endpoint_authority(host: str, port: int) -> str:
+    """Format an IP endpoint for a URI authority, including bracketed IPv6."""
+    ip = ipaddress.ip_address(host)
+    return f"[{ip.compressed}]:{port}" if ip.version == 6 else f"{ip.compressed}:{port}"
+
+
+def build_manual_uris(candidates: list[dict[str, Any]], templates: dict[str, list[str]]) -> dict[str, list[str]]:
+    """Reuse protocol URI templates and replace only the endpoint IP:port."""
+    output: dict[str, list[str]] = {"WireGuard": [], "MASQUE": []}
+    seen: dict[str, set[str]] = {"WireGuard": set(), "MASQUE": set()}
+    template_by_protocol = {
+        "WireGuard": next(iter(templates.get("wireguard", [])), None),
+        "MASQUE": next(iter(templates.get("masque", [])), None),
+    }
+    for item in candidates:
+        protocol = str(item.get("protocol", ""))
+        template = template_by_protocol.get(protocol)
+        if not template:
+            continue
+        try:
+            host = str(ipaddress.ip_address(str(item["host"])))
+            port = int(item["port"])
+            if not 1 <= port <= 65535:
+                continue
+            parts = urlsplit(template)
+            expected = "wireguard" if protocol == "WireGuard" else "masque"
+            if parts.scheme.lower() != expected:
+                continue
+            userinfo = parts.netloc.rsplit("@", 1)[0] + "@" if "@" in parts.netloc else ""
+            uri = urlunsplit((parts.scheme, userinfo + endpoint_authority(host, port),
+                              parts.path, parts.query, "@HamyarVpnProxy"))
+        except (KeyError, TypeError, ValueError):
+            continue
+        if uri not in seen[protocol]:
+            seen[protocol].add(uri)
+            output[protocol].append(uri)
+    return output
+
+
 def write_file(name: str, data: bytes) -> None:
     target = OUT / name
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -136,7 +176,9 @@ def write_file(name: str, data: bytes) -> None:
 
 def make_page(manifest: dict[str, Any]) -> str:
     cards = [
-        ("wireguard.txt", "اشتراک WireGuard / WARP", "لینک‌های wireguard:// منبع؛ برخی پارامترها مختص کلاینت‌های سازگار با AmneziaWG هستند.", "اشتراک متنی"),
+        ("wireguard.txt", "اشتراک WireGuard / WARP", "لینک‌های wireguard:// منبع و endpointهای دستی تولیدشده؛ برخی پارامترها مختص کلاینت‌های سازگار با AmneziaWG هستند.", "اشتراک متنی"),
+        ("manual-wireguard.txt", "کانفیگ‌های دستی WireGuard", "URIهای تولیدشده از IP:Portهای دستی با قالب WireGuard مرجع؛ اتصال واقعی تضمین‌شده نیست.", "تولید خودکار"),
+        ("manual-masque.txt", "کانفیگ‌های دستی MASQUE", "URIهای تولیدشده از IP:Portهای دستی با قالب MASQUE مرجع؛ اتصال واقعی تضمین‌شده نیست.", "تولید خودکار"),
         ("masque.txt", "اشتراک MASQUE", "ترکیب لینک‌های MASQUE موجود، با حذف موارد تکراری.", "اشتراک متنی"),
         ("masque-xray.txt", "MASQUE برای Xray (متنی)", "لینک‌های مستقیم MASQUE از منبع Xray.", "اشتراک متنی"),
         ("masque-mahsang.txt", "MASQUE برای Mahsang", "لینک‌های مستقیم MASQUE با پارامترهای اختصاصی این منبع.", "اشتراک متنی"),
@@ -212,7 +254,7 @@ footer{{color:var(--muted);font-size:12px;margin-top:24px}}
 <article class="card"><div class="top"><span>افزودن دستی</span><span>فرم ثبت</span></div><h2>ثبت IP جدید</h2><p>هر بار حداکثر ۱۰ آدرس عمومی؛ پروتکل MASQUE یا WireGuard را مشخص کن.</p><a href="https://github.com/ghafas/hamyarvpnproxy-sub/issues/new?template=warp-endpoint.yml" target="_blank" rel="noopener">افزودن IP برای بررسی</a></article>
 <article class="card"><div class="top"><span>گزارش اسکن</span><span>به‌روزرسانی دوره‌ای</span></div><h2>نتیجه بررسی IPها</h2><p>گزارش دسترسی اولیه TCP برای endpointهای MASQUE و وضعیت نیازمند تست برای WireGuard.</p><a href="candidate-scan.json" target="_blank" rel="noopener">مشاهده گزارش اسکن</a></article>
 </div>
-<div class="note">اسکن خودکار هر ۶ ساعت endpointهای MASQUE موجود در منابع فعلی را بررسی می‌کند؛ IPهای دستی هم پس از ثبت وارد صف بررسی می‌شوند. این اسکنر رنج‌های تازه Cloudflare یا رنج‌های ایران را جاروب نمی‌کند. بازبودن TCP به معنی تونل سالم MASQUE نیست و برای WireGuard هم handshake واقعی با کلید و اطلاعات peer لازم است؛ بنابراین هیچ IP صرفاً به‌خاطر پاسخ‌دادن یا بازبودن پورت وارد اشتراک عمومی نمی‌شود. منابع فعلی ساب بدون تغییر باقی می‌مانند.</div>
+<div class="note">IPهای دستی ثبت‌شده با قالب URI مرجع همان پروتکل به کانفیگ‌های WireGuard یا MASQUE تبدیل و به اشتراک‌های اصلی اضافه می‌شوند؛ موارد تکراری حذف می‌شوند. این تولید به معنی تأیید اتصال نیست: بازبودن TCP تونل MASQUE را ثابت نمی‌کند و برای WireGuard هم handshake واقعی لازم است. اگر endpoint با کلیدها و پارامترهای قالب سازگار نباشد، کانفیگ متصل نخواهد شد. منابع اصلی upstream حفظ می‌شوند.</div>
 <div class="note">توجه: انتشار فایل به معنی سالم یا متصل بودن همه سرورها نیست. WARP به‌تنهایی موقعیت جغرافیایی خروجی را تضمین یا تغییر نمی‌دهد.</div>
 <footer>Hamyar VPN · اشتراک‌ها و ابزارهای پیشنهادی · بروزرسانی خودکار</footer>
 </main><script>
@@ -262,6 +304,38 @@ def main() -> None:
         text_results[filename] = lines
         manifest["files"][filename] = {"source_id": "warp-text-feed", "count": len(lines), "format": "URI list"}
 
+    # Build protocol URIs from manually submitted IP:Port endpoints using
+    # the corresponding upstream URI as a credential/parameter template.
+    manual_candidates: list[dict[str, Any]] = []
+    manual_path = ROOT / "data" / "warp_manual_candidates.json"
+    try:
+        raw_candidates = json.loads(manual_path.read_text(encoding="utf-8")) if manual_path.exists() else []
+        if isinstance(raw_candidates, list):
+            manual_candidates = raw_candidates
+    except Exception as exc:
+        print(f"[warn] cannot read manual WARP candidates: {exc}")
+
+    generated = build_manual_uris(manual_candidates, {
+        "wireguard": text_results.get("wireguard.txt", []),
+        "masque": text_results.get("masque-xray.txt", []) or text_results.get("masque-mahsang.txt", []),
+    })
+    for protocol, filename in (("WireGuard", "manual-wireguard.txt"), ("MASQUE", "manual-masque.txt")):
+        lines = generated[protocol]
+        if lines:
+            write_file(filename, ("\\n".join(lines) + "\\n").encode("utf-8"))
+            manifest["files"][filename] = {
+                "source_id": "manual-endpoint-template-generation",
+                "count": len(lines), "format": "generated URI candidates", "verified": False,
+            }
+
+    if generated["WireGuard"]:
+        combined_wg = list(dict.fromkeys(text_results.get("wireguard.txt", []) + generated["WireGuard"]))
+        write_file("wireguard.txt", ("\\n".join(combined_wg) + "\\n").encode("utf-8"))
+        manifest["files"]["wireguard.txt"] = {
+            "source_id": "upstream-plus-manual-template-generation",
+            "count": len(combined_wg), "format": "URI list",
+        }
+
     masque_all: list[str] = []
     for filename in ("masque-xray.txt", "masque-mahsang.txt"):
         for line in text_results.get(filename, []):
@@ -270,6 +344,13 @@ def main() -> None:
     if masque_all:
         write_file("masque.txt", ("\n".join(masque_all) + "\n").encode("utf-8"))
         manifest["files"]["masque.txt"] = {"source_id": "combined-masque-feed", "count": len(masque_all), "format": "URI list"}
+    if generated["MASQUE"]:
+        masque_all = list(dict.fromkeys(masque_all + generated["MASQUE"]))
+        write_file("masque.txt", ("\\n".join(masque_all) + "\\n").encode("utf-8"))
+        manifest["files"]["masque.txt"] = {
+            "source_id": "upstream-plus-manual-template-generation",
+            "count": len(masque_all), "format": "URI list",
+        }
 
     for filename, path in JSON_SOURCES.items():
         data = source_bytes(path, filename)
