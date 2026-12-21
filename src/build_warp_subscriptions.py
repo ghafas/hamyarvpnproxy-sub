@@ -212,7 +212,14 @@ footer{{color:var(--muted);font-size:12px;margin-top:24px}}
 <p class="note">برای MASQUE و AmneziaWG حتماً نسخه و هسته سازگار را نصب کنید؛ پشتیبانی همه نسخه‌های هر برنامه یکسان نیست.</p>
 <p class="note">وضعیت منابع تکمیلی: byJoey فقط Artifact قابل‌دانلود می‌سازد و فید عمومی پایدار ندارد؛ Nellimonix مولد مستقل است و به میزبانی جدا نیاز دارد؛ اسکنر Devtint آزمایشی است. مخزن Delta-Kronecker/WARP-Config هنگام بررسی پاسخ 404 داد، بنابراین عمداً به اشتراک فعال اضافه نشد. هیچ‌یک از این موارد جایگزین منبع اصلی SeyedNG نشده‌اند.</p>
 <div class="grid">{app_cards}</div>
-<div class="note">توجه: انتشار فایل به معنی سالم یا متصل بودن همه سرورها نیست. این صفحه فعلاً دریافت و انتشار خودکار منابع را انجام می‌دهد؛ تست واقعی اتصال/سرعت هر endpoint جداگانه و از شبکه کاربر یا Runner لازم است. WARP به‌تنهایی موقعیت جغرافیایی خروجی را تضمین یا تغییر نمی‌دهد.</div>
+<h2 style="margin-top:30px">اسکنر و افزودن IP دلخواه</h2>
+<p class="note">می‌توانی IP یا IP:Port پیدا‌شده با VPN Scout را برای بررسی اولیه ثبت کنی. درخواست از طریق فرم GitHub ثبت و پس از اعتبارسنجی وارد صف بررسی می‌شود.</p>
+<div class="grid">
+<article class="card"><div class="top"><span>افزودن دستی</span><span>فرم ثبت</span></div><h2>ثبت IP جدید</h2><p>هر بار حداکثر ۱۰ آدرس عمومی؛ پروتکل MASQUE یا WireGuard را مشخص کن.</p><a href="https://github.com/ghafas/hamyarvpnproxy-sub/issues/new?template=warp-endpoint.yml" target="_blank" rel="noopener">افزودن IP برای بررسی</a></article>
+<article class="card"><div class="top"><span>گزارش اسکن</span><span>به‌روزرسانی دوره‌ای</span></div><h2>نتیجه بررسی IPها</h2><p>گزارش دسترسی اولیه TCP برای endpointهای MASQUE و وضعیت نیازمند تست برای WireGuard.</p><a href="candidate-scan.json" target="_blank" rel="noopener">مشاهده گزارش اسکن</a></article>
+</div>
+<div class="note">محدودیت فنی مهم: اسکن فعلی، IPهای دستی را با نرخ محدود بررسی می‌کند. بازبودن TCP به معنی تونل سالم MASQUE نیست و برای WireGuard هم handshake واقعی با کلید و اطلاعات peer لازم است. بنابراین هیچ IP صرفاً به‌خاطر پاسخ‌دادن یا بازبودن پورت وارد اشتراک عمومی نمی‌شود. اسکن خودکار فعلی هنوز کشف رنج‌های تازه Cloudflare یا اسکن رنج‌های ایران را انجام نمی‌دهد؛ منابع فعلی ساب بدون تغییر باقی می‌مانند.</div>
+<div class="note">توجه: انتشار فایل به معنی سالم یا متصل بودن همه سرورها نیست. WARP به‌تنهایی موقعیت جغرافیایی خروجی را تضمین یا تغییر نمی‌دهد.</div>
 <footer>Hamyar VPN · اشتراک‌ها و ابزارهای پیشنهادی · بروزرسانی خودکار</footer>
 </main><script>
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{{try{{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='کپی شد';}}catch(e){{b.textContent='کپی نشد';}}}}));
