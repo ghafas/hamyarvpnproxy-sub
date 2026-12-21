@@ -1,0 +1,89 @@
+name: WARP endpoint candidate intake
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  intake:
+    if: contains(github.event.issue.labels.*.name, 'warp-endpoint')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate and store submitted candidates
+        env:
+          ISSUE_BODY: ${{ toJson(github.event.issue.body) }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+        run: |
+          python - <<'PY'
+          import ipaddress, json, os, re
+          from pathlib import Path
+          body = json.loads(os.environ["ISSUE_BODY"])
+          def section(name):
+              m = re.search(r"### " + re.escape(name) + r"\s*\n(.*?)(?=\n### |\Z)", body, re.S)
+              return (m.group(1).strip() if m else "")
+          raw = section("IP یا IP:Port")
+          protocol = section("پروتکل")
+          allowed_protocols = {"MASQUE", "WireGuard", "نامشخص"}
+          if protocol not in allowed_protocols:
+              raise SystemExit("Unsupported protocol")
+          allowed_ports = {443, 500, 1701, 2408, 4500}
+          entries = []
+          for line in raw.splitlines():
+              line = line.strip().strip("`")
+              if not line:
+                  continue
+              if len(entries) >= 10:
+                  raise SystemExit("Maximum 10 endpoints per issue")
+              if ":" in line and line.count(":") == 1:
+                  host, port_s = line.rsplit(":", 1)
+                  if not port_s.isdigit():
+                      raise SystemExit("Invalid port")
+                  port = int(port_s)
+              else:
+                  host, port = line, 443
+              ip = ipaddress.ip_address(host)
+              if not ip.is_global:
+                  raise SystemExit("Only globally routable public IP addresses are accepted")
+              if port not in allowed_ports:
+                  raise SystemExit("Port is not in the allowed list")
+              entries.append({"host": str(ip), "port": port, "protocol": protocol,
+                              "issue": int(os.environ["ISSUE_NUMBER"]),
+                              "submitted_by": os.environ["ISSUE_AUTHOR"]})
+          if not entries:
+              raise SystemExit("No valid endpoints")
+          path = Path("data/warp_manual_candidates.json")
+          path.parent.mkdir(parents=True, exist_ok=True)
+          old = json.loads(path.read_text() if path.exists() else "[]")
+          seen = {(x["host"], int(x["port"]), x.get("protocol","unknown")) for x in old}
+          for item in entries:
+              key = (item["host"], item["port"], item["protocol"])
+              if key not in seen:
+                  old.append(item); seen.add(key)
+          path.write_text(json.dumps(old, ensure_ascii=False, indent=2) + "\n")
+          print(f"Stored {len(entries)} validated candidate(s)")
+          PY
+      - name: Commit candidate list
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/warp_manual_candidates.json
+          git diff --cached --quiet || git commit -m "Add submitted WARP endpoint candidates"
+          git push
+      - name: Explain validation limits
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner, repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: "آدرس‌های عمومی و پورت‌های مجاز پس از اعتبارسنجی اولیه در صف بررسی قرار گرفتند. نتیجه TCP فقط دسترسی پورت را نشان می‌دهد؛ اتصال واقعی MASQUE یا WireGuard بدون احراز هویت/handshake تأیید نمی‌شود و هیچ موردی صرفاً بر اساس بازبودن پورت وارد ساب عمومی نخواهد شد."
+            });
