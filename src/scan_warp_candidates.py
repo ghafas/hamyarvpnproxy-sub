@@ -106,7 +106,7 @@ def main():
         "manual_candidates": len(manual),
         "notice": "Automatic mode checks exact MASQUE endpoints found in the configured upstream feeds; it does not discover new IP ranges. TCP reachability is not proof of a working MASQUE tunnel. WireGuard requires a real handshake. No candidate is auto-added to subscriptions.",
         "results": results,
-    }, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Checked {len(results)} exact endpoints ({len(automatic)} automatic, {len(manual)} manual); no endpoints promoted to feeds.")
 
 
