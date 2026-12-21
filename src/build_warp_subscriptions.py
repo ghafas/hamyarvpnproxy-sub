@@ -322,7 +322,7 @@ def main() -> None:
     for protocol, filename in (("WireGuard", "manual-wireguard.txt"), ("MASQUE", "manual-masque.txt")):
         lines = generated[protocol]
         if lines:
-            write_file(filename, ("\n".join(lines) + "\\n").encode("utf-8"))
+            write_file(filename, ("\n".join(lines) + "\n").encode("utf-8"))
             manifest["files"][filename] = {
                 "source_id": "manual-endpoint-template-generation",
                 "count": len(lines), "format": "generated URI candidates", "verified": False,
@@ -330,7 +330,7 @@ def main() -> None:
 
     if generated["WireGuard"]:
         combined_wg = list(dict.fromkeys(text_results.get("wireguard.txt", []) + generated["WireGuard"]))
-        write_file("wireguard.txt", ("\n".join(combined_wg) + "\\n").encode("utf-8"))
+        write_file("wireguard.txt", ("\n".join(combined_wg) + "\n").encode("utf-8"))
         manifest["files"]["wireguard.txt"] = {
             "source_id": "upstream-plus-manual-template-generation",
             "count": len(combined_wg), "format": "URI list",
@@ -346,7 +346,7 @@ def main() -> None:
         manifest["files"]["masque.txt"] = {"source_id": "combined-masque-feed", "count": len(masque_all), "format": "URI list"}
     if generated["MASQUE"]:
         masque_all = list(dict.fromkeys(masque_all + generated["MASQUE"]))
-        write_file("masque.txt", ("\n".join(masque_all) + "\\n").encode("utf-8"))
+        write_file("masque.txt", ("\n".join(masque_all) + "\n").encode("utf-8"))
         manifest["files"]["masque.txt"] = {
             "source_id": "upstream-plus-manual-template-generation",
             "count": len(masque_all), "format": "URI list",
