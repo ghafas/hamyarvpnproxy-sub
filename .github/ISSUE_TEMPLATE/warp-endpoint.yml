@@ -1,7 +1,6 @@
 name: افزودن IP برای بررسی WARP
 description: ارسال IP یا آدرس endpoint که خودتان پیدا کرده‌اید
 title: "[WARP endpoint] "
-labels: ["warp-endpoint"]
 body:
   - type: markdown
     attributes:
