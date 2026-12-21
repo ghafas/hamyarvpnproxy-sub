@@ -180,6 +180,9 @@ def make_page(manifest: dict[str, Any]) -> str:
         ("WarpScout", "ابزار اسکن endpoint و ساخت خروجی برای Xray، sing-box و Mihomo", "https://github.com/vernette/warpscout/releases"),
         ("CF WARP Converter", "ابزار تبدیل و ساخت پروفایل‌های WARP، WireGuard و MASQUE", "https://github.com/juerson/cfwarp-converter"),
         ("WARP MASQUE Docker", "راه‌اندازی WARP به‌شکل SOCKS5/HTTP یا TUN روی سرور", "https://github.com/akumaginkou/warp-masque"),
+        ("byJoey WARP MASQUE Actions", "تولید MASQUE برای Mihomo؛ خروجی در Artifact همان اجرای GitHub Actions است و فید عمومی دائمی نیست.", "https://github.com/byJoey/warp-masque-actions"),
+        ("Nellimonix WARP Generator", "مولد WireGuard، AmneziaWG و MASQUE؛ برای استفاده مستقل باید روی سرویس جداگانه میزبانی شود.", "https://github.com/nellimonix/warp-config-generator-vercel"),
+        ("Devtint Endpoint Scanner (آزمایشی)", "ابزار اسکن PowerShell؛ مخزن کم‌فعالیت است و خروجی آن بدون تست وارد اشتراک عمومی نمی‌شود.", "https://github.com/devtint/CFWG_WARP_ENDPOINT_SCANNER"),
     ]
     app_cards = "".join(
         f'<article class="card"><div class="top"><span>برنامه / ابزار</span><span>لینک رسمی</span></div>'
@@ -207,6 +210,7 @@ footer{{color:var(--muted);font-size:12px;margin-top:24px}}
 <div class="grid">{''.join(rows)}{zip_link}</div>
 <h2 style="margin-top:30px">برنامه‌ها و ابزارهای موردنیاز</h2>
 <p class="note">برای MASQUE و AmneziaWG حتماً نسخه و هسته سازگار را نصب کنید؛ پشتیبانی همه نسخه‌های هر برنامه یکسان نیست.</p>
+<p class="note">وضعیت منابع تکمیلی: byJoey فقط Artifact قابل‌دانلود می‌سازد و فید عمومی پایدار ندارد؛ Nellimonix مولد مستقل است و به میزبانی جدا نیاز دارد؛ اسکنر Devtint آزمایشی است. مخزن Delta-Kronecker/WARP-Config هنگام بررسی پاسخ 404 داد، بنابراین عمداً به اشتراک فعال اضافه نشد. هیچ‌یک از این موارد جایگزین منبع اصلی SeyedNG نشده‌اند.</p>
 <div class="grid">{app_cards}</div>
 <div class="note">توجه: انتشار فایل به معنی سالم یا متصل بودن همه سرورها نیست. این صفحه فعلاً دریافت و انتشار خودکار منابع را انجام می‌دهد؛ تست واقعی اتصال/سرعت هر endpoint جداگانه و از شبکه کاربر یا Runner لازم است. WARP به‌تنهایی موقعیت جغرافیایی خروجی را تضمین یا تغییر نمی‌دهد.</div>
 <footer>Hamyar VPN · اشتراک‌ها و ابزارهای پیشنهادی · بروزرسانی خودکار</footer>
