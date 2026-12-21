@@ -177,6 +177,7 @@ def make_page(manifest: dict[str, Any]) -> str:
         ("Mihomo Party", "ویندوز، مک و لینوکس؛ پروفایل‌های Clash/Mihomo", "https://github.com/mihomo-party-org/mihomo-party/releases/latest"),
         ("sing-box-lx", "هسته توسعه‌یافته؛ پشتیبانی MASQUE و AmneziaWG در بیلدهای مربوط", "https://github.com/Leadaxe/sing-box-lx/releases"),
         ("Xray-core", "هسته Xray؛ برای MASQUE به نسخه سازگار 26.10 یا جدیدتر نیاز است", "https://github.com/XTLS/Xray-core/releases/latest"),
+        ("WarpScout", "ابزار اسکن endpoint و ساخت خروجی برای Xray، sing-box و Mihomo", "https://github.com/vernette/warpscout/releases"),
     ]
     app_cards = "".join(
         f'<article class="card"><div class="top"><span>برنامه / ابزار</span><span>لینک رسمی</span></div>'
