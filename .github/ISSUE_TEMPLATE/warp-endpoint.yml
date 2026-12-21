@@ -1,0 +1,36 @@
+name: افزودن IP برای بررسی WARP
+description: ارسال IP یا آدرس endpoint که خودتان پیدا کرده‌اید
+title: "[WARP endpoint] "
+labels: ["warp-endpoint"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        فقط endpointهایی را ارسال کنید که مجاز به بررسی آن‌ها هستید. حداکثر ۱۰ مورد در هر درخواست.
+  - type: textarea
+    id: endpoints
+    attributes:
+      label: IP یا IP:Port
+      description: هر خط یک آدرس؛ نمونه 104.16.50.65:443
+      placeholder: |
+        104.16.50.65:443
+        104.18.208.69:443
+    validations:
+      required: true
+  - type: dropdown
+    id: protocol
+    attributes:
+      label: پروتکل
+      options:
+        - MASQUE
+        - WireGuard
+        - نامشخص
+    validations:
+      required: true
+  - type: textarea
+    id: note
+    attributes:
+      label: توضیحات (اختیاری)
+      description: منبع پیدا کردن IP یا توضیح کوتاه
+    validations:
+      required: false
