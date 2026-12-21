@@ -177,12 +177,6 @@ def make_page(manifest: dict[str, Any]) -> str:
         ("Mihomo Party", "ویندوز، مک و لینوکس؛ پروفایل‌های Clash/Mihomo", "https://github.com/mihomo-party-org/mihomo-party/releases/latest"),
         ("sing-box-lx", "هسته توسعه‌یافته؛ پشتیبانی MASQUE و AmneziaWG در بیلدهای مربوط", "https://github.com/Leadaxe/sing-box-lx/releases"),
         ("Xray-core", "هسته Xray؛ برای MASQUE به نسخه سازگار 26.10 یا جدیدتر نیاز است", "https://github.com/XTLS/Xray-core/releases/latest"),
-        ("WarpScout", "ابزار اسکن endpoint و ساخت خروجی برای Xray، sing-box و Mihomo", "https://github.com/vernette/warpscout/releases"),
-        ("CF WARP Converter", "ابزار تبدیل و ساخت پروفایل‌های WARP، WireGuard و MASQUE", "https://github.com/juerson/cfwarp-converter"),
-        ("WARP MASQUE Docker", "راه‌اندازی WARP به‌شکل SOCKS5/HTTP یا TUN روی سرور", "https://github.com/akumaginkou/warp-masque"),
-        ("byJoey WARP MASQUE Actions", "تولید MASQUE برای Mihomo؛ خروجی در Artifact همان اجرای GitHub Actions است و فید عمومی دائمی نیست.", "https://github.com/byJoey/warp-masque-actions"),
-        ("Nellimonix WARP Generator", "مولد WireGuard، AmneziaWG و MASQUE؛ برای استفاده مستقل باید روی سرویس جداگانه میزبانی شود.", "https://github.com/nellimonix/warp-config-generator-vercel"),
-        ("Devtint Endpoint Scanner (آزمایشی)", "ابزار اسکن PowerShell؛ مخزن کم‌فعالیت است و خروجی آن بدون تست وارد اشتراک عمومی نمی‌شود.", "https://github.com/devtint/CFWG_WARP_ENDPOINT_SCANNER"),
     ]
     app_cards = "".join(
         f'<article class="card"><div class="top"><span>برنامه / ابزار</span><span>لینک رسمی</span></div>'
@@ -210,7 +204,6 @@ footer{{color:var(--muted);font-size:12px;margin-top:24px}}
 <div class="grid">{''.join(rows)}{zip_link}</div>
 <h2 style="margin-top:30px">برنامه‌ها و ابزارهای موردنیاز</h2>
 <p class="note">برای MASQUE و AmneziaWG حتماً نسخه و هسته سازگار را نصب کنید؛ پشتیبانی همه نسخه‌های هر برنامه یکسان نیست.</p>
-<p class="note">وضعیت منابع تکمیلی: byJoey فقط Artifact قابل‌دانلود می‌سازد و فید عمومی پایدار ندارد؛ Nellimonix مولد مستقل است و به میزبانی جدا نیاز دارد؛ اسکنر Devtint آزمایشی است. مخزن Delta-Kronecker/WARP-Config هنگام بررسی پاسخ 404 داد، بنابراین عمداً به اشتراک فعال اضافه نشد. هیچ‌یک از این موارد جایگزین منبع اصلی SeyedNG نشده‌اند.</p>
 <div class="grid">{app_cards}</div>
 <h2 style="margin-top:30px">اسکنر و افزودن IP دلخواه</h2>
 <p class="note">می‌توانی IP یا IP:Port پیدا‌شده با VPN Scout را برای بررسی اولیه ثبت کنی. درخواست از طریق فرم GitHub ثبت و پس از اعتبارسنجی وارد صف بررسی می‌شود.</p>
