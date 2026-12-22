@@ -1,4 +1,33 @@
 {
   "channels": [],
-  "feeds": []
+  "feeds": [
+    {
+      "name": "Pawdroid-Free-servers",
+      "url": "https://raw.githubusercontent.com/Pawdroid/Free-servers/refs/heads/main/sub"
+    },
+    {
+      "name": "Surfboardv2ray-TGParse-VLESS",
+      "url": "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/vless"
+    },
+    {
+      "name": "Surfboardv2ray-TGParse-SS",
+      "url": "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/ss"
+    },
+    {
+      "name": "liketolivefree-kobabi",
+      "url": "https://raw.githubusercontent.com/liketolivefree/kobabi/main/sub.txt"
+    },
+    {
+      "name": "MhdiTaheri-V2rayCollector-Mix",
+      "url": "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector_Py/refs/heads/main/sub/Mix/mix.txt"
+    },
+    {
+      "name": "barry-far-V2ray-Config-Sub2",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub2.txt"
+    },
+    {
+      "name": "Argh94-Hysteria2",
+      "url": "https://raw.githubusercontent.com/Argh94/V2RayAutoConfig/refs/heads/main/configs/Hysteria2.txt"
+    }
+  ]
 }
