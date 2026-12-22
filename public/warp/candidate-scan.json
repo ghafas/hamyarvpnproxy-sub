@@ -1,57 +1,17 @@
 {
-  "checked_at": "2026-12-21T21:13:51.432100+00:00",
+  "checked_at": "2026-12-22T06:55:58.052333+00:00",
   "automatic_candidates": 73,
   "manual_candidates": 10,
   "notice": "Automatic mode checks exact MASQUE endpoints found in the configured upstream feeds; it does not discover new IP ranges. TCP reachability is not proof of a working MASQUE tunnel. WireGuard requires a real handshake. No candidate is auto-added to subscriptions.",
   "results": [
     {
-      "host": "162.159.198.126",
-      "port": 8095,
-      "protocol": "MASQUE",
-      "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:50.945232+00:00",
-      "status": "tcp_open",
-      "tcp_ms": 11.8,
-      "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
-    },
-    {
-      "host": "162.159.198.2",
-      "port": 8443,
-      "protocol": "MASQUE",
-      "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:50.957086+00:00",
-      "status": "tcp_open",
-      "tcp_ms": 6.4,
-      "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
-    },
-    {
-      "host": "162.159.198.180",
-      "port": 8443,
-      "protocol": "MASQUE",
-      "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:50.963501+00:00",
-      "status": "tcp_open",
-      "tcp_ms": 6.6,
-      "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
-    },
-    {
-      "host": "162.159.198.252",
-      "port": 4443,
-      "protocol": "MASQUE",
-      "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:50.970156+00:00",
-      "status": "tcp_open",
-      "tcp_ms": 6.4,
-      "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
-    },
-    {
       "host": "162.159.198.160",
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:50.976589+00:00",
+      "checked_at": "2026-12-22T06:55:57.706037+00:00",
       "status": "tcp_open",
-      "tcp_ms": 6.3,
+      "tcp_ms": 6.0,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -59,9 +19,9 @@
       "port": 443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:50.982892+00:00",
+      "checked_at": "2026-12-22T06:55:57.712128+00:00",
       "status": "tcp_open",
-      "tcp_ms": 6.1,
+      "tcp_ms": 6.3,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -69,9 +29,9 @@
       "port": 443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:50.988956+00:00",
+      "checked_at": "2026-12-22T06:55:57.718393+00:00",
       "status": "tcp_open",
-      "tcp_ms": 6.6,
+      "tcp_ms": 6.5,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -79,9 +39,9 @@
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:50.995527+00:00",
+      "checked_at": "2026-12-22T06:55:57.724911+00:00",
       "status": "tcp_open",
-      "tcp_ms": 6.4,
+      "tcp_ms": 6.3,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -89,9 +49,9 @@
       "port": 443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.001950+00:00",
+      "checked_at": "2026-12-22T06:55:57.731236+00:00",
       "status": "tcp_open",
-      "tcp_ms": 6.7,
+      "tcp_ms": 6.2,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -99,7 +59,7 @@
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.008693+00:00",
+      "checked_at": "2026-12-22T06:55:57.737405+00:00",
       "status": "tcp_open",
       "tcp_ms": 6.3,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
@@ -109,9 +69,9 @@
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.014994+00:00",
+      "checked_at": "2026-12-22T06:55:57.743677+00:00",
       "status": "tcp_open",
-      "tcp_ms": 10.8,
+      "tcp_ms": 5.8,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -119,9 +79,9 @@
       "port": 443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.025852+00:00",
+      "checked_at": "2026-12-22T06:55:57.749492+00:00",
       "status": "tcp_open",
-      "tcp_ms": 6.5,
+      "tcp_ms": 6.3,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -129,9 +89,9 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.032324+00:00",
+      "checked_at": "2026-12-22T06:55:57.755811+00:00",
       "status": "tcp_open",
-      "tcp_ms": 7.6,
+      "tcp_ms": 6.4,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -139,9 +99,9 @@
       "port": 8443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.039946+00:00",
+      "checked_at": "2026-12-22T06:55:57.762245+00:00",
       "status": "tcp_open",
-      "tcp_ms": 6.6,
+      "tcp_ms": 5.7,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -149,9 +109,29 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.046553+00:00",
+      "checked_at": "2026-12-22T06:55:57.767999+00:00",
       "status": "tcp_open",
-      "tcp_ms": 6.4,
+      "tcp_ms": 6.5,
+      "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
+    },
+    {
+      "host": "162.159.198.252",
+      "port": 4443,
+      "protocol": "MASQUE",
+      "source": "warp/xray-masque.txt",
+      "checked_at": "2026-12-22T06:55:57.774548+00:00",
+      "status": "tcp_open",
+      "tcp_ms": 6.5,
+      "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
+    },
+    {
+      "host": "162.159.198.2",
+      "port": 8443,
+      "protocol": "MASQUE",
+      "source": "warp/xray-masque.txt",
+      "checked_at": "2026-12-22T06:55:57.781096+00:00",
+      "status": "tcp_open",
+      "tcp_ms": 6.1,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -159,9 +139,9 @@
       "port": 8443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.052953+00:00",
+      "checked_at": "2026-12-22T06:55:57.787159+00:00",
       "status": "tcp_open",
-      "tcp_ms": 6.3,
+      "tcp_ms": 5.9,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -169,9 +149,9 @@
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.059276+00:00",
+      "checked_at": "2026-12-22T06:55:57.793073+00:00",
       "status": "tcp_open",
-      "tcp_ms": 8.4,
+      "tcp_ms": 6.2,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -179,9 +159,9 @@
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.067691+00:00",
+      "checked_at": "2026-12-22T06:55:57.799294+00:00",
       "status": "tcp_open",
-      "tcp_ms": 6.7,
+      "tcp_ms": 5.8,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -189,9 +169,9 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.074451+00:00",
+      "checked_at": "2026-12-22T06:55:57.805154+00:00",
       "status": "tcp_open",
-      "tcp_ms": 11.5,
+      "tcp_ms": 5.7,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -199,9 +179,9 @@
       "port": 8443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.085944+00:00",
+      "checked_at": "2026-12-22T06:55:57.810916+00:00",
       "status": "tcp_open",
-      "tcp_ms": 7.6,
+      "tcp_ms": 6.4,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -209,9 +189,9 @@
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.093508+00:00",
+      "checked_at": "2026-12-22T06:55:57.817371+00:00",
       "status": "tcp_open",
-      "tcp_ms": 6.4,
+      "tcp_ms": 5.8,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -219,9 +199,9 @@
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.099878+00:00",
+      "checked_at": "2026-12-22T06:55:57.823133+00:00",
       "status": "tcp_open",
-      "tcp_ms": 6.9,
+      "tcp_ms": 6.1,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -229,9 +209,9 @@
       "port": 8443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.106838+00:00",
+      "checked_at": "2026-12-22T06:55:57.829196+00:00",
       "status": "tcp_open",
-      "tcp_ms": 8.9,
+      "tcp_ms": 6.1,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -239,9 +219,9 @@
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.115750+00:00",
+      "checked_at": "2026-12-22T06:55:57.835302+00:00",
       "status": "tcp_open",
-      "tcp_ms": 9.0,
+      "tcp_ms": 5.8,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -249,9 +229,9 @@
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.124779+00:00",
+      "checked_at": "2026-12-22T06:55:57.841152+00:00",
       "status": "tcp_open",
-      "tcp_ms": 9.4,
+      "tcp_ms": 6.0,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -259,9 +239,9 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.134164+00:00",
+      "checked_at": "2026-12-22T06:55:57.847157+00:00",
       "status": "tcp_open",
-      "tcp_ms": 6.5,
+      "tcp_ms": 5.3,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -269,9 +249,9 @@
       "port": 443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.140669+00:00",
+      "checked_at": "2026-12-22T06:55:57.852418+00:00",
       "status": "tcp_open",
-      "tcp_ms": 6.0,
+      "tcp_ms": 6.3,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -279,9 +259,9 @@
       "port": 8443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.146707+00:00",
+      "checked_at": "2026-12-22T06:55:57.858777+00:00",
       "status": "tcp_open",
-      "tcp_ms": 12.7,
+      "tcp_ms": 6.5,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -289,9 +269,9 @@
       "port": 443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.159410+00:00",
+      "checked_at": "2026-12-22T06:55:57.865240+00:00",
       "status": "tcp_open",
-      "tcp_ms": 12.4,
+      "tcp_ms": 6.3,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -299,9 +279,9 @@
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.171797+00:00",
+      "checked_at": "2026-12-22T06:55:57.871547+00:00",
       "status": "tcp_open",
-      "tcp_ms": 11.6,
+      "tcp_ms": 6.5,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -309,9 +289,9 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.183380+00:00",
+      "checked_at": "2026-12-22T06:55:57.878059+00:00",
       "status": "tcp_open",
-      "tcp_ms": 6.4,
+      "tcp_ms": 6.1,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -319,9 +299,9 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.189796+00:00",
+      "checked_at": "2026-12-22T06:55:57.884125+00:00",
       "status": "tcp_open",
-      "tcp_ms": 6.3,
+      "tcp_ms": 6.4,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -329,9 +309,9 @@
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.196071+00:00",
+      "checked_at": "2026-12-22T06:55:57.890507+00:00",
       "status": "tcp_open",
-      "tcp_ms": 11.9,
+      "tcp_ms": 6.4,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -339,9 +319,9 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.207942+00:00",
+      "checked_at": "2026-12-22T06:55:57.896906+00:00",
       "status": "tcp_open",
-      "tcp_ms": 11.8,
+      "tcp_ms": 6.3,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -349,9 +329,9 @@
       "port": 8443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.219801+00:00",
+      "checked_at": "2026-12-22T06:55:57.903259+00:00",
       "status": "tcp_open",
-      "tcp_ms": 11.1,
+      "tcp_ms": 6.4,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -359,9 +339,9 @@
       "port": 8443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.230881+00:00",
+      "checked_at": "2026-12-22T06:55:57.909705+00:00",
       "status": "tcp_open",
-      "tcp_ms": 9.1,
+      "tcp_ms": 6.1,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -369,7 +349,7 @@
       "port": 8443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.239947+00:00",
+      "checked_at": "2026-12-22T06:55:57.915774+00:00",
       "status": "unreachable",
       "detail": "[Errno 101] Network is unreachable"
     },
@@ -378,9 +358,9 @@
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.240001+00:00",
+      "checked_at": "2026-12-22T06:55:57.915825+00:00",
       "status": "tcp_open",
-      "tcp_ms": 12.0,
+      "tcp_ms": 6.6,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -388,9 +368,9 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.252051+00:00",
+      "checked_at": "2026-12-22T06:55:57.922433+00:00",
       "status": "tcp_open",
-      "tcp_ms": 12.4,
+      "tcp_ms": 6.0,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -398,7 +378,7 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.264508+00:00",
+      "checked_at": "2026-12-22T06:55:57.928459+00:00",
       "status": "unreachable",
       "detail": "[Errno 101] Network is unreachable"
     },
@@ -407,7 +387,7 @@
       "port": 443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.264536+00:00",
+      "checked_at": "2026-12-22T06:55:57.928478+00:00",
       "status": "unreachable",
       "detail": "[Errno 101] Network is unreachable"
     },
@@ -416,9 +396,9 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.264552+00:00",
+      "checked_at": "2026-12-22T06:55:57.928490+00:00",
       "status": "tcp_open",
-      "tcp_ms": 6.9,
+      "tcp_ms": 6.3,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -426,7 +406,7 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.271507+00:00",
+      "checked_at": "2026-12-22T06:55:57.934816+00:00",
       "status": "unreachable",
       "detail": "[Errno 101] Network is unreachable"
     },
@@ -435,9 +415,9 @@
       "port": 8443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.271533+00:00",
+      "checked_at": "2026-12-22T06:55:57.934831+00:00",
       "status": "tcp_open",
-      "tcp_ms": 17.0,
+      "tcp_ms": 5.7,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -445,7 +425,7 @@
       "port": 443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.288501+00:00",
+      "checked_at": "2026-12-22T06:55:57.940561+00:00",
       "status": "unreachable",
       "detail": "[Errno 101] Network is unreachable"
     },
@@ -454,9 +434,9 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.288540+00:00",
+      "checked_at": "2026-12-22T06:55:57.940575+00:00",
       "status": "tcp_open",
-      "tcp_ms": 7.5,
+      "tcp_ms": 5.8,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -464,7 +444,7 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.296026+00:00",
+      "checked_at": "2026-12-22T06:55:57.946430+00:00",
       "status": "unreachable",
       "detail": "[Errno 101] Network is unreachable"
     },
@@ -473,9 +453,9 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.296049+00:00",
+      "checked_at": "2026-12-22T06:55:57.946449+00:00",
       "status": "tcp_open",
-      "tcp_ms": 7.6,
+      "tcp_ms": 6.2,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -483,7 +463,7 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.303636+00:00",
+      "checked_at": "2026-12-22T06:55:57.952683+00:00",
       "status": "unreachable",
       "detail": "[Errno 101] Network is unreachable"
     },
@@ -492,7 +472,7 @@
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.303660+00:00",
+      "checked_at": "2026-12-22T06:55:57.952696+00:00",
       "status": "unreachable",
       "detail": "[Errno 101] Network is unreachable"
     },
@@ -501,9 +481,9 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.303673+00:00",
+      "checked_at": "2026-12-22T06:55:57.952705+00:00",
       "status": "tcp_open",
-      "tcp_ms": 7.7,
+      "tcp_ms": 6.4,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -511,7 +491,7 @@
       "port": 443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.311382+00:00",
+      "checked_at": "2026-12-22T06:55:57.959108+00:00",
       "status": "unreachable",
       "detail": "[Errno 101] Network is unreachable"
     },
@@ -520,9 +500,9 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.311401+00:00",
+      "checked_at": "2026-12-22T06:55:57.959122+00:00",
       "status": "tcp_open",
-      "tcp_ms": 12.6,
+      "tcp_ms": 6.4,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -530,7 +510,7 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.324046+00:00",
+      "checked_at": "2026-12-22T06:55:57.965514+00:00",
       "status": "unreachable",
       "detail": "[Errno 101] Network is unreachable"
     },
@@ -539,9 +519,9 @@
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.324066+00:00",
+      "checked_at": "2026-12-22T06:55:57.965530+00:00",
       "status": "tcp_open",
-      "tcp_ms": 11.2,
+      "tcp_ms": 6.0,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -549,28 +529,37 @@
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/xray-masque.txt",
-      "checked_at": "2026-12-21T21:13:51.335279+00:00",
+      "checked_at": "2026-12-22T06:55:57.971517+00:00",
       "status": "unreachable",
       "detail": "[Errno 101] Network is unreachable"
     },
     {
-      "host": "162.159.198.126",
-      "port": 443,
+      "host": "162.159.198.186",
+      "port": 4443,
       "protocol": "MASQUE",
-      "source": "warp/masque-mahsang.txt",
-      "checked_at": "2026-12-21T21:13:51.335305+00:00",
+      "source": "warp/xray-masque.txt",
+      "checked_at": "2026-12-22T06:55:57.971535+00:00",
       "status": "tcp_open",
       "tcp_ms": 6.2,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
+    },
+    {
+      "host": "2606:4700:103:227c:79f8:28e0:c8a9:9f4a",
+      "port": 8095,
+      "protocol": "MASQUE",
+      "source": "warp/xray-masque.txt",
+      "checked_at": "2026-12-22T06:55:57.977728+00:00",
+      "status": "unreachable",
+      "detail": "[Errno 101] Network is unreachable"
     },
     {
       "host": "162.159.198.141",
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/masque-mahsang.txt",
-      "checked_at": "2026-12-21T21:13:51.341518+00:00",
+      "checked_at": "2026-12-22T06:55:57.977743+00:00",
       "status": "tcp_open",
-      "tcp_ms": 8.7,
+      "tcp_ms": 6.5,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -578,9 +567,9 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/masque-mahsang.txt",
-      "checked_at": "2026-12-21T21:13:51.350199+00:00",
+      "checked_at": "2026-12-22T06:55:57.984243+00:00",
       "status": "tcp_open",
-      "tcp_ms": 7.2,
+      "tcp_ms": 6.5,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -588,9 +577,9 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/masque-mahsang.txt",
-      "checked_at": "2026-12-21T21:13:51.357418+00:00",
+      "checked_at": "2026-12-22T06:55:57.990754+00:00",
       "status": "tcp_open",
-      "tcp_ms": 7.3,
+      "tcp_ms": 5.7,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -598,9 +587,9 @@
       "port": 443,
       "protocol": "MASQUE",
       "source": "warp/masque-mahsang.txt",
-      "checked_at": "2026-12-21T21:13:51.364685+00:00",
+      "checked_at": "2026-12-22T06:55:57.996494+00:00",
       "status": "tcp_open",
-      "tcp_ms": 11.5,
+      "tcp_ms": 6.1,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -608,9 +597,9 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/masque-mahsang.txt",
-      "checked_at": "2026-12-21T21:13:51.376194+00:00",
+      "checked_at": "2026-12-22T06:55:58.002635+00:00",
       "status": "tcp_open",
-      "tcp_ms": 8.7,
+      "tcp_ms": 6.1,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -618,9 +607,9 @@
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/masque-mahsang.txt",
-      "checked_at": "2026-12-21T21:13:51.384945+00:00",
+      "checked_at": "2026-12-22T06:55:58.008786+00:00",
       "status": "tcp_open",
-      "tcp_ms": 7.9,
+      "tcp_ms": 5.9,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -628,9 +617,9 @@
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/masque-mahsang.txt",
-      "checked_at": "2026-12-21T21:13:51.392883+00:00",
+      "checked_at": "2026-12-22T06:55:58.014697+00:00",
       "status": "tcp_open",
-      "tcp_ms": 11.5,
+      "tcp_ms": 6.0,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -638,7 +627,7 @@
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/masque-mahsang.txt",
-      "checked_at": "2026-12-21T21:13:51.404440+00:00",
+      "checked_at": "2026-12-22T06:55:58.020706+00:00",
       "status": "unreachable",
       "detail": "[Errno 101] Network is unreachable"
     },
@@ -647,9 +636,9 @@
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/masque-mahsang.txt",
-      "checked_at": "2026-12-21T21:13:51.404472+00:00",
+      "checked_at": "2026-12-22T06:55:58.020727+00:00",
       "status": "tcp_open",
-      "tcp_ms": 6.0,
+      "tcp_ms": 6.3,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -657,7 +646,7 @@
       "port": 8443,
       "protocol": "MASQUE",
       "source": "warp/masque-mahsang.txt",
-      "checked_at": "2026-12-21T21:13:51.410507+00:00",
+      "checked_at": "2026-12-22T06:55:58.027078+00:00",
       "status": "unreachable",
       "detail": "[Errno 101] Network is unreachable"
     },
@@ -666,7 +655,7 @@
       "port": 8443,
       "protocol": "MASQUE",
       "source": "warp/masque-mahsang.txt",
-      "checked_at": "2026-12-21T21:13:51.410529+00:00",
+      "checked_at": "2026-12-22T06:55:58.027109+00:00",
       "status": "unreachable",
       "detail": "[Errno 101] Network is unreachable"
     },
@@ -675,9 +664,9 @@
       "port": 443,
       "protocol": "MASQUE",
       "source": "warp/masque-mahsang.txt",
-      "checked_at": "2026-12-21T21:13:51.410543+00:00",
+      "checked_at": "2026-12-22T06:55:58.027118+00:00",
       "status": "tcp_open",
-      "tcp_ms": 6.2,
+      "tcp_ms": 6.1,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -685,9 +674,9 @@
       "port": 443,
       "protocol": "MASQUE",
       "source": "warp/masque-mahsang.txt",
-      "checked_at": "2026-12-21T21:13:51.416766+00:00",
+      "checked_at": "2026-12-22T06:55:58.033255+00:00",
       "status": "tcp_open",
-      "tcp_ms": 7.3,
+      "tcp_ms": 6.2,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -695,7 +684,7 @@
       "port": 8095,
       "protocol": "MASQUE",
       "source": "warp/masque-mahsang.txt",
-      "checked_at": "2026-12-21T21:13:51.424075+00:00",
+      "checked_at": "2026-12-22T06:55:58.039505+00:00",
       "status": "unreachable",
       "detail": "[Errno 101] Network is unreachable"
     },
@@ -704,9 +693,9 @@
       "port": 4443,
       "protocol": "MASQUE",
       "source": "warp/masque-mahsang.txt",
-      "checked_at": "2026-12-21T21:13:51.424098+00:00",
+      "checked_at": "2026-12-22T06:55:58.039520+00:00",
       "status": "tcp_open",
-      "tcp_ms": 7.8,
+      "tcp_ms": 6.4,
       "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
@@ -714,16 +703,26 @@
       "port": 443,
       "protocol": "MASQUE",
       "source": "warp/masque-mahsang.txt",
-      "checked_at": "2026-12-21T21:13:51.431925+00:00",
+      "checked_at": "2026-12-22T06:55:58.045914+00:00",
       "status": "unreachable",
       "detail": "[Errno 101] Network is unreachable"
+    },
+    {
+      "host": "162.159.198.186",
+      "port": 8095,
+      "protocol": "MASQUE",
+      "source": "warp/masque-mahsang.txt",
+      "checked_at": "2026-12-22T06:55:58.045932+00:00",
+      "status": "tcp_open",
+      "tcp_ms": 6.3,
+      "detail": "TCP port reachable only; MASQUE authentication and tunnel not verified."
     },
     {
       "host": "2606:4700:d0:0:8699:8607:caef:692d",
       "port": 500,
       "protocol": "WireGuard",
       "source": "manual submission",
-      "checked_at": "2026-12-21T21:13:51.431944+00:00",
+      "checked_at": "2026-12-22T06:55:58.052219+00:00",
       "status": "not_tested",
       "detail": "WireGuard requires a real UDP handshake and valid peer credentials."
     },
@@ -732,7 +731,7 @@
       "port": 2408,
       "protocol": "WireGuard",
       "source": "manual submission",
-      "checked_at": "2026-12-21T21:13:51.431946+00:00",
+      "checked_at": "2026-12-22T06:55:58.052224+00:00",
       "status": "not_tested",
       "detail": "WireGuard requires a real UDP handshake and valid peer credentials."
     },
@@ -741,7 +740,7 @@
       "port": 2408,
       "protocol": "WireGuard",
       "source": "manual submission",
-      "checked_at": "2026-12-21T21:13:51.431948+00:00",
+      "checked_at": "2026-12-22T06:55:58.052226+00:00",
       "status": "not_tested",
       "detail": "WireGuard requires a real UDP handshake and valid peer credentials."
     },
@@ -750,7 +749,7 @@
       "port": 2408,
       "protocol": "WireGuard",
       "source": "manual submission",
-      "checked_at": "2026-12-21T21:13:51.431953+00:00",
+      "checked_at": "2026-12-22T06:55:58.052228+00:00",
       "status": "not_tested",
       "detail": "WireGuard requires a real UDP handshake and valid peer credentials."
     },
@@ -759,7 +758,7 @@
       "port": 2408,
       "protocol": "WireGuard",
       "source": "manual submission",
-      "checked_at": "2026-12-21T21:13:51.431956+00:00",
+      "checked_at": "2026-12-22T06:55:58.052232+00:00",
       "status": "not_tested",
       "detail": "WireGuard requires a real UDP handshake and valid peer credentials."
     },
@@ -768,7 +767,7 @@
       "port": 2408,
       "protocol": "WireGuard",
       "source": "manual submission",
-      "checked_at": "2026-12-21T21:13:51.431958+00:00",
+      "checked_at": "2026-12-22T06:55:58.052234+00:00",
       "status": "not_tested",
       "detail": "WireGuard requires a real UDP handshake and valid peer credentials."
     },
@@ -777,7 +776,7 @@
       "port": 2408,
       "protocol": "WireGuard",
       "source": "manual submission",
-      "checked_at": "2026-12-21T21:13:51.431960+00:00",
+      "checked_at": "2026-12-22T06:55:58.052235+00:00",
       "status": "not_tested",
       "detail": "WireGuard requires a real UDP handshake and valid peer credentials."
     },
@@ -786,7 +785,7 @@
       "port": 2408,
       "protocol": "WireGuard",
       "source": "manual submission",
-      "checked_at": "2026-12-21T21:13:51.431962+00:00",
+      "checked_at": "2026-12-22T06:55:58.052237+00:00",
       "status": "not_tested",
       "detail": "WireGuard requires a real UDP handshake and valid peer credentials."
     },
@@ -795,7 +794,7 @@
       "port": 1701,
       "protocol": "WireGuard",
       "source": "manual submission",
-      "checked_at": "2026-12-21T21:13:51.431963+00:00",
+      "checked_at": "2026-12-22T06:55:58.052239+00:00",
       "status": "not_tested",
       "detail": "WireGuard requires a real UDP handshake and valid peer credentials."
     },
@@ -804,7 +803,7 @@
       "port": 2408,
       "protocol": "WireGuard",
       "source": "manual submission",
-      "checked_at": "2026-12-21T21:13:51.431965+00:00",
+      "checked_at": "2026-12-22T06:55:58.052240+00:00",
       "status": "not_tested",
       "detail": "WireGuard requires a real UDP handshake and valid peer credentials."
     }
