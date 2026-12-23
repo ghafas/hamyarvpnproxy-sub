@@ -35,11 +35,13 @@ A Persian-first static web app for preparing and managing Cloudflare WARP over M
 - AES-GCM encrypted local backup and restore using Web Crypto.
 - Light/dark theme and service-worker offline shell caching.
 
-## sing-box-lx WARP MASQUE export
+## L×Box Android and WARP MASQUE export
 
-The existing **خروجی sing-box** tab also contains a separate **ساخت WARP برای sing-box-lx** form. It emits the fork's documented `type: "masque"` outbound with `profile: "cloudflare"`, registered device keys, tunnel IPs, TLS server name, MTU and `vhttp` transport. Multiple server addresses become separate MASQUE outbounds with a `urltest`/selector group.
+The **خروجی Sing-box** tab includes an L×Box-specific WARP MASQUE link builder. It emits the documented `masque://` share-link format accepted by L×Box, including the ECDSA P-256 private/public DER keys, tunnel addresses, endpoint, `profile=cloudflare`, `vhttp`, SNI, MTU and optional timeouts. Multiple endpoint addresses become separate importable links in a TXT file.
 
-This is not the Hiddify `type: "warp"` endpoint schema and must not be imported into the official sing-box core. The form does not register a Cloudflare device: sing-box-lx explicitly expects the app or a converter to provide the registered private/public keys and tunnel IP addresses. The user must obtain those values from a WARP registration flow before generating the profile. The fork's MASQUE outbound has no native `scanner.cidrs` field; multiple candidate addresses are represented as separate outbounds and tested by `urltest`, not by Hiddify's protocol-level scanner.
+Recommended Android client: [L×Box on Google Play](https://play.google.com/store/apps/details?id=com.leadaxe.lxbox) or [GitHub Releases](https://github.com/Leadaxe/LxBox/releases/latest). L×Box bundles the Leadaxe sing-box-lx core and supports Cloudflare WARP over MASQUE. The safest setup is to register WARP directly inside L×Box (Servers → Get WARP → Transport: MASQUE → Register); the private key is generated and retained on the phone. The website's link builder is only for an already-registered MASQUE account and is not a registration service.
+
+The separate standard MASQUE client section is for RFC 9484 / CONNECT-IP servers, not Cloudflare WARP. It targets official sing-box versions that include `masque-client`; do not confuse it with the Cloudflare-specific L×Box `masque` profile.
 
 ## How WARP registration works
 
