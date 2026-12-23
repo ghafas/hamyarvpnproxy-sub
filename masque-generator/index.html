@@ -132,7 +132,7 @@ https://speed.cloudflare.com/__down?bytes=100000</textarea></div><button class="
 </div>
 <div class="row">
  <div class="field"><label for="sbPort">پورت</label><input id="sbPort" type="number" min="1" max="65535" value="443" dir="ltr"></div>
- <div class="field"><label for="sbVersion">نسخه HTTP</label><select id="sbVersion"><option value="0">Auto / پیش‌فرض هسته</option><option value="3">HTTP/3 · QUIC</option><option value="2">HTTP/2 · TCP</option><option value="1">HTTP/1.1</option></select></div>
+ <div class="field"><label for="sbVersion">نسخه HTTP</label><select id="sbVersion"><option value="3" selected>HTTP/3 · QUIC (پیش‌فرض)</option><option value="2">HTTP/2 · TCP</option><option value="1">HTTP/1.1</option></select></div>
 </div>
 <div class="row">
  <div class="field"><label for="sbSni">TLS Server Name (SNI)</label><input id="sbSni" placeholder="دامنه گواهی TLS سرور" dir="ltr"></div>
@@ -147,7 +147,7 @@ https://speed.cloudflare.com/__down?bytes=100000</textarea></div><button class="
  <div class="field"><label for="sbMtu">MTU</label><select id="sbMtu"><option>1280</option><option>1320</option><option>1360</option><option>1400</option></select></div>
 </div>
 <div class="check"><input type="checkbox" id="sbSystem"><label for="sbSystem">استفاده از System Interface (نیازمند مجوز سیستم‌عامل؛ پیش‌فرض خاموش)</label></div>
-<div class="actions"><button type="button" class="primary" id="buildSingbox">ساخت JSON sing-box</button><button type="button" id="copySingbox">کپی JSON</button><button type="button" id="downloadSingbox">دانلود فایل JSON</button></div>
+<div class="actions"><button type="button" class="primary" id="buildSingbox">ساخت JSON sing-box</button><button type="button" id="copySingbox">کپی JSON</button><button type="button" id="downloadSingbox">دانلود فایل JSON</button><button type="button" class="primary" id="shareSingbox">اشتراک‌گذاری مستقیم با برنامه‌ها</button></div>
 <pre id="singboxOutput" class="out">پس از واردکردن اطلاعات سرور، JSON مستقل sing-box اینجا ساخته می‌شود.</pre>
 <div id="singboxStatus" class="notice">اطلاعات سرور و در صورت نیاز نام کاربری/رمز عبور را فقط از ارائه‌دهنده سرور MASQUE دریافت کن. این مقادیر در همین مرورگر پردازش می‌شوند.</div>
 </div>
@@ -476,7 +476,7 @@ function buildSingboxConfig(){
  const domain=/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i.test(server);
  if(!(ipv4||ipv6||domain))throw Error('آدرس سرور باید IP یا دامنه معتبر و بدون https:// باشد.');
  if(!Number.isInteger(port)||port<1||port>65535)throw Error('پورت سرور معتبر نیست.');
- if(![0,1,2,3].includes(version))throw Error('نسخه HTTP معتبر نیست.');
+ if(![1,2,3].includes(version))throw Error('نسخه HTTP معتبر نیست.');
  if(!Number.isInteger(mtu)||mtu<1280||mtu>9000)throw Error('MTU باید عددی بین 1280 تا 9000 باشد.');
  if((username&&!password)||(!username&&password))throw Error('برای Basic Auth نام کاربری و رمز عبور را هر دو وارد کن.');
  const tag=name.replace(/[^a-zA-Z0-9._-]/g,'-').slice(0,60)||'Hamyar-MASQUE';
@@ -500,6 +500,22 @@ $('downloadSingbox').onclick=()=>{
  download(base+'.json',singboxConfigText,'application/json');
  $('singboxStatus').className='notice';$('singboxStatus').textContent='فایل '+base+'.json آماده دانلود شد. در sing-box از Import/افزودن فایل کانفیگ استفاده کن.';
 };
+
+$('shareSingbox').onclick=async()=>{
+ if(!singboxConfigText){$('buildSingbox').click();if(!singboxConfigText)return}
+ const base=($('sbName').value.trim()||'Hamyar-MASQUE').replace(/[^a-zA-Z0-9._-]+/g,'-');
+ const file=new File([singboxConfigText],base+'.json',{type:'application/json'});
+ try{
+  if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
+   await navigator.share({title:base,text:'پروفایل MASQUE مخصوص sing-box از Hamyar VPN',files:[file]});
+   $('singboxStatus').className='notice';$('singboxStatus').textContent='فایل به پنل اشتراک‌گذاری دستگاه ارسال شد. اگر sing-box در فهرست نبود، فایل را دانلود و از داخل برنامه Import کن.';
+  }else{
+   download(base+'.json',singboxConfigText,'application/json');
+   $('singboxStatus').className='notice warn';$('singboxStatus').textContent='اشتراک‌گذاری فایل در این مرورگر پشتیبانی نمی‌شود؛ فایل دانلود شد.';
+  }
+ }catch(e){if(e.name!=='AbortError'){$('singboxStatus').className='notice warn';$('singboxStatus').textContent='ارسال مستقیم انجام نشد؛ از دانلود JSON و Import داخل برنامه استفاده کن.'}}
+};
+
 
 function renderClients(){const os=$('os').value;$('clientList').innerHTML=clients.filter(c=>os==='all'||c.os.toLowerCase().includes(os.toLowerCase())).map(c=>'<div class="item"><strong>'+c.name+'</strong><br><small>'+c.os+'</small><p>'+c.compat+'</p><div class="actions">'+c.links.map(x=>'<a href="'+x[1]+'" target="_blank" rel="noopener">'+x[0]+'</a>').join(' · ')+'</div></div>').join('')}
 $('os').onchange=renderClients;renderClients();
