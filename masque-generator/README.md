@@ -37,11 +37,13 @@ A Persian-first static web app for preparing and managing Cloudflare WARP over M
 
 ## L×Box Android and WARP MASQUE export
 
-The **خروجی Sing-box** tab includes an L×Box-specific WARP MASQUE link builder. It emits the documented `masque://` share-link format accepted by L×Box, including the ECDSA P-256 private/public DER keys, tunnel addresses, endpoint, `profile=cloudflare`, `vhttp`, SNI, MTU and optional timeouts. Multiple endpoint addresses become separate importable links in a TXT file.
+The **خروجی Sing-box** tab includes an L×Box-specific WARP MASQUE link builder. First register a WARP MASQUE account inside L×Box (Servers → Get WARP → MASQUE → Register), then copy the generated `masque://` node link from the app and paste it into the builder's base-link field. Paste the healthy endpoint IPs (optionally with ports) from the site's scanner. The builder preserves the account's private key, server public-key pin and tunnel addresses, then rewrites only the endpoint, `vhttp` mode and node label. It emits one importable `masque://` link per endpoint, ready for L×Box.
 
-Recommended Android client: [L×Box on Google Play](https://play.google.com/store/apps/details?id=com.leadaxe.lxbox) or [GitHub Releases](https://github.com/Leadaxe/LxBox/releases/latest). L×Box bundles the Leadaxe sing-box-lx core and supports Cloudflare WARP over MASQUE. The safest setup is to register WARP directly inside L×Box (Servers → Get WARP → Transport: MASQUE → Register); the private key is generated and retained on the phone. The website's link builder is only for an already-registered MASQUE account and is not a registration service.
+The builder supports `vhttp=h3`, `vhttp=h2`, and `vhttp=auto` (H3 with H2 fallback on current L×Box cores). It accepts IPv4, domains, raw IPv6 (default port), and bracketed IPv6 with a port such as `[2606:4700::1]:443`. It does not register a new Cloudflare device or invent keys/addresses. The base link contains a private key: processing happens in the browser page, but the generated links and TXT file are secrets. Never publish them in a public subscription or channel.
 
-The separate standard MASQUE client section is for RFC 9484 / CONNECT-IP servers, not Cloudflare WARP. It targets official sing-box versions that include `masque-client`; do not confuse it with the Cloudflare-specific L×Box `masque` profile.
+Recommended Android client: [L×Box on Google Play](https://play.google.com/store/apps/details?id=com.leadaxe.lxbox) or [GitHub Releases](https://github.com/Leadaxe/LxBox/releases/latest). L×Box bundles the Leadaxe sing-box-lx core and supports Cloudflare WARP over MASQUE. Registering inside the app is the safest way to create the account because the private key is generated and retained on the phone.
+
+The separate standard MASQUE client section is for RFC 9484 / CONNECT-IP servers, not Cloudflare WARP. Do not confuse its `masque-client` schema with the Cloudflare-specific L×Box `masque` profile.
 
 ## How WARP registration works
 
