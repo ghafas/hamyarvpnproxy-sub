@@ -35,6 +35,12 @@ A Persian-first static web app for preparing and managing Cloudflare WARP over M
 - AES-GCM encrypted local backup and restore using Web Crypto.
 - Light/dark theme and service-worker offline shell caching.
 
+## sing-box-lx WARP MASQUE export
+
+The existing **خروجی sing-box** tab also contains a separate **ساخت WARP برای sing-box-lx** form. It emits the fork's documented `type: "masque"` outbound with `profile: "cloudflare"`, registered device keys, tunnel IPs, TLS server name, MTU and `vhttp` transport. Multiple server addresses become separate MASQUE outbounds with a `urltest`/selector group.
+
+This is not the Hiddify `type: "warp"` endpoint schema and must not be imported into the official sing-box core. The form does not register a Cloudflare device: sing-box-lx explicitly expects the app or a converter to provide the registered private/public keys and tunnel IP addresses. The user must obtain those values from a WARP registration flow before generating the profile. The fork's MASQUE outbound has no native `scanner.cidrs` field; multiple candidate addresses are represented as separate outbounds and tested by `urltest`, not by Hiddify's protocol-level scanner.
+
 ## How WARP registration works
 
 The website does **not** create or register a Cloudflare device. The generated profile delegates WARP device registration, key handling, MASQUE tunnel operation, endpoint scanning, and failover to Hiddify Core on the user's device. Use a Hiddify Core build that includes the required tunnel features: `with_masque` for MASQUE, `with_awg` for AmneziaWG, and `with_wireguard` for WireGuard. Standard Hiddify builds normally include these features.
