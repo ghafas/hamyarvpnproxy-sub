@@ -68,5 +68,159 @@
     "protocol": "WireGuard",
     "issue": 5,
     "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.198.243",
+    "port": 500,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.199.51",
+    "port": 1701,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.199.51",
+    "port": 8443,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.199.253",
+    "port": 8095,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.199.253",
+    "port": 4443,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.199.253",
+    "port": 4500,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.198.6",
+    "port": 443,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.199.51",
+    "port": 8095,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.198.6",
+    "port": 4500,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.198.6",
+    "port": 4443,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.199.51",
+    "port": 4500,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.198.6",
+    "port": 500,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.199.51",
+    "port": 500,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.198.6",
+    "port": 1701,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.199.51",
+    "port": 4443,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.198.6",
+    "port": 8443,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.198.6",
+    "port": 8095,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.198.243",
+    "port": 8095,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.198.243",
+    "port": 8443,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.198.243",
+    "port": 4443,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.199.51",
+    "port": 443,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
+  },
+  {
+    "host": "162.159.199.253",
+    "port": 500,
+    "protocol": "MASQUE",
+    "issue": 6,
+    "submitted_by": "ghafas"
   }
 ]
