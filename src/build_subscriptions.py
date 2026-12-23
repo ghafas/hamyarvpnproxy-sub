@@ -860,26 +860,43 @@ def make_asteriskbox(items: list[str], label: str) -> tuple[str, int, dict[str, 
     return encoded, len(outbounds), skipped
 
 
-IR_SINGBOX_RULESET_URL = "https://raw.githubusercontent.com/farshidmousavii/iran-ip-ranges/main/dist/sing-box/iran.json"
 IR_CLASH_RULESET_URL = "https://raw.githubusercontent.com/farshidmousavii/iran-ip-ranges/main/dist/clash/iran.yaml"
 IR_XRAY_RULES_URL = "https://raw.githubusercontent.com/farshidmousavii/iran-ip-ranges/main/dist/xray/iran.json"
 
 def fetch_iran_rules(session: requests.Session) -> tuple[dict, dict, dict]:
+    """Fetch optional Iran IP lists without making subscription generation depend on raw GitHub.
+
+    The Android Sing-box profile intentionally uses only inline .ir domain routing,
+    so it never downloads an iran-ip rule-set at startup.
+    """
+    sb = {"rules": []}  # Compatibility placeholder; make_singbox is self-contained.
+    fallbacks = {
+        "clash": {"payload": []},
+        "xray": {"rules": []},
+    }
     result = {}
-    for key, url in (("singbox", IR_SINGBOX_RULESET_URL), ("clash", IR_CLASH_RULESET_URL), ("xray", IR_XRAY_RULES_URL)):
-        response = session.get(url, timeout=TIMEOUT)
-        response.raise_for_status()
-        result[key] = yaml.safe_load(response.text) if key == "clash" else response.json()
-    sb, clash, xray = result["singbox"], result["clash"], result["xray"]
-    if not isinstance(sb, dict) or not isinstance(sb.get("rules"), list): raise ValueError("Invalid Iran Sing-box rules")
-    if not isinstance(clash, dict) or not isinstance(clash.get("payload"), list): raise ValueError("Invalid Iran Mihomo rules")
-    if not isinstance(xray, dict) or not isinstance(xray.get("rules"), list): raise ValueError("Invalid Iran Xray rules")
+    for key, url in (("clash", IR_CLASH_RULESET_URL), ("xray", IR_XRAY_RULES_URL)):
+        try:
+            response = session.get(url, timeout=TIMEOUT)
+            response.raise_for_status()
+            result[key] = yaml.safe_load(response.text) if key == "clash" else response.json()
+        except (requests.RequestException, ValueError, yaml.YAMLError) as exc:
+            print(f"Optional Iran {key} IP list unavailable; using .ir-domain-only fallback: {type(exc).__name__}")
+            result[key] = fallbacks[key]
+    clash, xray = result["clash"], result["xray"]
+    if not isinstance(clash, dict) or not isinstance(clash.get("payload"), list):
+        print("Invalid Iran Mihomo rules; using empty IP list.")
+        clash = fallbacks["clash"]
+    if not isinstance(xray, dict) or not isinstance(xray.get("rules"), list):
+        print("Invalid Iran Xray rules; using .ir-domain-only fallback.")
+        xray = fallbacks["xray"]
     for rule in xray["rules"]:
         if rule.get("type") == "field":
             rule["domain"] = list(dict.fromkeys(["domain:ir"] + rule.get("domain", [])))
             rule["outboundTag"] = "direct"
             break
-    else: xray["rules"].insert(0, {"type": "field", "domain": ["domain:ir"], "outboundTag": "direct"})
+    else:
+        xray["rules"].insert(0, {"type": "field", "domain": ["domain:ir"], "outboundTag": "direct"})
     return sb, clash, xray
 
 def make_singbox(items: list[str], label: str, iran_rules: dict) -> tuple[str, int, dict[str, int]]:
