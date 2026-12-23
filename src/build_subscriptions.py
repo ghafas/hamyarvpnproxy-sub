@@ -932,13 +932,14 @@ def make_singbox(items: list[str], label: str, iran_rules: dict) -> tuple[str, i
         ],
         "outbounds": outbounds,
         "route": {
-            "rule_set": [{"type": "remote", "tag": "iran-ip", "format": "source", "url": IR_SINGBOX_RULESET_URL, "update_interval": "12h"}],
+            # Avoid a startup-time dependency on raw.githubusercontent.com.
+            # Iran domains still bypass the proxy; IP-range rules are omitted
+            # from this self-contained mobile subscription.
             "auto_detect_interface": True,
             "default_domain_resolver": "local-dns",
             "final": final_tag,
             "rules": [
                 {"domain_suffix": ["ir"], "outbound": "direct"},
-                {"rule_set": ["iran-ip"], "outbound": "direct"},
                 {"domain": ["raw.githubusercontent.com", "www.gstatic.com",
                             "security.cloudflare-dns.com"], "action": "resolve"},
                 {"inbound": ["tun-in", "mixed-in"], "action": "sniff"},
