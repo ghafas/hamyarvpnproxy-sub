@@ -35,13 +35,13 @@ jobs:
           allowed_protocols = {"MASQUE", "WireGuard", "نامشخص"}
           if protocol not in allowed_protocols:
               raise SystemExit("Unsupported protocol")
-          allowed_ports = {443, 500, 1701, 2408, 4500}
+          allowed_ports = {443, 500, 1701, 2408, 4443, 4500, 8095, 8443}
           entries = []
           for line in raw.splitlines():
               line = line.strip().strip("`")
               if not line:
                   continue
-              if len(entries) >= 10:
+              if len(entries) >= 50:
                   raise SystemExit("Maximum 10 endpoints per issue")
               # Accept bracketed IPv6 with an explicit port, IPv4:port, or a bare IP.
               if line.startswith("[") and "]:" in line:
