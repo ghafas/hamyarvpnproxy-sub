@@ -749,8 +749,14 @@ def uri_to_singbox(uri: str) -> dict | None:
 
     if scheme == "vless":
         node.update({"type": "vless", "uuid": user})
-        if q.get("flow"):
-            node["flow"] = q["flow"]
+        flow = q.get("flow", "").strip().lower()
+        # Official sing-box supports the standard Vision flow, but not Xray-fork
+        # extensions such as xtls-rprx-vision-udp443. Skip incompatible nodes
+        # in Sing-box exports rather than publish a profile that fails to import.
+        if flow and flow != "xtls-rprx-vision":
+            return None
+        if flow:
+            node["flow"] = flow
     elif scheme == "trojan":
         node.update({"type": "trojan", "password": user})
     elif scheme == "tuic":
