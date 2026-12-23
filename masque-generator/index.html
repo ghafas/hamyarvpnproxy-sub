@@ -510,11 +510,32 @@ function buildWarpLXLinks(){
  const mode=$('lxWarpVhttp').value;
  const lines=[...new Set($('lxWarpServer').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];
  if(!raw.startsWith('masque://'))throw Error('لینک پایه باید با masque:// شروع شود؛ آن را از داخل L×Box کپی کن.');
- const base=raw.match(/^masque:\/\/([^@]+)@([[^\]]+\]|[^:/?#]+)(?::(\d+))?([^?#]*)(\?[^#]*)?(#.*)?$/i);
- if(!base)throw Error('ساختار لینک پایه MASQUE معتبر نیست یا بخش کلید خصوصی (@) پیدا نشد.');
- const userInfo=base[1],basePort=Number(base[3]||443),path=base[4]||'',fragment=base[6]||'';
- if(!userInfo||!Number.isInteger(basePort)||basePort<1||basePort>65535)throw Error('کلید یا پورت لینک پایه معتبر نیست.');
- const params=new URLSearchParams((base[5]||'').replace(/^\?/,''));
+ const at=raw.indexOf('@');
+ if(at<10)throw Error('ساختار لینک پایه MASQUE معتبر نیست یا بخش کلید خصوصی (@) پیدا نشد.');
+ const userInfo=raw.slice(9,at);
+ let rest=raw.slice(at+1),tail='';
+ const cut=rest.search(/[/?#]/);
+ if(cut>=0){tail=rest.slice(cut);rest=rest.slice(0,cut)}
+ let host='',basePort=443;
+ if(rest.startsWith('[')){
+  const close=rest.indexOf(']');
+  if(close<0)throw Error('IPv6 لینک پایه ناقص است.');
+  host=rest.slice(1,close);
+  const suffix=rest.slice(close+1);
+  if(suffix){if(!/^:\d+$/.test(suffix))throw Error('پورت لینک پایه معتبر نیست.');basePort=Number(suffix.slice(1))}
+ }else{
+  const colon=rest.lastIndexOf(':');
+  if(colon>=0&&rest.indexOf(':')===colon){host=rest.slice(0,colon);basePort=Number(rest.slice(colon+1))}
+  else host=rest;
+ }
+ if(!userInfo||!host||!Number.isInteger(basePort)||basePort<1||basePort>65535)throw Error('کلید یا آدرس لینک پایه معتبر نیست.');
+ let hash='',beforeHash=tail;
+ const hashAt=tail.indexOf('#');if(hashAt>=0){hash=tail.slice(hashAt);beforeHash=tail.slice(0,hashAt)}
+ let path='',rawQuery='';
+ const queryAt=beforeHash.indexOf('?');
+ if(queryAt>=0){path=beforeHash.slice(0,queryAt);rawQuery=beforeHash.slice(queryAt+1)}
+ else path=beforeHash;
+ const params=new URLSearchParams(rawQuery);
  if(!params.get('publickey'))throw Error('لینک پایه فاقد publickey است؛ لینک MASQUE را مستقیماً از L×Box کپی کن.');
  if(!params.get('address'))throw Error('لینک پایه فاقد address تونل است؛ از حساب MASQUE ثبت‌شده خودت استفاده کن.');
  if(!params.get('profile'))params.set('profile','cloudflare');
@@ -523,31 +544,31 @@ function buildWarpLXLinks(){
  const validIPv6=x=>x.includes(':')&&/^[0-9a-f:]+$/i.test(x)&&x.length<=45;
  const validDomain=x=>/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i.test(x);
  const endpoints=lines.map(line=>{
-  let host=line,port=basePort;
+  let endpointHost=line,port=basePort;
   if(line.startsWith('[')){
    const m=line.match(/^\[([^\]]+)\](?::(\d+))?$/);
    if(!m)throw Error('Endpoint نامعتبر: '+line);
-   host=m[1];if(m[2])port=Number(m[2]);
-   if(!validIPv6(host))throw Error('IPv6 نامعتبر: '+line);
+   endpointHost=m[1];if(m[2])port=Number(m[2]);
+   if(!validIPv6(endpointHost))throw Error('IPv6 نامعتبر: '+line);
   }else{
    const colons=(line.match(/:/g)||[]).length;
-   if(colons>1){host=line;if(!validIPv6(host))throw Error('IPv6 نامعتبر؛ برای تعیین پورت از قالب [IPv6]:Port استفاده کن: '+line)}
+   if(colons>1){endpointHost=line;if(!validIPv6(endpointHost))throw Error('IPv6 نامعتبر؛ برای تعیین پورت از قالب [IPv6]:Port استفاده کن: '+line)}
    else{
     const m=line.match(/^([^:]+)(?::(\d+))?$/);
     if(!m)throw Error('Endpoint نامعتبر: '+line);
-    host=m[1];if(m[2])port=Number(m[2]);
-    if(!(validIPv4(host)||validDomain(host)))throw Error('IP یا دامنه نامعتبر: '+line);
+    endpointHost=m[1];if(m[2])port=Number(m[2]);
+    if(!(validIPv4(endpointHost)||validDomain(endpointHost)))throw Error('IP یا دامنه نامعتبر: '+line);
    }
   }
   if(!Number.isInteger(port)||port<1||port>65535)throw Error('پورت نامعتبر در '+line);
-  return {host,port};
+  return {host:endpointHost,port};
  });
  params.set('vhttp',mode);
  return endpoints.map((ep,i)=>{
-  const host=ep.host.includes(':')?'['+ep.host+']':ep.host;
-  const q=new URLSearchParams(params.toString()).toString();
+  const outHost=ep.host.includes(':')?'['+ep.host+']':ep.host;
+  const q=params.toString();
   const label=name+(endpoints.length>1?'-'+(i+1):'');
-  return 'masque://'+userInfo+'@'+host+':'+ep.port+path+'?'+q+'#'+encodeURIComponent(label);
+  return 'masque://'+userInfo+'@'+outHost+':'+ep.port+path+'?'+q+'#'+encodeURIComponent(label);
  }).join('\n');
 }
 function setWarpLXStatus(message,kind='notice'){$('warpLXStatus').className=kind;$('warpLXStatus').textContent=message}
