@@ -45,9 +45,11 @@ The separate standard MASQUE client section is for RFC 9484 / CONNECT-IP servers
 
 ## How WARP registration works
 
-The website does **not** create or register a Cloudflare device. The generated profile delegates WARP device registration, key handling, MASQUE tunnel operation, endpoint scanning, and failover to Hiddify Core on the user's device. Use a Hiddify Core build that includes the required tunnel features: `with_masque` for MASQUE, `with_awg` for AmneziaWG, and `with_wireguard` for WireGuard. Standard Hiddify builds normally include these features.
+The website does **not** create or register a Cloudflare device and does not generate private keys. For L×Box, open Servers → Get WARP → Transport: MASQUE → Register; L×Box generates the ECDSA key pair on the phone and registers directly with Cloudflare. For Hiddify, registration and key handling are performed by its compatible core on the device.
 
-The generated profile is a sing-box/Hiddify Core configuration with an `endpoints` entry and route. It is not a universal subscription URL and should be imported only through a compatible Hiddify Core workflow.
+The L×Box link builder is only for an already-registered MASQUE account when the user has its MASQUE private/public DER keys and tunnel IP addresses. The link contains a private key, so keep it private. The safest and simplest route is to use L×Box's built-in Get WARP flow and avoid exporting keys at all.
+
+The Hiddify profile remains a separate Hiddify Core configuration with its own WARP endpoint schema. Do not import Hiddify's `type: "warp"` endpoint into L×Box, or an L×Box `masque://` link into an unrelated client unless that client explicitly supports it.
 
 ## Testing boundaries
 
