@@ -14,7 +14,7 @@
 <header class="top"><div class="brand"><div class="logo">M</div><div><h1>Hamyar MASQUE Lab</h1><small>WARP · MASQUE · Network diagnostics</small></div></div><div class="actions"><button id="themeBtn">روشن / تاریک</button><button id="langBtn">English</button></div></header>
 <div class="pills"><span class="pill">پردازش محلی</span><span class="pill">بدون ذخیره کلید روی سرور</span><span class="pill">خروجی Hiddify Core</span><span class="pill">نسخه آزمایشی</span></div>
 <details class="nav-menu" id="mainMenu"><summary><span>☰</span> منوی بخش‌ها <small>برای بازکردن لمس کن</small></summary><nav class="tabs">
-<button class="tab active" data-tab="builder">ساخت پروفایل</button><button class="tab" data-tab="lab">آزمایشگاه شبکه</button><button class="tab" data-tab="profiles">مدیریت پروفایل‌ها</button><button class="tab" data-tab="clients">کلاینت‌ها</button><button class="tab" data-tab="security">امنیت و گزارش</button><button class="tab" data-tab="amnezia">سازنده AmneziaWG</button>
+<button class="tab active" data-tab="builder">ساخت پروفایل</button><button class="tab" data-tab="lab">آزمایشگاه شبکه</button><button class="tab" data-tab="profiles">مدیریت پروفایل‌ها</button><button class="tab" data-tab="clients">کلاینت‌ها</button><button class="tab" data-tab="singbox">خروجی Sing-box</button><button class="tab" data-tab="security">امنیت و گزارش</button><button class="tab" data-tab="amnezia">سازنده AmneziaWG</button>
 </nav></details>
 <section id="amnezia" class="hidden"><div class="card" style="padding:0;overflow:hidden"><iframe title="Hamyar AmneziaWG Generator" src="./amnezia.html" loading="lazy" style="display:block;width:100%;height:calc(100vh - 150px);min-height:900px;border:0;background:#060d1f" allow="clipboard-read; clipboard-write"></iframe></div></section>
 <section id="builder" class="grid">
@@ -111,19 +111,7 @@ https://speed.cloudflare.com/__down?bytes=100000</textarea></div><button class="
 <div class="card"><h2>پروفایل‌های ذخیره‌شده</h2><p class="muted">تاریخچه در localStorage همین مرورگر می‌ماند؛ حداکثر ۳۰ مورد.</p><div id="profileList"></div><div class="actions"><button id="refreshProfiles">به‌روزرسانی فهرست</button><button class="danger" id="clearProfiles">حذف همه پروفایل‌ها</button></div></div>
 <div class="card"><h2>مقایسه و مدیریت</h2><div class="field"><label>پروفایل اول</label><select id="compareA"></select></div><div class="field"><label>پروفایل دوم</label><select id="compareB"></select></div><button id="compare">مقایسه تنظیمات</button><div id="compareResult" class="item muted">دو پروفایل را انتخاب کن.</div><div class="field"><label>بازیابی فایل JSON</label><input id="restoreFile" type="file" accept=".json,application/json"></div><button id="restore">واردکردن پروفایل</button></div>
 </section>
-<section id="clients" class="grid hidden">
-<div class="card wide"><h2>خروجی برای کلاینت‌های واقعاً سازگار</h2>
-<p class="muted">فقط کلاینت‌هایی نمایش داده می‌شوند که مسیر اجرایی واقعی برای WARP/MASQUE یا AmneziaWG دارند. قالب یک کلاینت به کلاینت دیگر تبدیل صوری نمی‌شود.</p>
-<div class="two">
-<div class="item"><strong>Hiddify · خروجی مستقیم و کامل</strong><p>تنها خروجی مستقیم همین پروفایل WARP است؛ از WARP Auto، MASQUE، WireGuard و AmneziaWG به‌همراه اسکنر و تنظیمات اختصاصی Hiddify Core پشتیبانی می‌کند.</p><div class="actions"><button id="clientHiddifyExport" class="primary">دانلود JSON</button><button id="copyClientHiddify">کپی JSON</button><button id="shareClientHiddify">اشتراک JSON</button><button id="qrClientHiddify">QR هیدیفای</button></div></div>
-<div class="item"><strong>Usque · کلاینت مستقل MASQUE</strong><p>Usque می‌تواند WARP را با MASQUE اجرا کند، اما فایل Hiddify را وارد نمی‌کند و دستگاه خودش را روی همان سیستم ثبت می‌کند. اسکریپت فقط نصب/ثبت محلی و اجرای SOCKS را راه‌اندازی می‌کند.</p><div class="actions"><button id="downloadUsqueBash">اسکریپت Linux / macOS</button><button id="downloadUsquePs">اسکریپت Windows</button><a href="https://github.com/Diniboy1123/usque/releases/latest" target="_blank" rel="noopener">دانلود Usque</a></div></div>
-<div class="item"><strong>AmneziaWG / AmneziaVPN · فایل بومی CONF</strong><p>کلاینت AmneziaWG فایل native با پسوند CONF را اجرا می‌کند. این فایل از سازنده AmneziaWG داخلی تولید می‌شود و مستقل از JSON پروفایل WARP هیدیفای است؛ تنظیمات MASQUE به CONF تبدیل نمی‌شوند.</p><button id="clientAmneziaGo">بازکردن سازنده AmneziaWG</button></div>
-<div class="item"><strong>WG Tunnel · خروجی WireGuard / AmneziaWG</strong><p>WG Tunnel از فایل استاندارد WireGuard و AmneziaWG پشتیبانی می‌کند. برای این برنامه فایل واقعی <code>.conf</code> بساز؛ پروفایل JSON هیدیفای یا MASQUE مستقیماً قابل تبدیل نیست.</p><div class="actions"><button id="clientWgTunnelGo" class="primary">ساخت فایل مخصوص WG Tunnel</button><a href="https://wgtunnel.com/docs/tunnels/" target="_blank" rel="noopener">راهنمای واردکردن فایل و QR</a></div></div>
-</div>
-<div id="clientExportStatus" class="notice warn">برای Hiddify ابتدا پروفایل بساز؛ برای Usque و فایل‌های WG Tunnel / AmneziaWG از سازنده مستقل مربوط استفاده کن.</div>
-</div>
-
-<div class="card wide" id="singboxExport">
+<section id="singbox" class="grid hidden"><div class="card wide"><h2>خروجی مستقل sing-box</h2><p class="muted">این بخش جدا از Hiddify است. برای ساخت فایل، اطلاعات یک سرور استاندارد MASQUE را وارد کن؛ این فرم هنوز پروفایل WARP ساخته‌شده در بخش Hiddify را خودکار به sing-box تبدیل نمی‌کند.</p></div><div class="card wide" id="singboxExport">
 <h2>خروجی مستقل sing-box · MASQUE Client</h2>
 <div class="notice warn"><strong>سازگاری مهم:</strong> این خروجی برای سرورهای استاندارد MASQUE (RFC 9484 / CONNECT-IP) است و به sing-box نسخه 1.15.0 یا جدیدتر نیاز دارد. این قالب به‌تنهایی حساب WARP را ثبت نمی‌کند و جایگزین خروجی WARP مخصوص Hiddify نیست؛ برای Cloudflare WARP باید دستگاه MASQUE ثبت‌شده و مشخصات اختصاصی آن در دسترس باشد.</div>
 <div class="row">
@@ -150,7 +138,20 @@ https://speed.cloudflare.com/__down?bytes=100000</textarea></div><button class="
 <div class="actions"><button type="button" class="primary" id="buildSingbox">ساخت JSON sing-box</button><button type="button" id="copySingbox">کپی JSON</button><button type="button" id="downloadSingbox">دانلود فایل JSON</button><button type="button" class="primary" id="shareSingbox">اشتراک‌گذاری مستقیم با برنامه‌ها</button></div>
 <pre id="singboxOutput" class="out">پس از واردکردن اطلاعات سرور، JSON مستقل sing-box اینجا ساخته می‌شود.</pre>
 <div id="singboxStatus" class="notice">اطلاعات سرور و در صورت نیاز نام کاربری/رمز عبور را فقط از ارائه‌دهنده سرور MASQUE دریافت کن. این مقادیر در همین مرورگر پردازش می‌شوند.</div>
+</div></section>
+<section id="clients" class="grid hidden">
+<div class="card wide"><h2>خروجی برای کلاینت‌های واقعاً سازگار</h2>
+<p class="muted">فقط کلاینت‌هایی نمایش داده می‌شوند که مسیر اجرایی واقعی برای WARP/MASQUE یا AmneziaWG دارند. قالب یک کلاینت به کلاینت دیگر تبدیل صوری نمی‌شود.</p>
+<div class="two">
+<div class="item"><strong>Hiddify · خروجی مستقیم و کامل</strong><p>تنها خروجی مستقیم همین پروفایل WARP است؛ از WARP Auto، MASQUE، WireGuard و AmneziaWG به‌همراه اسکنر و تنظیمات اختصاصی Hiddify Core پشتیبانی می‌کند.</p><div class="actions"><button id="clientHiddifyExport" class="primary">دانلود JSON</button><button id="copyClientHiddify">کپی JSON</button><button id="shareClientHiddify">اشتراک JSON</button><button id="qrClientHiddify">QR هیدیفای</button></div></div>
+<div class="item"><strong>Usque · کلاینت مستقل MASQUE</strong><p>Usque می‌تواند WARP را با MASQUE اجرا کند، اما فایل Hiddify را وارد نمی‌کند و دستگاه خودش را روی همان سیستم ثبت می‌کند. اسکریپت فقط نصب/ثبت محلی و اجرای SOCKS را راه‌اندازی می‌کند.</p><div class="actions"><button id="downloadUsqueBash">اسکریپت Linux / macOS</button><button id="downloadUsquePs">اسکریپت Windows</button><a href="https://github.com/Diniboy1123/usque/releases/latest" target="_blank" rel="noopener">دانلود Usque</a></div></div>
+<div class="item"><strong>AmneziaWG / AmneziaVPN · فایل بومی CONF</strong><p>کلاینت AmneziaWG فایل native با پسوند CONF را اجرا می‌کند. این فایل از سازنده AmneziaWG داخلی تولید می‌شود و مستقل از JSON پروفایل WARP هیدیفای است؛ تنظیمات MASQUE به CONF تبدیل نمی‌شوند.</p><button id="clientAmneziaGo">بازکردن سازنده AmneziaWG</button></div>
+<div class="item"><strong>WG Tunnel · خروجی WireGuard / AmneziaWG</strong><p>WG Tunnel از فایل استاندارد WireGuard و AmneziaWG پشتیبانی می‌کند. برای این برنامه فایل واقعی <code>.conf</code> بساز؛ پروفایل JSON هیدیفای یا MASQUE مستقیماً قابل تبدیل نیست.</p><div class="actions"><button id="clientWgTunnelGo" class="primary">ساخت فایل مخصوص WG Tunnel</button><a href="https://wgtunnel.com/docs/tunnels/" target="_blank" rel="noopener">راهنمای واردکردن فایل و QR</a></div></div>
 </div>
+<div id="clientExportStatus" class="notice warn">برای Hiddify ابتدا پروفایل بساز؛ برای Usque و فایل‌های WG Tunnel / AmneziaWG از سازنده مستقل مربوط استفاده کن.</div>
+</div>
+
+
 
 <div class="card wide"><h2>دانلود کلاینت‌های سازگار</h2><p class="muted">فقط برنامه‌هایی فهرست شده‌اند که برای یکی از خروجی‌های واقعی بالا کاربرد دارند.</p><div class="field"><label>فیلتر سیستم‌عامل</label><select id="os"><option value="all">همه سیستم‌عامل‌ها</option><option>Android</option><option>Windows</option><option>iOS</option><option>macOS</option><option>Linux</option></select></div><div id="clientList"></div></div></section>
 <section id="security" class="grid hidden">
@@ -558,7 +559,7 @@ $('exportReport').onclick=()=>{
  const out=JSON.stringify(safe,null,2);$('report').textContent=out;download('hamyar-masque-health-report.json',out,'application/json')
 };
 $('themeBtn').onclick=()=>document.body.classList.toggle('light');$('langBtn').onclick=()=>alert('ترجمه کامل انگلیسی در نسخه بعدی اضافه می‌شود؛ فعلاً رابط اصلی فارسی است.');
-function tab(id){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));['builder','lab','profiles','clients','security','amnezia'].forEach(x=>$(x).classList.toggle('hidden',x!==id));if(id==='profiles')renderProfiles()}
+function tab(id){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));['builder','lab','profiles','clients','singbox','security','amnezia'].forEach(x=>$(x).classList.toggle('hidden',x!==id));if(id==='profiles')renderProfiles()}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab(b.dataset.tab);$('mainMenu').open=false});
 renderProfiles();renderSpeedHistory();if(new URLSearchParams(location.search).get('tool')==='amnezia')tab('amnezia');$('lastCheck').textContent=JSON.parse(localStorage.getItem(CHECK)||'[]')[0]?.at?new Date(JSON.parse(localStorage.getItem(CHECK))[0].at).toLocaleTimeString():'—';
 if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
