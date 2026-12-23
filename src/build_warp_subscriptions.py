@@ -203,6 +203,7 @@ def make_page(manifest: dict[str, Any]) -> str:
             f'<article class="card"><div class="top"><span>{html.escape(kind)}</span>'
             f'<span>{html.escape(meta)}</span></div><h2>{html.escape(title)}</h2>'
             f'<p>{html.escape(desc)}</p><a href="{html.escape(filename)}" target="_blank" rel="noopener">دریافت اشتراک / فایل</a>'
+            f'<button type="button" data-share="{html.escape(filename)}">اشتراک‌گذاری با برنامه موردنظر</button>'
             f'<button type="button" data-copy="{html.escape(SITE + "/warp/" + filename)}">کپی لینک</button></article>'
         )
     zip_link = ""
@@ -259,6 +260,30 @@ footer{{color:var(--muted);font-size:12px;margin-top:24px}}
 <footer>Hamyar VPN · اشتراک‌ها و ابزارهای پیشنهادی · بروزرسانی خودکار</footer>
 </main><script>
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{{try{{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='کپی شد';}}catch(e){{b.textContent='کپی نشد';}}}}));
+document.querySelectorAll('[data-share]').forEach(b=>b.addEventListener('click',async()=>{{
+ const filename=b.dataset.share;
+ const url=new URL(filename,location.href).href;
+ const original=b.textContent;
+ b.disabled=true;b.textContent='در حال آماده‌سازی…';
+ try{{
+  if(!navigator.share)throw new Error('share-unavailable');
+  const response=await fetch(url,{{cache:'no-store'}});
+  if(!response.ok)throw new Error('download-failed');
+  const blob=await response.blob();
+  const mime=filename.toLowerCase().endsWith('.json')?'application/json':'text/plain';
+  const file=new File([blob],filename,{{type:mime}});
+  if(navigator.canShare&&navigator.canShare({{files:[file]}})){{
+   await navigator.share({{title:'Hamyar VPN · '+filename,text:'اشتراک همیار VPN؛ برای واردکردن در برنامه سازگار',files:[file]}});
+  }}else{{
+   await navigator.share({{title:'Hamyar VPN · '+filename,text:'لینک اشتراک همیار VPN',url}});
+  }}
+  b.textContent='ارسال شد';
+ }}catch(e){{
+  if(e.name==='AbortError')b.textContent=original;
+  else if(e.message==='share-unavailable'){{try{{await navigator.clipboard.writeText(url);b.textContent='لینک کپی شد';}}catch(_){{b.textContent='اشتراک‌گذاری پشتیبانی نمی‌شود';}}}}
+  else{{b.textContent='خطا؛ از دریافت فایل استفاده کن';}}
+ }}finally{{b.disabled=false;setTimeout(()=>{{if(b.textContent!=='در حال آماده‌سازی…')b.textContent=original;}},2500);}}
+}}));
 </script></body></html>"""
 
 def inject_root_link() -> None:
