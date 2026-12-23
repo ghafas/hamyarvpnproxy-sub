@@ -188,7 +188,7 @@ def make_page(manifest: dict[str, Any]) -> str:
         ("clash-wireguard.json", "WARP برای Clash / Mihomo", "پروفایل Clash با خروجی‌های WireGuard.", "JSON"),
         ("clash-masque.json", "MASQUE برای Clash / Mihomo", "فقط برای بیلدهایی که نوع پراکسی MASQUE را پشتیبانی می‌کنند.", "JSON"),
         ("singbox-wireguard.json", "WARP برای sing-box", "پروفایل sing-box شامل endpointهای WireGuard.", "JSON"),
-        ("singbox-masque.json", "MASQUE برای sing-box", "پروفایل sing-box شامل endpointهای MASQUE.", "JSON"),
+        ("singbox-masque.json", "MASQUE برای sing-box-lx (غیررسمی)", "این فایل از outbound اختصاصی masque در sing-box-lx استفاده می‌کند و در هسته رسمی sing-box قابل Import نیست؛ برای نسخه سازگار sing-box-lx است.", "JSON"),
         ("singbox-wireguard-iran.json", "WARP + قوانین ایران", "نسخه دارای rule-setهای مسیریابی ایران.", "JSON"),
         ("singbox-masque-iran.json", "MASQUE + قوانین ایران", "نسخه MASQUE با rule-setهای ایران.", "JSON"),
     ]
