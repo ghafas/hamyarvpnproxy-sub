@@ -132,36 +132,36 @@ https://speed.cloudflare.com/__down?bytes=100000</textarea></div><button class="
 <div class="card"><h2>مقایسه و مدیریت</h2><div class="field"><label>پروفایل اول</label><select id="compareA"></select></div><div class="field"><label>پروفایل دوم</label><select id="compareB"></select></div><button id="compare">مقایسه تنظیمات</button><div id="compareResult" class="item muted">دو پروفایل را انتخاب کن.</div><div class="field"><label>بازیابی فایل JSON</label><input id="restoreFile" type="file" accept=".json,application/json"></div><button id="restore">واردکردن پروفایل</button></div>
 </section>
 <section id="singbox" class="grid hidden"><div class="card wide"><h2>خروجی مستقل sing-box</h2><p class="muted">این بخش جدا از Hiddify است. برای ساخت فایل، اطلاعات یک سرور استاندارد MASQUE را وارد کن؛ این فرم هنوز پروفایل WARP ساخته‌شده در بخش Hiddify را خودکار به sing-box تبدیل نمی‌کند.</p></div><div class="card wide" id="singboxWarpLX">
-<h2>ساخت WARP برای sing-box-lx</h2>
-<div class="notice warn"><strong>مهم:</strong> این خروجی مخصوص هسته Leadaxe/sing-box-lx است، نه sing-box رسمی و نه Hiddify. هسته sing-box-lx خودش حساب WARP ثبت نمی‌کند؛ باید مشخصات دستگاه WARP ثبت‌شده را وارد کنی. این بخش از قالب واقعی outbound نوع masque استفاده می‌کند، نه type: warp ساخت Hiddify.</div>
+<h2>خروجی WARP MASQUE برای L×Box (sing-box-lx)</h2>
+<div class="notice warn"><strong>روش پیشنهادی:</strong> در خود برنامه L×Box از بخش Servers گزینه Get WARP را بزن، Transport را روی MASQUE بگذار و Register را اجرا کن. برنامه کلید خصوصی را روی گوشی می‌سازد و ثبت Cloudflare را مستقیم انجام می‌دهد؛ امن‌تر است و نیازی به واردکردن کلید در سایت ندارد. این فرم فقط برای تبدیل اطلاعات یک ثبت‌نام MASQUE موجود به لینک واردکردنی L×Box است.</div>
 <div class="row">
- <div class="field"><label for="lxWarpName">نام پروفایل</label><input id="lxWarpName" value="Hamyar-WARP-Auto" dir="ltr"></div>
- <div class="field"><label for="lxWarpServer">IP یا دامنه سرور WARP</label><textarea id="lxWarpServer" rows="3" dir="ltr" placeholder="162.159.192.1&#10;162.159.193.1"></textarea></div>
+ <div class="field"><label for="lxWarpName">نام پروفایل</label><input id="lxWarpName" value="Hamyar-WARP-MASQUE" dir="ltr"></div>
+ <div class="field"><label for="lxWarpServer">IP یا دامنه Endpoint (هر خط یک سرور)</label><textarea id="lxWarpServer" rows="3" dir="ltr" placeholder="162.159.192.1&#10;162.159.193.1"></textarea></div>
 </div>
 <div class="row">
  <div class="field"><label for="lxWarpPort">پورت</label><input id="lxWarpPort" type="number" min="1" max="65535" value="443" dir="ltr"></div>
  <div class="field"><label for="lxWarpVhttp">انتقال MASQUE</label><select id="lxWarpVhttp"><option value="auto" selected>Auto · H3 با fallback به H2</option><option value="h3">HTTP/3 · QUIC</option><option value="h2">HTTP/2 · TCP</option></select></div>
 </div>
 <div class="row">
- <div class="field"><label for="lxWarpPrivate">WARP Private Key (Base64 DER)</label><textarea id="lxWarpPrivate" rows="2" dir="ltr" autocomplete="off" placeholder="کلید خصوصی دستگاه ثبت‌شده"></textarea></div>
- <div class="field"><label for="lxWarpPublic">WARP Public Key (Base64 DER)</label><textarea id="lxWarpPublic" rows="2" dir="ltr" autocomplete="off" placeholder="کلید عمومی دستگاه ثبت‌شده"></textarea></div>
+ <div class="field"><label for="lxWarpPrivate">MASQUE Private Key · Base64 DER (ECDSA P-256)</label><textarea id="lxWarpPrivate" rows="2" dir="ltr" autocomplete="off" placeholder="کلید خصوصی ثبت‌نام MASQUE"></textarea></div>
+ <div class="field"><label for="lxWarpPublic">MASQUE Public Key · Base64 DER</label><textarea id="lxWarpPublic" rows="2" dir="ltr" autocomplete="off" placeholder="کلید عمومی سرور ثبت‌نام‌شده"></textarea></div>
 </div>
 <div class="row">
  <div class="field"><label for="lxWarpIPv4">آدرس IPv4 تونل</label><input id="lxWarpIPv4" dir="ltr" placeholder="172.16.0.2/32"></div>
  <div class="field"><label for="lxWarpIPv6">آدرس IPv6 تونل (اختیاری)</label><input id="lxWarpIPv6" dir="ltr" placeholder="2606:4700:110:...::/128"></div>
 </div>
 <div class="row">
- <div class="field"><label for="lxWarpSni">TLS Server Name</label><input id="lxWarpSni" value="www.microsoft.com" dir="ltr"></div>
+ <div class="field"><label for="lxWarpSni">TLS Server Name (SNI)</label><input id="lxWarpSni" value="www.microsoft.com" dir="ltr"></div>
  <div class="field"><label for="lxWarpMtu">MTU</label><select id="lxWarpMtu"><option selected>1280</option><option>1320</option><option>1340</option><option>1360</option><option>1400</option></select></div>
 </div>
 <div class="row">
- <div class="field"><label for="lxWarpKeepalive">Keepalive</label><input id="lxWarpKeepalive" value="30s" dir="ltr"></div>
- <div class="field"><label for="lxWarpDns">DNS</label><select id="lxWarpDns"><option value="1.1.1.1">Cloudflare · 1.1.1.1</option><option value="8.8.8.8">Google · 8.8.8.8</option><option value="9.9.9.9">Quad9 · 9.9.9.9</option></select></div>
+ <div class="field"><label for="lxWarpKeepalive">Keep-alive (ثانیه؛ اختیاری)</label><input id="lxWarpKeepalive" value="30" dir="ltr" placeholder="25"></div>
+ <div class="field"><label for="lxWarpIdle">Idle timeout</label><select id="lxWarpIdle"><option value="">پیش‌فرض هسته</option><option value="5m">۵ دقیقه</option><option value="10m">۱۰ دقیقه</option><option value="15m">۱۵ دقیقه</option></select></div>
 </div>
-<div class="notice">برای چند IP، هر آدرس را در یک خط وارد کن. برای آن‌ها outbound جدا ساخته می‌شود و در صورت وجود چند سرور، گروه urltest بهترین مسیر قابل‌دسترسی را انتخاب می‌کند. این روش جایگزین اسکنر اختصاصی Hiddify نیست؛ خود sing-box-lx در این قالب scanner.cidrs ندارد.</div>
-<div class="actions"><button type="button" class="primary" id="buildWarpLX">ساخت کانفیگ WARP برای sing-box-lx</button><button type="button" id="copyWarpLX">کپی JSON</button><button type="button" id="downloadWarpLX">دانلود JSON</button><button type="button" class="primary" id="shareWarpLX">اشتراک‌گذاری مستقیم</button></div>
-<pre id="warpLXOutput" class="out">پس از واردکردن اطلاعات دستگاه WARP ثبت‌شده، کانفیگ اینجا ساخته می‌شود.</pre>
-<div id="warpLXStatus" class="notice">کلید خصوصی فقط در همین مرورگر استفاده می‌شود و در فایل خروجی قرار می‌گیرد؛ آن را با دیگران به اشتراک نگذار.</div>
+<div class="notice">خروجی مطابق لینک بومی <code>masque://</code> در L×Box ساخته می‌شود؛ برای چند IP چند لینک جدا تولید می‌شود. در L×Box از Servers → Add server می‌توان لینک را Paste کرد یا فایل متنی را Import کرد. اگر هنوز ثبت‌نام MASQUE نداری، از Get WARP داخل خود L×Box استفاده کن؛ کلید خصوصی را از سایت‌های ناشناس نگیر.</div>
+<div class="actions"><button type="button" class="primary" id="buildWarpLX">ساخت لینک MASQUE برای L×Box</button><button type="button" id="copyWarpLX">کپی لینک‌ها</button><button type="button" id="downloadWarpLX">دانلود TXT</button><button type="button" class="primary" id="shareWarpLX">اشتراک‌گذاری مستقیم</button><a href="https://github.com/Leadaxe/LxBox/releases/latest" target="_blank" rel="noopener">دانلود آخرین نسخه L×Box</a></div>
+<pre id="warpLXOutput" class="out">پس از واردکردن مشخصات ثبت‌نام MASQUE، لینک سازگار با L×Box اینجا ساخته می‌شود.</pre>
+<div id="warpLXStatus" class="notice">لینک شامل کلید خصوصی است. فایل یا متن آن را عمومی نکن. روش امن‌تر، ثبت مستقیم WARP از داخل برنامه L×Box است.</div>
 </div>
 <div class="card wide" id="singboxExport">
 <h2>خروجی مستقل sing-box · MASQUE Client</h2>
@@ -521,65 +521,61 @@ const clients=[
 let singboxConfigText='';
 
 let warpLXConfigText='';
-function buildWarpLXConfig(){
- const name=$('lxWarpName').value.trim()||'Hamyar-WARP-Auto';
- const rawServers=$('lxWarpServer').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const servers=[...new Set(rawServers)];
+function buildWarpLXLinks(){
+ const name=$('lxWarpName').value.trim()||'Hamyar-WARP-MASQUE';
+ const servers=[...new Set($('lxWarpServer').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];
  const port=Number($('lxWarpPort').value),vhttp=$('lxWarpVhttp').value;
  const privateKey=$('lxWarpPrivate').value.trim(),publicKey=$('lxWarpPublic').value.trim();
  const ip=$('lxWarpIPv4').value.trim(),ipv6=$('lxWarpIPv6').value.trim();
- const sni=$('lxWarpSni').value.trim(),mtu=Number($('lxWarpMtu').value),keep=$('lxWarpKeepalive').value.trim();
- if(!servers.length)throw Error('حداقل یک IP یا دامنه سرور وارد کن.');
+ const sni=$('lxWarpSni').value.trim(),mtu=Number($('lxWarpMtu').value);
+ const keep=$('lxWarpKeepalive').value.trim(),idle=$('lxWarpIdle').value;
+ if(!servers.length)throw Error('حداقل یک IP یا دامنه Endpoint وارد کن.');
  if(!Number.isInteger(port)||port<1||port>65535)throw Error('پورت معتبر نیست.');
- if(!privateKey||!publicKey)throw Error('Private Key و Public Key دستگاه WARP لازم است.');
+ if(!privateKey||!publicKey)throw Error('کلید خصوصی و عمومی ثبت‌نام MASQUE لازم است؛ در غیر این صورت از Get WARP داخل L×Box استفاده کن.');
+ if(!/^[A-Za-z0-9+/]+={0,2}$/.test(privateKey)||!/^[A-Za-z0-9+/]+={0,2}$/.test(publicKey))throw Error('کلیدها باید Base64 DER معتبر باشند.');
  if(!ip&&!ipv6)throw Error('حداقل یکی از آدرس‌های IPv4 یا IPv6 تونل لازم است.');
- if(ip){const m=ip.match(/^((?:\d{1,3}\.){3}\d{1,3})\/(\d{1,2})$/);if(!m||m[1].split('.').some(n=>Number(n)>255)||Number(m[2])>32)throw Error('قالب IPv4 باید مثل 172.16.0.2/32 باشد.');}
- if(ipv6){const m=ipv6.match(/^([0-9a-f:]+)\/(\d{1,3})$/i);if(!m||Number(m[2])>128||!m[1].includes(':'))throw Error('قالب IPv6 معتبر نیست.');}
- if(!/^[A-Za-z0-9+/]+={0,2}$/.test(privateKey)||!/^[A-Za-z0-9+/]+={0,2}$/.test(publicKey))throw Error('کلیدها باید Base64 معتبر باشند.');
- if(!sni)throw Error('TLS Server Name را وارد کن.');
- if(!/^\d+(?:ms|s|m)$/.test(keep))throw Error('Keepalive باید مثل 30s یا 500ms باشد.');
- if(!Number.isInteger(mtu)||mtu<1280||mtu>9000)throw Error('MTU باید بین 1280 تا 9000 باشد.');
+ const validV4=x=>{const m=x.match(/^(\d{1,3}(?:\.\d{1,3}){3})\/(\d{1,2})$/);return !!m&&m[1].split('.').every(n=>Number(n)<=255)&&Number(m[2])<=32};
+ const validV6=x=>{const m=x.match(/^([0-9a-f:]+)\/(\d{1,3})$/i);return !!m&&m[1].includes(':')&&Number(m[2])<=128};
+ if(ip&&!validV4(ip))throw Error('IPv4 باید مثل 172.16.0.2/32 باشد.');
+ if(ipv6&&!validV6(ipv6))throw Error('IPv6 باید همراه پیشوند، مثل ...::/128 باشد.');
+ if(!sni)throw Error('SNI را وارد کن.');
+ if(!Number.isInteger(mtu)||mtu<1280||mtu>9000)throw Error('MTU باید حداقل 1280 باشد.');
+ if(keep&&(!/^\d+$/.test(keep)||Number(keep)<1||Number(keep)>3600))throw Error('Keep-alive را به ثانیه و فقط عدد وارد کن.');
  const validHost=x=>/^(?:(?:\d{1,3}\.){3}\d{1,3}|[0-9a-f:]+|(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,})$/i.test(x);
- if(servers.some(x=>!validHost(x)))throw Error('یکی از IPها یا دامنه‌های سرور معتبر نیست.');
- const baseTag=name.replace(/[^a-zA-Z0-9._-]/g,'-').slice(0,42)||'Hamyar-WARP';
- const outbounds=servers.map((server,i)=>({
-  type:'masque',tag:baseTag+'-'+(i+1),server,server_port:port,profile:'cloudflare',vhttp,
-  tls:{server_name:sni},private_key:privateKey,public_key:publicKey,
-  ...(ip?{ip}:{}),...(ipv6?{ipv6}:{}),mtu,keep_alive_period:keep
- }));
- const tags=outbounds.map(x=>x.tag);
- let final=tags[0];
- if(tags.length>1){
-  outbounds.push({type:'urltest',tag:baseTag+'-auto',outbounds:tags,url:'https://www.gstatic.com/generate_204',interval:'3m',tolerance:50});
-  outbounds.push({type:'selector',tag:baseTag+'-select',outbounds:[baseTag+'-auto',...tags],default:baseTag+'-auto',interrupt_exist_connections:true});
-  final=baseTag+'-select';
- }
- outbounds.push({type:'direct',tag:'direct'});
- return {log:{level:'info'},dns:{servers:[{tag:'hamyar-dns',address:$('lxWarpDns').value,detour:'direct'}],final:'hamyar-dns'},outbounds,route:{auto_detect_interface:true,final}};
+ if(servers.some(x=>!validHost(x)))throw Error('یکی از IPها یا دامنه‌های Endpoint معتبر نیست.');
+ const addresses=[ip,ipv6].filter(Boolean).join(',');
+ return servers.map((host,i)=>{
+  const h=host.includes(':')&&!host.startsWith('[')?'['+host+']':host;
+  const q=new URLSearchParams({publickey:publicKey,address:addresses,profile:'cloudflare',vhttp,sni,mtu:String(mtu)});
+  if(keep&&vhttp!=='h2')q.set('keep_alive',keep+'s');
+  if(idle)q.set('idle_timeout',idle);
+  const label=servers.length>1?name+'-'+(i+1):name;
+  return 'masque://'+encodeURIComponent(privateKey)+'@'+h+':'+port+'?'+q.toString()+'#'+encodeURIComponent(label);
+ }).join('\n');
 }
 function setWarpLXStatus(message,kind='notice'){$('warpLXStatus').className=kind;$('warpLXStatus').textContent=message}
 $('buildWarpLX').onclick=()=>{
- try{warpLXConfigText=JSON.stringify(buildWarpLXConfig(),null,2);$('warpLXOutput').textContent=warpLXConfigText;setWarpLXStatus('کانفیگ sing-box-lx ساخته شد. برای استفاده، نسخه‌ای از sing-box-lx با پشتیبانی MASQUE و QUIC لازم است. حساب WARP باید از قبل ثبت شده باشد.')}
- catch(e){warpLXConfigText='';setWarpLXStatus('ساخت کانفیگ متوقف شد: '+e.message,'notice bad')}
+ try{warpLXConfigText=buildWarpLXLinks();$('warpLXOutput').textContent=warpLXConfigText;setWarpLXStatus('لینک(های) MASQUE با قالب رسمی واردسازی L×Box ساخته شد. هر خط یک سرور است؛ لینک حاوی کلید خصوصی است و باید محرمانه بماند.')}
+ catch(e){warpLXConfigText='';setWarpLXStatus('ساخت لینک متوقف شد: '+e.message,'notice bad')}
 };
 $('copyWarpLX').onclick=async()=>{
  if(!warpLXConfigText){$('buildWarpLX').click();if(!warpLXConfigText)return}
- try{await navigator.clipboard.writeText(warpLXConfigText);setWarpLXStatus('JSON کپی شد. مراقب کلید خصوصی باش.')}
- catch{setWarpLXStatus('کپی خودکار در دسترس نیست؛ متن JSON را دستی کپی کن.','notice warn')}
+ try{await navigator.clipboard.writeText(warpLXConfigText);setWarpLXStatus('لینک(ها) کپی شد. مراقب کلید خصوصی باش.')}
+ catch{setWarpLXStatus('کپی خودکار در دسترس نیست؛ متن را دستی کپی کن.','notice warn')}
 };
 $('downloadWarpLX').onclick=()=>{
  if(!warpLXConfigText){$('buildWarpLX').click();if(!warpLXConfigText)return}
- const fileName=(($('lxWarpName').value.trim()||'Hamyar-WARP-Auto').replace(/[^a-zA-Z0-9._-]+/g,'-'))+'.json';
- download(fileName,warpLXConfigText,'application/json');setWarpLXStatus('فایل '+fileName+' آماده دانلود شد.');
+ const fileName=(($('lxWarpName').value.trim()||'Hamyar-WARP-MASQUE').replace(/[^a-zA-Z0-9._-]+/g,'-'))+'.txt';
+ download(fileName,warpLXConfigText,'text/plain');setWarpLXStatus('فایل '+fileName+' آماده دانلود شد.');
 };
 $('shareWarpLX').onclick=async()=>{
  if(!warpLXConfigText){$('buildWarpLX').click();if(!warpLXConfigText)return}
- const fileName=(($('lxWarpName').value.trim()||'Hamyar-WARP-Auto').replace(/[^a-zA-Z0-9._-]+/g,'-'))+'.json';
- const file=new File([warpLXConfigText],fileName,{type:'application/json'});
+ const fileName=(($('lxWarpName').value.trim()||'Hamyar-WARP-MASQUE').replace(/[^a-zA-Z0-9._-]+/g,'-'))+'.txt';
+ const file=new File([warpLXConfigText],fileName,{type:'text/plain'});
  try{
-  if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({title:fileName,text:'پروفایل WARP مخصوص sing-box-lx؛ حاوی کلید خصوصی محرمانه است.',files:[file]});setWarpLXStatus('پنجره اشتراک‌گذاری اندروید باز شد. فایل حاوی کلید خصوصی است؛ فقط با خودت به اشتراک بگذار.')}
-  else{download(fileName,warpLXConfigText,'application/json');setWarpLXStatus('اشتراک‌گذاری مستقیم پشتیبانی نشد؛ فایل دانلود شد.','notice warn')}
- }catch(e){if(e.name!=='AbortError')setWarpLXStatus('اشتراک‌گذاری انجام نشد؛ فایل را دانلود و دستی Import کن.','notice warn')}
+  if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({title:fileName,text:'لینک WARP MASQUE مخصوص L×Box؛ حاوی کلید خصوصی محرمانه است.',files:[file]});setWarpLXStatus('پنجره اشتراک‌گذاری باز شد. فایل حاوی کلید خصوصی است؛ فقط برای خودت ارسال کن.')}
+  else{download(fileName,warpLXConfigText,'text/plain');setWarpLXStatus('اشتراک‌گذاری مستقیم پشتیبانی نشد؛ فایل دانلود شد.','notice warn')}
+ }catch(e){if(e.name!=='AbortError')setWarpLXStatus('اشتراک‌گذاری انجام نشد؛ فایل TXT را دانلود کن.','notice warn')}
 };
 function buildSingboxConfig(){
  const name=$('sbName').value.trim()||'Hamyar-MASQUE';
