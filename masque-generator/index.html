@@ -122,6 +122,36 @@ https://speed.cloudflare.com/__down?bytes=100000</textarea></div><button class="
 </div>
 <div id="clientExportStatus" class="notice warn">برای Hiddify ابتدا پروفایل بساز؛ برای Usque و فایل‌های WG Tunnel / AmneziaWG از سازنده مستقل مربوط استفاده کن.</div>
 </div>
+
+<div class="card wide" id="singboxExport">
+<h2>خروجی مستقل sing-box · MASQUE Client</h2>
+<div class="notice warn"><strong>سازگاری مهم:</strong> این خروجی برای سرورهای استاندارد MASQUE (RFC 9484 / CONNECT-IP) است و به sing-box نسخه 1.15.0 یا جدیدتر نیاز دارد. این قالب به‌تنهایی حساب WARP را ثبت نمی‌کند و جایگزین خروجی WARP مخصوص Hiddify نیست؛ برای Cloudflare WARP باید دستگاه MASQUE ثبت‌شده و مشخصات اختصاصی آن در دسترس باشد.</div>
+<div class="row">
+ <div class="field"><label for="sbName">نام کانفیگ</label><input id="sbName" value="Hamyar-MASQUE" dir="ltr"></div>
+ <div class="field"><label for="sbServer">آدرس سرور MASQUE</label><input id="sbServer" placeholder="masque.example.com یا IP" dir="ltr" autocomplete="off"></div>
+</div>
+<div class="row">
+ <div class="field"><label for="sbPort">پورت</label><input id="sbPort" type="number" min="1" max="65535" value="443" dir="ltr"></div>
+ <div class="field"><label for="sbVersion">نسخه HTTP</label><select id="sbVersion"><option value="0">Auto / پیش‌فرض هسته</option><option value="3">HTTP/3 · QUIC</option><option value="2">HTTP/2 · TCP</option><option value="1">HTTP/1.1</option></select></div>
+</div>
+<div class="row">
+ <div class="field"><label for="sbSni">TLS Server Name (SNI)</label><input id="sbSni" placeholder="دامنه گواهی TLS سرور" dir="ltr"></div>
+ <div class="field"><label for="sbPath">مسیر MASQUE (اختیاری)</label><input id="sbPath" placeholder="پیش‌فرض: /.well-known/masque/ip/{target}/{ipproto}/" dir="ltr"></div>
+</div>
+<div class="row">
+ <div class="field"><label for="sbUser">نام کاربری Basic Auth (اختیاری)</label><input id="sbUser" dir="ltr" autocomplete="off"></div>
+ <div class="field"><label for="sbPass">رمز عبور Basic Auth (اختیاری)</label><input id="sbPass" type="password" dir="ltr" autocomplete="new-password"></div>
+</div>
+<div class="row">
+ <div class="field"><label for="sbDns">DNS</label><select id="sbDns"><option value="1.1.1.1">Cloudflare · 1.1.1.1</option><option value="8.8.8.8">Google · 8.8.8.8</option><option value="9.9.9.9">Quad9 · 9.9.9.9</option></select></div>
+ <div class="field"><label for="sbMtu">MTU</label><select id="sbMtu"><option>1280</option><option>1320</option><option>1360</option><option>1400</option></select></div>
+</div>
+<div class="check"><input type="checkbox" id="sbSystem"><label for="sbSystem">استفاده از System Interface (نیازمند مجوز سیستم‌عامل؛ پیش‌فرض خاموش)</label></div>
+<div class="actions"><button type="button" class="primary" id="buildSingbox">ساخت JSON sing-box</button><button type="button" id="copySingbox">کپی JSON</button><button type="button" id="downloadSingbox">دانلود فایل JSON</button></div>
+<pre id="singboxOutput" class="out">پس از واردکردن اطلاعات سرور، JSON مستقل sing-box اینجا ساخته می‌شود.</pre>
+<div id="singboxStatus" class="notice">اطلاعات سرور و در صورت نیاز نام کاربری/رمز عبور را فقط از ارائه‌دهنده سرور MASQUE دریافت کن. این مقادیر در همین مرورگر پردازش می‌شوند.</div>
+</div>
+
 <div class="card wide"><h2>دانلود کلاینت‌های سازگار</h2><p class="muted">فقط برنامه‌هایی فهرست شده‌اند که برای یکی از خروجی‌های واقعی بالا کاربرد دارند.</p><div class="field"><label>فیلتر سیستم‌عامل</label><select id="os"><option value="all">همه سیستم‌عامل‌ها</option><option>Android</option><option>Windows</option><option>iOS</option><option>macOS</option><option>Linux</option></select></div><div id="clientList"></div></div></section>
 <section id="security" class="grid hidden">
 <div class="card"><h2>امنیت پروفایل</h2><div class="notice">در خروجی خودکار کلید خصوصی در وب‌سایت ساخته یا ارسال نمی‌شود؛ Hiddify Core آن را روی دستگاه مدیریت می‌کند.</div><ul><li>کلید خصوصی یا فایل پروفایل را عمومی نکن.</li><li>قبل از اشتراک‌گذاری، اطلاعات حساس را از گزارش حذف کن.</li><li>QR نیز همان حساسیت فایل اصلی را دارد.</li><li>پاک‌کردن تاریخچه مرورگر، داده‌های محلی را حذف می‌کند.</li></ul><button id="wipeLocal" class="danger">پاک‌کردن همه داده‌های محلی Hamyar</button></div>
@@ -434,6 +464,43 @@ const clients=[
  {name:'AmneziaWG / AmneziaVPN',os:'Android · iOS · Windows · macOS · Linux',compat:'فایل native AmneziaWG با پسوند .conf را اجرا می‌کند؛ فایل باید از سازنده AmneziaWG ساخته شود و معادل MASQUE نیست.',links:[['انتشار رسمی Amnezia','https://github.com/amnezia-vpn/amnezia-client/releases'],['راهنمای واردکردن CONF','https://docs.amnezia.org/documentation/instructions/use-amneziawg-app/']]},
   {name:'WG Tunnel',os:'Android · Windows · macOS · Linux',compat:'از WireGuard استاندارد و AmneziaWG پشتیبانی می‌کند؛ فایل .conf، Clipboard و QR را می‌پذیرد. خروجی این سایت از سازنده AmneziaWG می‌آید، نه از JSON هیدیفای/MASQUE.',links:[['وب‌سایت و راهنما','https://wgtunnel.com/docs/tunnels/'],['دریافت برنامه','https://wgtunnel.com/']]}
 ];
+
+let singboxConfigText='';
+function buildSingboxConfig(){
+ const name=$('sbName').value.trim()||'Hamyar-MASQUE';
+ const server=$('sbServer').value.trim().replace(/^\[|\]$/g,'');
+ const port=Number($('sbPort').value),version=Number($('sbVersion').value),sni=$('sbSni').value.trim();
+ const username=$('sbUser').value,password=$('sbPass').value,path=$('sbPath').value.trim(),mtu=Number($('sbMtu').value);
+ const ipv4=/^(?:\d{1,3}\.){3}\d{1,3}$/.test(server)&&server.split('.').every(n=>Number(n)>=0&&Number(n)<=255);
+ const ipv6=server.includes(':')&&/^[0-9a-f:]+$/i.test(server);
+ const domain=/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i.test(server);
+ if(!(ipv4||ipv6||domain))throw Error('آدرس سرور باید IP یا دامنه معتبر و بدون https:// باشد.');
+ if(!Number.isInteger(port)||port<1||port>65535)throw Error('پورت سرور معتبر نیست.');
+ if(![0,1,2,3].includes(version))throw Error('نسخه HTTP معتبر نیست.');
+ if(!Number.isInteger(mtu)||mtu<1280||mtu>9000)throw Error('MTU باید عددی بین 1280 تا 9000 باشد.');
+ if((username&&!password)||(!username&&password))throw Error('برای Basic Auth نام کاربری و رمز عبور را هر دو وارد کن.');
+ const tag=name.replace(/[^a-zA-Z0-9._-]/g,'-').slice(0,60)||'Hamyar-MASQUE';
+ const endpoint={type:'masque-client',tag,server,server_port:port,protocol:'connect-ip',version,mtu,system:$('sbSystem').checked,tls:{enabled:true,server_name:sni||server}};
+ if(username){endpoint.username=username;endpoint.password=password}
+ if(path)endpoint.path=path;
+ return {log:{level:'info'},dns:{servers:[{tag:'hamyar-dns',address:$('sbDns').value,detour:'direct'}],final:'hamyar-dns'},endpoints:[endpoint],route:{auto_detect_interface:true,final:tag}};
+}
+$('buildSingbox').onclick=()=>{
+ try{const c=buildSingboxConfig();singboxConfigText=JSON.stringify(c,null,2);$('singboxOutput').textContent=singboxConfigText;$('singboxStatus').className='notice';$('singboxStatus').textContent='JSON ساخته شد. قبل از استفاده، سرور MASQUE باید CONNECT-IP را با همین مسیر/اعتبارنامه پشتیبانی کند. این فایل حساب WARP ثبت نمی‌کند.'}
+ catch(e){singboxConfigText='';$('singboxStatus').className='notice bad';$('singboxStatus').textContent='ساخت خروجی متوقف شد: '+e.message}
+};
+$('copySingbox').onclick=async()=>{
+ if(!singboxConfigText){$('buildSingbox').click();if(!singboxConfigText)return}
+ try{await navigator.clipboard.writeText(singboxConfigText);$('singboxStatus').className='notice';$('singboxStatus').textContent='JSON مخصوص sing-box کپی شد.'}
+ catch{$('singboxStatus').className='notice warn';$('singboxStatus').textContent='کپی خودکار در دسترس نیست؛ متن JSON را دستی کپی کن.'}
+};
+$('downloadSingbox').onclick=()=>{
+ if(!singboxConfigText){$('buildSingbox').click();if(!singboxConfigText)return}
+ const base=($('sbName').value.trim()||'Hamyar-MASQUE').replace(/[^a-zA-Z0-9._-]+/g,'-');
+ download(base+'.json',singboxConfigText,'application/json');
+ $('singboxStatus').className='notice';$('singboxStatus').textContent='فایل '+base+'.json آماده دانلود شد. در sing-box از Import/افزودن فایل کانفیگ استفاده کن.';
+};
+
 function renderClients(){const os=$('os').value;$('clientList').innerHTML=clients.filter(c=>os==='all'||c.os.toLowerCase().includes(os.toLowerCase())).map(c=>'<div class="item"><strong>'+c.name+'</strong><br><small>'+c.os+'</small><p>'+c.compat+'</p><div class="actions">'+c.links.map(x=>'<a href="'+x[1]+'" target="_blank" rel="noopener">'+x[0]+'</a>').join(' · ')+'</div></div>').join('')}
 $('os').onchange=renderClients;renderClients();
 $('copyClientHiddify').onclick=async()=>{if(!current){$('clientExportStatus').textContent='ابتدا یک پروفایل بساز.';return}try{validateConfig(current.config)}catch(e){$('clientExportStatus').className='notice warn';$('clientExportStatus').textContent='کپی متوقف شد: '+e.message;return}try{await navigator.clipboard.writeText(JSON.stringify(current.config,null,2));$('clientExportStatus').className='notice';$('clientExportStatus').textContent='JSON مخصوص Hiddify کپی شد.'}catch{$('clientExportStatus').textContent='کپی در دسترس نیست؛ از دکمه دانلود استفاده کن.'}};
