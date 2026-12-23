@@ -483,7 +483,7 @@ function buildSingboxConfig(){
  const endpoint={type:'masque-client',tag,server,server_port:port,protocol:'connect-ip',version,mtu,system:$('sbSystem').checked,tls:{enabled:true,server_name:sni||server}};
  if(username){endpoint.username=username;endpoint.password=password}
  if(path)endpoint.path=path;
- return {log:{level:'info'},dns:{servers:[{tag:'hamyar-dns',address:$('sbDns').value,detour:'direct'}],final:'hamyar-dns'},endpoints:[endpoint],route:{auto_detect_interface:true,final:tag}};
+ return {log:{level:'info'},dns:{servers:[{tag:'hamyar-dns',address:$('sbDns').value,detour:'direct'}],final:'hamyar-dns'},outbounds:[{type:'direct',tag:'direct'}],endpoints:[endpoint],route:{auto_detect_interface:true,final:tag}};
 }
 $('buildSingbox').onclick=()=>{
  try{const c=buildSingboxConfig();singboxConfigText=JSON.stringify(c,null,2);$('singboxOutput').textContent=singboxConfigText;$('singboxStatus').className='notice';$('singboxStatus').textContent='JSON ساخته شد. قبل از استفاده، سرور MASQUE باید CONNECT-IP را با همین مسیر/اعتبارنامه پشتیبانی کند. این فایل حساب WARP ثبت نمی‌کند.'}
