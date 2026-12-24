@@ -1,0 +1,50 @@
+name: WARP non-Iran exit scan
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekly scan. A fresh temporary WARP registration is created per run;
+    # credentials stay on the ephemeral runner and are never published.
+    - cron: "17 4 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/warp-exit-scan.yml"
+      - "src/publish_warp_exit_scan.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: warp-non-iran-scan
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install WARPSCOUT
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/vernette/warpscout/master/install.sh | sh -s -- --version v0.19.0
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Register temporary WARP account
+        run: warpscout register --plain --account "$RUNNER_TEMP/warpscout-account.json"
+
+      - name: Scan real WARP tunnels and measure exit country and speed
+        run: |
+          warpscout scan --proto wg --tun-ping --speed --sample 3 --tunnel-jobs 4 \
+            --timeout 3 --json --account "$RUNNER_TEMP/warpscout-account.json" > warp-scan.json
+
+      - name: Filter and publish non-Iran endpoints
+        run: python3 src/publish_warp_exit_scan.py
+
+      - name: Commit refreshed public scan results
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Update measured non-Iran WARP endpoints"
+          file_pattern: "public/warp/non-iran-endpoints.txt public/warp/non-iran-report.json"
