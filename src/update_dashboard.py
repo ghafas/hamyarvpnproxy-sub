@@ -7,6 +7,8 @@ import html
 import json
 from pathlib import Path
 
+from build_subscriptions import make_singbox
+
 PUBLIC = Path("public")
 PROTOCOLS = ("vless", "vmess", "trojan", "ss", "ssr", "hysteria", "hysteria2", "tuic", "wireguard", "socks")
 PROTOCOL_LABELS = {
@@ -68,7 +70,20 @@ def main() -> None:
     speed = load_json("speedtest.json")
     history = load_json("speed-history.json")
     history_count = len(history.get("snapshots", []))
-    ranked_nodes = int(speed.get("speed_ranked_nodes", 0))
+    # Build the advertised speed-ranked Sing-box profile from nodes that actually
+    # passed three real HTTPS download samples. Keep the canonical feed untouched.
+    speed_results = [
+        item for item in speed.get("results", [])
+        if isinstance(item, dict) and isinstance(item.get("uri"), str) and item.get("uri")
+    ]
+    speed_results.sort(key=lambda item: float(item.get("score", 0) or 0), reverse=True)
+    ranked_uris = [item["uri"] for item in speed_results[:10]]
+    ranked_nodes = len(ranked_uris)
+    if ranked_uris:
+        ranked_text, _, _ = make_singbox(ranked_uris, "speed-ranked", {})
+        (PUBLIC / "singbox-speed-ranked.json").write_text(ranked_text, encoding="utf-8")
+    else:
+        (PUBLIC / "singbox-speed-ranked.json").unlink(missing_ok=True)
     protocol_counts = health.get("protocol_counts", {})
     conn_counts = connectivity.get("protocol_counts", {})
     speed_counts = speed.get("protocol_counts", {})
