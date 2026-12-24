@@ -191,6 +191,8 @@ def make_page(manifest: dict[str, Any]) -> str:
         ("singbox-masque.json", "MASQUE برای sing-box-lx (غیررسمی)", "این فایل از outbound اختصاصی masque در sing-box-lx استفاده می‌کند و در هسته رسمی sing-box قابل Import نیست؛ برای نسخه سازگار sing-box-lx است.", "JSON"),
         ("singbox-wireguard-iran.json", "WARP + قوانین ایران", "نسخه دارای rule-setهای مسیریابی ایران.", "JSON"),
         ("singbox-masque-iran.json", "MASQUE + قوانین ایران", "نسخه MASQUE با rule-setهای ایران.", "JSON"),
+        ("non-iran-endpoints.txt", "Endpointهای WARP با خروجی غیرایرانی", "فهرست IP:Portهایی که تونل واقعی آن‌ها از runner گیت‌هاب خارج از ایران دیده شده؛ بدون انتشار کلید خصوصی.", "IP:Port"),
+        ("non-iran-report.json", "گزارش کشور خروجی و سرعت WARP", "گزارش تست تونل واقعی، کشور خروجی، افت بسته و سرعت دانلود اندازه‌گیری‌شده.", "گزارش اسکن"),
     ]
     rows = []
     for filename, title, desc, kind in cards:
@@ -420,6 +422,30 @@ def main() -> None:
             print(f"[warn] AWG archive unavailable; retained previous published copy ({exc})")
         else:
             print(f"[warn] AWG archive unavailable ({exc})")
+
+    # Include the latest independently measured non-Iran WARP scan in the page.
+    scan_report = OUT / "non-iran-report.json"
+    scan_endpoints = OUT / "non-iran-endpoints.txt"
+    if scan_report.is_file() and scan_endpoints.is_file():
+        try:
+            scan_data = json.loads(scan_report.read_text(encoding="utf-8"))
+            scan_count = len([
+                line for line in scan_endpoints.read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            ])
+            manifest["files"]["non-iran-endpoints.txt"] = {
+                "source_id": "warpscout-real-tunnel-scan",
+                "count": scan_count,
+                "format": "IP:Port list",
+            }
+            manifest["files"]["non-iran-report.json"] = {
+                "source_id": "warpscout-real-tunnel-scan",
+                "count": scan_count,
+                "format": "JSON report",
+                "generated_at": scan_data.get("generated_at"),
+            }
+        except (OSError, ValueError, TypeError) as exc:
+            print(f"[warn] latest non-Iran WARP scan report could not be indexed: {exc}")
 
     write_file("manifest.json", (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     write_file("index.html", make_page(manifest).encode("utf-8"))
