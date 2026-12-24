@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: warp-non-iran-scan
@@ -44,7 +45,14 @@ jobs:
         run: python3 src/publish_warp_exit_scan.py
 
       - name: Commit refreshed public scan results
+        id: commit
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "Update measured non-Iran WARP endpoints"
           file_pattern: "public/warp/non-iran-endpoints.txt public/warp/non-iran-report.json"
+
+      - name: Rebuild and deploy GitHub Pages
+        if: steps.commit.outputs.changes_detected == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run update.yml --ref main
