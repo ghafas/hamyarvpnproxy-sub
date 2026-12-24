@@ -48,6 +48,13 @@ Dedicated feed page: https://ghafas.github.io/hamyarvpnproxy-sub/warp/
 
 These are independently published Hamyar links. The scheduled site workflow refreshes the source feeds and keeps the previous published copy if a source is temporarily unavailable.
 
+### WARP endpoints with a measured non-Iran exit
+
+- Endpoint list (IP:Port): https://ghafas.github.io/hamyarvpnproxy-sub/warp/non-iran-endpoints.txt
+- Full report (exit country, edge node, tunnel loss and measured download speed): https://ghafas.github.io/hamyarvpnproxy-sub/warp/non-iran-report.json
+
+A weekly GitHub Actions job uses WARPSCOUT to establish real WARP tunnels, read the country seen by external services, check tunnel durability and measure download speed. Only endpoints with a known exit country other than Iran, zero measured packet loss and a successful speed sample are published. The scanner's temporary WARP account and private keys remain on the ephemeral runner; they are not published in the repository. The reported country is measured from GitHub's runner and can differ when the endpoint is used from another ISP or country, so verify the exit country on the target network. This list contains endpoints, not ready-made credentials or a complete Hiddify/Sing-box configuration.
+
 - WireGuard / WARP URI list: https://ghafas.github.io/hamyarvpnproxy-sub/warp/wireguard.txt
 - Combined MASQUE URI list: https://ghafas.github.io/hamyarvpnproxy-sub/warp/masque.txt
 - Xray WireGuard profile: https://ghafas.github.io/hamyarvpnproxy-sub/warp/xray-wireguard.json
