@@ -241,10 +241,21 @@ h1{{font-size:clamp(23px,4vw,34px);margin:0 0 8px}}header p,.note{{color:var(--m
 a,button{{border:1px solid #3b6d72;background:#183c43;color:#d9fff6;border-radius:10px;padding:8px 12px;text-decoration:none;font:inherit;cursor:pointer;margin:3px 0}}
 button{{background:#23344b;border-color:#3a4d66}}.note{{border-right:3px solid var(--accent);padding:9px 13px;margin-top:18px}}
 footer{{color:var(--muted);font-size:12px;margin-top:24px}}
+[data-theme="light"]{{color-scheme:light;--bg:#f3f7fb;--panel:#ffffff;--line:#d7e1ec;--text:#17283d;--muted:#586d84;--accent:#087e68}}
+[data-theme="light"] body{{background:radial-gradient(ellipse at 90% -15%,#dceef2,transparent 42%),var(--bg);color:var(--text)}}
+[data-theme="light"] header{{background:linear-gradient(120deg,#ffffff,#edf5fb);border-color:var(--line)}}
+[data-theme="light"] .card{{background:#fff;border-color:var(--line);box-shadow:0 8px 22px #27445d10}}
+[data-theme="light"] a{{background:#e8f4f2;color:#075e50;border-color:#b9dcd4}}
+[data-theme="light"] button{{background:#edf2f8;color:#20364d;border-color:#cbd8e5}}
+[data-theme="light"] .note{{background:#fff8e9;color:#755600;border-right-color:#d6a53a}}
+[data-theme="light"] footer{{color:var(--muted)}}
+.theme-toggle{{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:8px 13px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text);font:inherit;cursor:pointer}}
+.theme-toggle:focus-visible{{outline:3px solid var(--accent);outline-offset:2px}}
+
 </style></head><body><main>
 <header><h1>اشتراک‌های WARP، WireGuard و MASQUE</h1>
 <p>اشتراک‌های مستقل همیار برای کلاینت‌های سازگار، با بروزرسانی خودکار.</p>
-<p>آخرین بروزرسانی: {html.escape(updated)} UTC</p></header>
+<p>آخرین بروزرسانی: {html.escape(updated)} UTC</p><button class="theme-toggle" id="theme-toggle" type="button" aria-label="تغییر پوسته">☀️ حالت روشن</button></header>
 <div class="grid">{''.join(rows)}{zip_link}</div>
 <h2 style="margin-top:30px">برنامه‌ها و ابزارهای موردنیاز</h2>
 <p class="note">برای MASQUE و AmneziaWG حتماً نسخه و هسته سازگار را نصب کنید؛ پشتیبانی همه نسخه‌های هر برنامه یکسان نیست.</p>
@@ -259,6 +270,11 @@ footer{{color:var(--muted);font-size:12px;margin-top:24px}}
 <div class="note">توجه: انتشار فایل به معنی سالم یا متصل بودن همه سرورها نیست. WARP به‌تنهایی موقعیت جغرافیایی خروجی را تضمین یا تغییر نمی‌دهد.</div>
 <footer>Hamyar VPN · اشتراک‌ها و ابزارهای پیشنهادی · بروزرسانی خودکار</footer>
 </main><script>
+const themeButton=document.getElementById('theme-toggle');
+function applyTheme(theme){document.documentElement.dataset.theme=theme;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='light'?'#f3f7fb':'#101827');if(themeButton){themeButton.textContent=theme==='light'?'🌙 حالت تاریک':'☀️ حالت روشن';themeButton.setAttribute('aria-pressed',String(theme==='light'));}}
+let savedTheme='dark';try{savedTheme=localStorage.getItem('hamyar-warp-theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+themeButton?.addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='light'?'dark':'light';applyTheme(next);try{localStorage.setItem('hamyar-warp-theme',next);}catch(e){}});
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{{try{{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='کپی شد';}}catch(e){{b.textContent='کپی نشد';}}}}));
 document.querySelectorAll('[data-share]').forEach(b=>b.addEventListener('click',async()=>{{
  const filename=b.dataset.share;
