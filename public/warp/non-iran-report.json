@@ -1,0 +1,31 @@
+{
+  "project": "HamyarVpnProxy",
+  "generated_at": "2026-12-24T17:17:01+00:00",
+  "scanner": "WARPSCOUT v0.19.0",
+  "protocol": "WireGuard (WARP)",
+  "tested_from": "GitHub-hosted Ubuntu runner",
+  "country_field": "seen_as: actual exit country observed through each established WARP tunnel",
+  "qualification": [
+    "exit_country is known and is not IR",
+    "tunnel survived the in-tunnel durability check",
+    "measured packet loss is exactly 0%",
+    "an in-tunnel download-speed sample succeeded"
+  ],
+  "important_limit": "The country is measured from the GitHub-hosted runner. WARP exit region can depend on the source network/account; a client connecting from another ISP or country may see a different exit country. Re-test the imported endpoint on the target network.",
+  "scanned_total": 42,
+  "working_total": 42,
+  "published_total": 1,
+  "results": [
+    {
+      "endpoint": "162.159.195.234:2408",
+      "exit_country": "US",
+      "edge_node": "IAD",
+      "edge_country": "US",
+      "edge_city": "Dulles",
+      "endpoint_ping_ms": null,
+      "tunnel_ping_ms": 1.897,
+      "packet_loss_pct": 0,
+      "download_mbps": 355.6
+    }
+  ]
+}
