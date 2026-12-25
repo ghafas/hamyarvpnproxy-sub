@@ -349,7 +349,7 @@ def main() -> None:
                 aether_lines.append(line)
         if not aether_lines:
             raise ValueError("no valid aether:// entries found")
-        write_file("aether.txt", ("\\n".join(aether_lines) + "\\n").encode("utf-8"))
+        write_file("aether.txt", ("\n".join(aether_lines) + "\n").encode("utf-8"))
         manifest["files"]["aether.txt"] = {
             "source_id": "hiddify-aether-test-configs",
             "source_url": aether_url,
