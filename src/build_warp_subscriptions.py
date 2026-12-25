@@ -176,6 +176,7 @@ def write_file(name: str, data: bytes) -> None:
 
 def make_page(manifest: dict[str, Any]) -> str:
     cards = [
+        ("aether.txt", "اشتراک Aether", "کانفیگ‌های Aether از منبع رسمی Hiddify؛ شامل MASQUE، WireGuard over MASQUE و MiM. این خروجی مخصوص کلاینت‌های سازگار با Aether است.", "اشتراک متنی"),
         ("wireguard.txt", "اشتراک WireGuard / WARP", "لینک‌های wireguard:// منبع و endpointهای دستی تولیدشده؛ برخی پارامترها مختص کلاینت‌های سازگار با AmneziaWG هستند.", "اشتراک متنی"),
         ("manual-wireguard.txt", "کانفیگ‌های دستی WireGuard", "URIهای تولیدشده از IP:Portهای دستی با قالب WireGuard مرجع؛ اتصال واقعی تضمین‌شده نیست.", "تولید خودکار"),
         ("manual-masque.txt", "کانفیگ‌های دستی MASQUE", "URIهای تولیدشده از IP:Portهای دستی با قالب MASQUE مرجع؛ اتصال واقعی تضمین‌شده نیست.", "تولید خودکار"),
@@ -332,6 +333,40 @@ def main() -> None:
         "files": {},
         "notes": ["Mirrored upstream configurations; no live connectivity guarantee."],
     }
+
+    # Mirror the Hiddify Aether test subscription as a separate feed.
+    aether_url = "https://raw.githubusercontent.com/hiddify/hiddify-app/refs/heads/main/test.configs/aether"
+    try:
+        aether_data = fetch(aether_url)
+        aether_lines = []
+        seen_aether = set()
+        for raw in aether_data.decode("utf-8-sig", errors="replace").splitlines():
+            line = raw.strip()
+            if not line.lower().startswith("aether://") or any(ch.isspace() for ch in line):
+                continue
+            if line not in seen_aether:
+                seen_aether.add(line)
+                aether_lines.append(line)
+        if not aether_lines:
+            raise ValueError("no valid aether:// entries found")
+        write_file("aether.txt", ("\\n".join(aether_lines) + "\\n").encode("utf-8"))
+        manifest["files"]["aether.txt"] = {
+            "source_id": "hiddify-aether-test-configs",
+            "source_url": aether_url,
+            "count": len(aether_lines),
+            "format": "Aether URI list",
+            "note": "Aether is a Hiddify-specific format; use a compatible client.",
+        }
+    except Exception as exc:
+        print(f"[warn] Aether source unavailable or invalid; preserving previous output ({exc})")
+        previous = old_or_remote("aether", "aether.txt")
+        if previous:
+            write_file("aether.txt", previous)
+            count = sum(1 for line in previous.decode("utf-8-sig", errors="replace").splitlines() if line.strip().lower().startswith("aether://"))
+            if count:
+                manifest["files"]["aether.txt"] = {
+                    "source_id": "hiddify-aether-test-configs", "count": count, "format": "Aether URI list"
+                }
 
     text_results: dict[str, list[str]] = {}
     for filename, (path, schemes) in TEXT_SOURCES.items():
