@@ -275,9 +275,9 @@ footer{{color:var(--muted);font-size:12px;margin-top:24px}}
 </main><script>
 const themeButton=document.getElementById('theme-toggle');
 function applyTheme(theme){{document.documentElement.dataset.theme=theme;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='light'?'#f3f7fb':'#101827');if(themeButton){{themeButton.textContent=theme==='light'?'🌙 حالت تاریک':'☀️ حالت روشن';themeButton.setAttribute('aria-pressed',String(theme==='light'));}}}}
-let savedTheme='dark';try{savedTheme=localStorage.getItem('hamyar-warp-theme')||'dark';}catch(e){}
+let savedTheme='dark';try{{savedTheme=localStorage.getItem('hamyar-warp-theme')||'dark';}}catch(e){{}}
 applyTheme(savedTheme);
-themeButton?.addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='light'?'dark':'light';applyTheme(next);try{localStorage.setItem('hamyar-warp-theme',next);}catch(e){}});
+themeButton?.addEventListener('click',()=>{{const next=document.documentElement.dataset.theme==='light'?'dark':'light';applyTheme(next);try{{localStorage.setItem('hamyar-warp-theme',next);}}catch(e){{}});
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{{try{{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='کپی شد';}}catch(e){{b.textContent='کپی نشد';}}}}));
 document.querySelectorAll('[data-share]').forEach(b=>b.addEventListener('click',async()=>{{
  const filename=b.dataset.share;
@@ -317,6 +317,7 @@ def inject_root_link() -> None:
 <strong>اشتراک‌های WARP، WireGuard و MASQUE همیار</strong>
 <p style="margin:6px 0">لینک‌های مستقل و بروزشونده برای کلاینت‌های سازگار</p>
 <a href="warp/" style="display:inline-block;padding:8px 14px;border-radius:9px;background:#1d625c;color:white;text-decoration:none">ورود به اشتراک‌های WARP و MASQUE</a>
+<a href="warp/aether.txt" style="display:inline-block;margin:6px;padding:8px 14px;border-radius:9px;background:#244d70;color:white;text-decoration:none">دریافت مستقیم اشتراک Aether</a>
 </div>
 {end}"""
     if "</body>" in text:
