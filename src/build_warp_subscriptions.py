@@ -274,7 +274,7 @@ footer{{color:var(--muted);font-size:12px;margin-top:24px}}
 <footer>Hamyar VPN · اشتراک‌ها و ابزارهای پیشنهادی · بروزرسانی خودکار</footer>
 </main><script>
 const themeButton=document.getElementById('theme-toggle');
-function applyTheme(theme){document.documentElement.dataset.theme=theme;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='light'?'#f3f7fb':'#101827');if(themeButton){themeButton.textContent=theme==='light'?'🌙 حالت تاریک':'☀️ حالت روشن';themeButton.setAttribute('aria-pressed',String(theme==='light'));}}
+function applyTheme(theme){{document.documentElement.dataset.theme=theme;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='light'?'#f3f7fb':'#101827');if(themeButton){{themeButton.textContent=theme==='light'?'🌙 حالت تاریک':'☀️ حالت روشن';themeButton.setAttribute('aria-pressed',String(theme==='light'));}}}}
 let savedTheme='dark';try{savedTheme=localStorage.getItem('hamyar-warp-theme')||'dark';}catch(e){}
 applyTheme(savedTheme);
 themeButton?.addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='light'?'dark':'light';applyTheme(next);try{localStorage.setItem('hamyar-warp-theme',next);}catch(e){}});
