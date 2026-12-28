@@ -1,6 +1,6 @@
 {
   "project": "HamyarVpnProxy",
-  "generated_at": "2026-12-24T17:17:01+00:00",
+  "generated_at": "2026-12-28T13:23:12+00:00",
   "scanner": "WARPSCOUT v0.19.0",
   "protocol": "WireGuard (WARP)",
   "tested_from": "GitHub-hosted Ubuntu runner",
@@ -17,15 +17,15 @@
   "published_total": 1,
   "results": [
     {
-      "endpoint": "162.159.195.234:2408",
+      "endpoint": "162.159.192.178:2408",
       "exit_country": "US",
-      "edge_node": "IAD",
+      "edge_node": "PDX",
       "edge_country": "US",
-      "edge_city": "Dulles",
+      "edge_city": "Portland",
       "endpoint_ping_ms": null,
-      "tunnel_ping_ms": 1.897,
+      "tunnel_ping_ms": 5.938,
       "packet_loss_pct": 0,
-      "download_mbps": 355.6
+      "download_mbps": 645.3
     }
   ]
 }
