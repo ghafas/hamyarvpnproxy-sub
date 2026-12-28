@@ -364,8 +364,15 @@ html[data-theme="light"] .theme-select{{background:#fff}}
 </section>
 
 <section class="section">
- <div class="section-head"><h2>VPN Gate · پروفایل‌های OpenVPN</h2><span class="section-note">فایل‌های مستقل؛ ساب خودکار نیستند و باید در OpenVPN وارد شوند</span></div>
- <div class="grid">{vpn_gate_links}</div>
+ <details class="client-panel vpn-gate-panel">
+  <summary class="client-summary">
+   <span class="client-summary-copy">
+    <strong>VPN Gate · پروفایل‌های OpenVPN</strong>
+    <small>فایل‌های مستقل؛ ساب خودکار نیستند و باید در OpenVPN وارد شوند</small>
+   </span><span class="fold-hint">نمایش پروفایل‌ها</span>
+  </summary>
+  <div class="grid client-links">{vpn_gate_links}</div>
+ </details>
 </section>
 
 </div>
