@@ -14,6 +14,7 @@ from pathlib import Path
 API = "https://www.vpngate.net/api/iphone/"
 OUT = Path("public/vpn-gate/servers.json")
 ZIP_OUT = Path("public/vpn-gate-profiles.zip")
+PROFILE_DIR = Path("public/vpn-gate/profiles")
 
 
 def decode_profile(value: str) -> str:
@@ -97,12 +98,17 @@ def main() -> None:
     # OpenVPN profiles are complete, independent configurations. Do not concatenate
     # them into one .ovpn file: certificates and options can differ per server.
     # Publish a ZIP subscription containing one importable .ovpn file per server.
+    PROFILE_DIR.mkdir(parents=True, exist_ok=True)
+    for old_profile in PROFILE_DIR.glob("*.ovpn"):
+        old_profile.unlink()
     with zipfile.ZipFile(ZIP_OUT, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for index, server in enumerate(servers, start=1):
             country = "".join(ch for ch in server["country"] if ch.isalnum()) or "XX"
             ip = server["ip"].replace(".", "-")
             filename = f"{index:04d}-{country}-{ip}.ovpn"
-            archive.writestr(filename, server["profile"].rstrip() + "\n")
+            profile_text = server["profile"].rstrip() + "\n"
+            archive.writestr(filename, profile_text)
+            (PROFILE_DIR / filename).write_text(profile_text, encoding="utf-8")
 
     print(
         f"Published {len(servers)} VPN Gate OpenVPN profiles to {OUT} "
