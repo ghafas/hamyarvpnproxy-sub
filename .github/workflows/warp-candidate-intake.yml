@@ -41,8 +41,8 @@ jobs:
               line = line.strip().strip("`")
               if not line:
                   continue
-              if len(entries) >= 50:
-                  raise SystemExit("Maximum 10 endpoints per issue")
+              if len(entries) >= 1000:
+                  raise SystemExit("Maximum 1000 endpoints per issue")
               # Accept bracketed IPv6 with an explicit port, IPv4:port, or a bare IP.
               if line.startswith("[") and "]:" in line:
                   host, port_s = line[1:].rsplit("]:", 1)
