@@ -58,6 +58,8 @@ jobs:
           SPEED_MIN_BYTES: "1200000"
       - name: Build dashboard from actual reports
         run: python src/update_dashboard.py
+      - name: Fetch and publish VPN Gate OpenVPN profiles
+        run: python src/build_vpn_gate.py
       - name: Build Hamyar WARP, WireGuard and MASQUE subscriptions
         run: python src/build_warp_subscriptions.py
       - name: Include unified MASQUE generator in Pages artifact
@@ -69,6 +71,10 @@ jobs:
           mkdir -p public/sources-manager
           cp -a sources-manager/. public/sources-manager/
           cp data/custom_sources.json public/custom_sources.json
+      - name: Include VPN Gate browser in Pages artifact
+        run: |
+          mkdir -p public/vpn-gate
+          cp vpn-gate/index.html public/vpn-gate/index.html
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
