@@ -102,7 +102,7 @@ def main() -> None:
             country = "".join(ch for ch in server["country"] if ch.isalnum()) or "XX"
             ip = server["ip"].replace(".", "-")
             filename = f"{index:04d}-{country}-{ip}.ovpn"
-            archive.writestr(filename, server["profile"].rstrip() + "\\n")
+            archive.writestr(filename, server["profile"].rstrip() + "\n")
 
     print(
         f"Published {len(servers)} VPN Gate OpenVPN profiles to {OUT} "
