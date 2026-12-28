@@ -149,6 +149,14 @@ def main() -> None:
         )
         + link("xray-iran-routing.json", "قوانین مسیریابی ایران", hint="افزودنی جداگانه برای Xray / v2ray")
     )
+    vpn_gate_data = load_json("vpn-gate/servers.json")
+    vpn_gate_count = int(vpn_gate_data.get("count", 0) or 0)
+    vpn_gate_links = (
+        link("vpn-gate-profiles.zip", "دریافت همه پروفایل‌های VPN Gate (ZIP)", vpn_gate_count,
+             "فایل ZIP شامل پروفایل جداگانه .ovpn برای هر سرور؛ مناسب OpenVPN")
+        + link("vpn-gate/servers.json", "فهرست سرورها و مشخصات VPN Gate", vpn_gate_count,
+               "اطلاعات کشور، IP، پینگ و سرعت اعلامی")
+    )
     generic_links = (
         link("all.txt", "همه پروتکل‌ها · Base64", read_count("all.txt"), "ساب ترکیبی چندپروتکلی")
         + link("all-plain.txt", "همه پروتکل‌ها · متن ساده", read_plain_count("all-plain.txt"))
