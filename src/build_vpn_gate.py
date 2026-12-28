@@ -14,36 +14,55 @@ API = "https://www.vpngate.net/api/iphone/"
 OUT = Path("public/vpn-gate/servers.json")
 
 
+def decode_profile(value: str) -> str:
+    # VPN Gate payloads are Base64; tolerate omitted padding and URL-safe alphabet.
+    value = value.strip().replace("-", "+").replace("_", "/")
+    value += "=" * (-len(value) % 4)
+    decoded = base64.b64decode(value)
+    return decoded.decode("utf-8-sig", errors="replace").strip()
+
+
 def main() -> None:
     request = urllib.request.Request(API, headers={"User-Agent": "HamyarVPNProxy/1.0"})
-    with urllib.request.urlopen(request, timeout=45) as response:
+    with urllib.request.urlopen(request, timeout=60) as response:
         raw = response.read().decode("utf-8-sig", errors="replace")
 
-    lines = [line for line in raw.splitlines() if line and not line.startswith("*")]
+    lines = [line for line in raw.splitlines() if line.strip() and not line.startswith("*")]
     if not lines:
         raise RuntimeError("VPN Gate API returned no data")
     rows = list(csv.DictReader(io.StringIO("\n".join(lines))))
     servers = []
     seen = set()
+    skipped_no_profile = 0
+    skipped_decode = 0
     for row in rows:
         host = (row.get("IP") or "").strip()
         country = (row.get("CountryShort") or "").strip().upper()
         encoded = (row.get("OpenVPN_ConfigData_Base64") or "").strip()
-        if not host or not encoded or host in seen:
+        if not host or host in seen:
+            continue
+        if not encoded:
+            skipped_no_profile += 1
             continue
         try:
-            profile = base64.b64decode(encoded, validate=True).decode("utf-8", errors="replace")
+            profile = decode_profile(encoded)
         except (ValueError, UnicodeError):
+            skipped_decode += 1
             continue
-        if "<client>" not in profile and "client" not in profile[:500].lower():
+        # Do not require a literal "client" directive: valid exported profiles
+        # can use different option layouts. A remote endpoint is the key check.
+        if not profile or "remote " not in profile.lower():
+            skipped_decode += 1
             continue
-        seen.add(host)
+
         def number(key: str) -> float:
             try:
                 return float(row.get(key) or 0)
             except (TypeError, ValueError):
                 return 0.0
+
         speed_bps = number("Speed")
+        seen.add(host)
         servers.append({
             "ip": host,
             "host": (row.get("HostName") or host).strip(),
@@ -57,9 +76,15 @@ def main() -> None:
         })
 
     if not servers:
-        raise RuntimeError("VPN Gate response contained no usable OpenVPN profiles")
-    servers.sort(key=lambda item: (item["ping_ms"] if item["ping_ms"] > 0 else 10**9,
-                                   -item["speed_mbps"]))
+        raise RuntimeError(
+            "VPN Gate API returned no usable OpenVPN profiles "
+            f"(rows={len(rows)}, missing_profile={skipped_no_profile}, "
+            f"invalid_profile={skipped_decode}, columns={list(rows[0].keys()) if rows else []})"
+        )
+    servers.sort(key=lambda item: (
+        item["ping_ms"] if item["ping_ms"] > 0 else 10**9,
+        -item["speed_mbps"],
+    ))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({
         "source": API,
@@ -67,7 +92,10 @@ def main() -> None:
         "count": len(servers),
         "servers": servers,
     }, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"Published {len(servers)} VPN Gate OpenVPN profiles to {OUT}")
+    print(
+        f"Published {len(servers)} VPN Gate OpenVPN profiles to {OUT}; "
+        f"skipped missing={skipped_no_profile}, invalid={skipped_decode}"
+    )
 
 
 if __name__ == "__main__":
