@@ -4,7 +4,9 @@ Automatically collect and publish proxy configurations from the public Telegram 
 
 ## Independent VPN services
 
-- VPN Gate public relay servers and downloadable OpenVPN profiles: https://ghafas.github.io/hamyarvpnproxy-sub/vpn-gate/ (refreshed by the scheduled GitHub Actions workflow; separate from the V2Ray subscription feeds).
+- VPN Gate OpenVPN profile bundle (ZIP, one independent `.ovpn` file per server): https://ghafas.github.io/hamyarvpnproxy-sub/vpn-gate-profiles.zip
+- VPN Gate server metadata (JSON): https://ghafas.github.io/hamyarvpnproxy-sub/vpn-gate/servers.json
+  These links appear in the main dashboard under **Subscriptions** and refresh with the scheduled workflow. OpenVPN profiles are not VLESS/VMess subscription links.
 
 ## Subscription links
 
