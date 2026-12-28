@@ -2,6 +2,10 @@
 
 Automatically collect and publish proxy configurations from the public Telegram channels [@SOSkeyNET](https://t.me/SOSkeyNET), [@meliproxyy](https://t.me/meliproxyy), [@persianvpnhub](https://t.me/persianvpnhub), [@oneclickvpnkeys](https://t.me/oneclickvpnkeys), [@VPNBaz](https://t.me/VPNBaz), [@surfboardv2ray](https://t.me/surfboardv2ray), and public feeds [OpenProxyList](https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_RAW.txt), [Shadowmere](https://shadowmere.xyz/api/b64sub/), and [Patterniha](https://raw.githubusercontent.com/patterniha/Free-Configs/main/configs.txt), and [Kizyak](https://raw.githubusercontent.com/Maskkost93/kizyak-vpn-4.0/refs/heads/main/kizyakbeta8.txt), [Sub Checker Creator](https://raw.githubusercontent.com/hamedp-71/Sub_Checker_Creator/refs/heads/main/final.txt), [Shadows Back](https://shadows-back.pages.dev/), and [Lantern](https://lantern.darkpx.workers.dev/sub).
 
+## Independent VPN services
+
+- VPN Gate public relay servers and downloadable OpenVPN profiles: https://ghafas.github.io/hamyarvpnproxy-sub/vpn-gate/ (refreshed by the scheduled GitHub Actions workflow; separate from the V2Ray subscription feeds).
+
 ## Subscription links
 
 Base URL: https://ghafas.github.io/hamyarvpnproxy-sub/
