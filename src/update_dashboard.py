@@ -151,11 +151,22 @@ def main() -> None:
     )
     vpn_gate_data = load_json("vpn-gate/servers.json")
     vpn_gate_count = int(vpn_gate_data.get("count", 0) or 0)
+    vpn_gate_servers = vpn_gate_data.get("servers", []) if isinstance(vpn_gate_data.get("servers", []), list) else []
+    vpn_gate_profile_links = "".join(
+        link(
+            f"vpn-gate/profiles/{index:04d}-{(server.get('country') or 'XX')}-{(server.get('ip') or '').replace('.', '-')}.ovpn",
+            f"{server.get('country_name') or server.get('country') or 'VPN Gate'} · {server.get('ip') or 'سرور'}",
+            hint=f"OpenVPN · پینگ اعلامی: {server.get('ping_ms', 0)} ms"
+        )
+        for index, server in enumerate(vpn_gate_servers[:30], start=1)
+        if isinstance(server, dict) and server.get("ip")
+    )
     vpn_gate_links = (
         link("vpn-gate-profiles.zip", "دریافت همه پروفایل‌های VPN Gate (ZIP)", vpn_gate_count,
-             "فایل ZIP شامل پروفایل جداگانه .ovpn برای هر سرور؛ مناسب OpenVPN")
-        + link("vpn-gate/servers.json", "فهرست سرورها و مشخصات VPN Gate", vpn_gate_count,
-               "اطلاعات کشور، IP، پینگ و سرعت اعلامی")
+             "دانلود همه فایل‌های مستقل .ovpn برای OpenVPN")
+        + link("vpn-gate/servers.json", "مشاهده مشخصات سرورها", vpn_gate_count,
+               "فهرست اطلاعات سرورها؛ این لینک ساب قابل افزودن به کلاینت نیست")
+        + vpn_gate_profile_links
     )
     generic_links = (
         link("all.txt", "همه پروتکل‌ها · Base64", read_count("all.txt"), "ساب ترکیبی چندپروتکلی")
@@ -350,6 +361,11 @@ html[data-theme="light"] .theme-select{{background:#fff}}
 <section class="section">
  <div class="section-head"><h2>ساب ترکیبی عمومی چندپروتکلی</h2><span class="section-note">شامل پروتکل‌های متنوع؛ سازگاری به پشتیبانی کلاینت بستگی دارد</span></div>
  <div class="grid">{generic_links}</div>
+</section>
+
+<section class="section">
+ <div class="section-head"><h2>VPN Gate · پروفایل‌های OpenVPN</h2><span class="section-note">فایل‌های مستقل؛ ساب خودکار نیستند و باید در OpenVPN وارد شوند</span></div>
+ <div class="grid">{vpn_gate_links}</div>
 </section>
 
 </div>
