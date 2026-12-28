@@ -278,7 +278,26 @@ function applyTheme(theme){{document.documentElement.dataset.theme=theme;documen
 let savedTheme='dark';try{{savedTheme=localStorage.getItem('hamyar-warp-theme')||'dark';}}catch(e){{}}
 applyTheme(savedTheme);
 themeButton?.addEventListener('click',()=>{{const next=document.documentElement.dataset.theme==='light'?'dark':'light';applyTheme(next);try{{localStorage.setItem('hamyar-warp-theme',next);}}catch(e){{}});
-document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{{try{{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='کپی شد';}}catch(e){{b.textContent='کپی نشد';}}}}));
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{{
+ const value=b.dataset.copy,original=b.textContent;
+ try{{
+  if(navigator.clipboard&&window.isSecureContext){{await navigator.clipboard.writeText(value);}}
+  else{{throw new Error('clipboard-unavailable');}}
+  b.textContent='کپی شد';
+ }}catch(e){{
+  try{{
+   const field=document.createElement('textarea');field.value=value;field.setAttribute('readonly','');
+   field.style.position='fixed';field.style.opacity='0';field.style.pointerEvents='none';
+   document.body.appendChild(field);field.select();field.setSelectionRange(0,field.value.length);
+   const copied=document.execCommand('copy');field.remove();
+   if(!copied)throw new Error('copy-failed');
+   b.textContent='کپی شد';
+  }}catch(_){{
+   b.textContent='کپی نشد؛ لینک را دستی انتخاب کن';
+  }}
+ }}
+ setTimeout(()=>{{b.textContent=original;}},2500);
+}}));
 document.querySelectorAll('[data-share]').forEach(b=>b.addEventListener('click',async()=>{{
  const filename=b.dataset.share;
  const url=new URL(filename,location.href).href;
