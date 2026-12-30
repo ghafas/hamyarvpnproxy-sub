@@ -333,6 +333,15 @@ def main() -> None:
       }} else if (p.previously_recommended) {{
         const release = document.createElement("div"); release.className = "gh-release"; release.textContent = "نسخه رسمی در بخش Releases گیت‌هاب ثبت نشده یا قابل دریافت نیست."; card.append(release);
       }}
+      if (p.latest_prerelease_version) {{
+        const preview = document.createElement("div"); preview.className = "gh-release";
+        const label = document.createElement("strong"); label.textContent = "آخرین پیش‌انتشار (آزمایشی): ";
+        const version = document.createElement("span"); version.textContent = p.latest_prerelease_version;
+        preview.append(label, version);
+        if (p.latest_prerelease_published_at) {{ const date = document.createElement("span"); date.textContent = " · انتشار: " + dateText(p.latest_prerelease_published_at); preview.append(date); }}
+        if (p.latest_prerelease_url) {{ const link = document.createElement("a"); link.href = p.latest_prerelease_url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "مشاهده نسخه آزمایشی"; link.style.marginInlineStart = "8px"; preview.append(link); }}
+        card.append(preview);
+      }}
       const actions = document.createElement("div"); actions.className = "gh-actions";
       [[p.url,"مخزن GitHub"],[p.releases_url,"دریافت / نسخه‌ها"]].forEach(pair => {{
         if (!pair[0]) return; const a=document.createElement("a");a.href=pair[0];a.target="_blank";a.rel="noopener noreferrer";a.textContent=pair[1];actions.append(a);
