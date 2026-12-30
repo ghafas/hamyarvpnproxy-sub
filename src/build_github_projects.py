@@ -110,7 +110,7 @@ def categories_for(repo: dict, query_key: str) -> list[str]:
     for key, words in checks.items():
         if any(word in hay for word in words):
             categories.add(key)
-    if query_key == "previous" and any(x in repo.get("name", "").lower() for x in ("hacbox", "v4war")):
+    if query_key == "previous":
         categories.add("previous")
     if not categories:
         categories.add("proxy")
