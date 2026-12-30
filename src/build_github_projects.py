@@ -68,6 +68,15 @@ TRACKED_PROJECTS = {
     "Efah-Dev/NextBox-Android": {"name": "NextBox for Android", "baseline": "", "categories": ["android", "sing-box"]},
     "warpgen/varvara": {"name": "Varvara", "baseline": "", "categories": ["android", "warp"]},
     "luciferee6ih/blackdey": {"name": "Blackdey", "baseline": "", "categories": ["android"]},
+    "2dust/v2rayNG": {"name": "v2rayNG", "baseline": "", "categories": ["android", "v2ray", "xray"]},
+    "2dust/v2rayN": {"name": "v2rayN", "baseline": "", "categories": ["windows", "desktop", "v2ray", "xray"]},
+    "hiddify/hiddify-app": {"name": "Hiddify", "baseline": "", "categories": ["android", "ios", "windows", "macos", "linux", "desktop"]},
+    "MatsuriDayo/FlClash": {"name": "FlClash", "baseline": "", "categories": ["android", "windows", "macos", "linux", "desktop"]},
+    "MetaCubeX/ClashMetaForAndroid": {"name": "Clash Meta for Android", "baseline": "", "categories": ["android", "proxy"]},
+    "MatsuriDayo/nekoray": {"name": "nekoray", "baseline": "", "categories": ["windows", "linux", "desktop", "proxy"]},
+    "MatsuriDayo/NekoBoxForAndroid": {"name": "NekoBox for Android", "baseline": "", "categories": ["android", "proxy"]},
+    "SagerNet/sing-box": {"name": "sing-box", "baseline": "", "categories": ["android", "windows", "macos", "linux", "desktop", "sing-box"]},
+    "XTLS/Xray-core": {"name": "Xray-core", "baseline": "", "categories": ["android", "windows", "macos", "linux", "desktop", "xray"]},
 }
 
 def get_json(url: str, token: str) -> dict:
