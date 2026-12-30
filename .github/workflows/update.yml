@@ -58,6 +58,10 @@ jobs:
           SPEED_MIN_BYTES: "1200000"
       - name: Fetch and publish VPN Gate OpenVPN profiles
         run: python src/build_vpn_gate.py
+      - name: Discover current VPN and proxy projects on GitHub
+        run: python src/build_github_projects.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Build dashboard from actual reports
         run: python src/update_dashboard.py
       - name: Build Hamyar WARP, WireGuard and MASQUE subscriptions
