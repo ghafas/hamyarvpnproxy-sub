@@ -47,6 +47,11 @@ TRACKED_PROJECTS = {
     "yamixdev/Etonify": {"name": "Etonify", "baseline": ""},
     "justVisiting992/WayOut": {"name": "WayOut", "baseline": ""},
     "wgtunnel/android": {"name": "WG Tunnel", "baseline": ""},
+    "KaringX/karing": {"name": "Karing", "baseline": ""},
+    "barcode-Tm/BarcodeVPN": {"name": "BarcodeVPN", "baseline": ""},
+    "Efah-Dev/NextBox-Android": {"name": "NextBox for Android", "baseline": ""},
+    "warpgen/varvara": {"name": "Varvara", "baseline": ""},
+    "luciferee6ih/blackdey": {"name": "Blackdey", "baseline": ""},
 }
 
 def get_json(url: str, token: str) -> dict:
