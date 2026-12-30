@@ -31,6 +31,42 @@ CATEGORY_LABELS = {
     "proxy": "ابزارهای پروکسی", "updated": "به‌تازگی به‌روزشده",
     "popular": "پروژه‌های محبوب", "previous": "برنامه‌های معرفی‌شده قبلی",
 }
+TRACKED_PROJECTS = {
+    "Leadaxe/LxBox": {"name": "L×Box", "baseline": "2.26.5"},
+    "hacrubin/HacBox": {"name": "HacBox", "baseline": "0.2.9.1"},
+    "sinamp00/Carbon": {"name": "Carbon 3.0", "baseline": "3.0"},
+    "Parsabrg/nebula-vpn": {"name": "Nebula", "baseline": ""},
+    "theyusa/V4War": {"name": "V4War", "baseline": ""},
+    "throneproj/ThroneForAndroid": {"name": "Throne for Android", "baseline": ""},
+    "CluvexStudio/ZedSecure": {"name": "ZedSecure", "baseline": ""},
+    "scripchenko/pingwin": {"name": "Pingwin", "baseline": ""},
+}
+
+def get_json(url: str, token: str) -> dict:
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "HamyarVPNProxy-GitHub-Discovery"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    try:
+        request = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(request, timeout=20) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except Exception as exc:
+        print(f"GitHub request failed for {url}: {exc}")
+        return {}
+
+def latest_release(full_name: str, token: str) -> dict:
+    release = get_json(f"https://api.github.com/repos/{full_name}/releases/latest", token)
+    if not release.get("tag_name"):
+        return {}
+    return {
+        "version": str(release.get("tag_name", "")),
+        "name": str(release.get("name") or release.get("tag_name") or ""),
+        "url": str(release.get("html_url", "")),
+        "published_at": str(release.get("published_at", "")),
+        "prerelease": bool(release.get("prerelease")),
+        "draft": bool(release.get("draft")),
+    }
+
 LANG_FA = {
     "Python": "پایتون", "Go": "گو", "Rust": "راست", "Kotlin": "کاتلین",
     "Java": "جاوا", "Dart": "دارت", "JavaScript": "جاوااسکریپت",
@@ -108,9 +144,16 @@ def main() -> None:
             if current is None or repo.get("updated_at", "") > current[0].get("updated_at", ""):
                 found[full_name] = (repo, key)
 
+    # Add previously recommended apps even when repository search misses them.
+    for full_name, info in TRACKED_PROJECTS.items():
+        repo = get_json(f"https://api.github.com/repos/{full_name}", token)
+        if repo.get("full_name"):
+            found[full_name] = (repo, "previous")
+
     now = datetime.now(timezone.utc)
     projects = []
     for repo, query_key in found.values():
+        full_name = repo.get("full_name", "")
         created = repo.get("created_at", "")
         pushed = repo.get("pushed_at", "") or repo.get("updated_at", "")
         categories = categories_for(repo, query_key)
@@ -134,6 +177,13 @@ def main() -> None:
         else:
             quality = "کم‌فعالیت"
         language = repo.get("language") or "مشخص نشده"
+        tracked = TRACKED_PROJECTS.get(full_name)
+        release = latest_release(full_name, token) if tracked else {}
+        baseline = tracked.get("baseline", "") if tracked else ""
+        current_version = release.get("version", "")
+        baseline_clean = baseline.lstrip("vV")
+        current_clean = current_version.lstrip("vV")
+        has_new_release = bool(baseline_clean and current_clean and baseline_clean != current_clean)
         projects.append({
             "id": repo.get("id"),
             "name": repo.get("name", ""),
@@ -150,6 +200,14 @@ def main() -> None:
             "quality": quality,
             "default_branch": repo.get("default_branch", "main"),
             "topics": repo.get("topics", []) or [],
+            "previously_recommended": bool(tracked),
+            "previous_version": baseline,
+            "latest_version": current_version,
+            "latest_release_name": release.get("name", ""),
+            "latest_release_url": release.get("url", repo.get("html_url", "") + "/releases"),
+            "latest_release_published_at": release.get("published_at", ""),
+            "latest_release_prerelease": release.get("prerelease", False),
+            "has_new_release_since_recommendation": has_new_release,
         })
     projects.sort(key=lambda p: (p["stars"], p["updated_at"]), reverse=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)
