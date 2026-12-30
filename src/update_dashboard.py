@@ -232,6 +232,33 @@ def main() -> None:
         '</div>'
     )
 
+    github_projects_section = """
+<section class="section" id="github-discovery">
+ <div class="section-head"><h2>پروژه‌های تازه VPN و پروکسی در GitHub</h2><span class="section-note" id="gh-updated">فهرست در حال بارگذاری…</span></div>
+ <div class="gh-controls">
+  <label class="gh-field">دسته‌بندی
+   <select id="gh-category">
+    <option value="all">همه پروژه‌ها</option><option value="newest">جدیدترین پروژه‌ها</option>
+    <option value="wireguard">WireGuard</option><option value="warp">WARP</option><option value="masque">MASQUE</option>
+    <option value="sing-box">sing-box</option><option value="xray">Xray</option><option value="v2ray">V2Ray</option>
+    <option value="android">برنامه‌های اندروید</option><option value="windows">برنامه‌های ویندوز</option>
+    <option value="proxy">ابزارهای پروکسی</option><option value="updated">به‌تازگی به‌روزشده</option>
+    <option value="popular">پروژه‌های محبوب</option><option value="previous">برنامه‌های معرفی‌شده قبلی</option>
+   </select>
+  </label>
+  <label class="gh-field gh-search-field">جست‌وجو
+   <input id="gh-search" type="search" placeholder="نام پروژه یا موضوع…">
+  </label>
+  <label class="gh-field">مرتب‌سازی
+   <select id="gh-sort"><option value="popular">محبوب‌ترین</option><option value="newest">جدیدترین</option><option value="updated">آخرین به‌روزرسانی</option></select>
+  </label>
+  <button type="button" id="gh-refresh" class="gh-refresh">بارگذاری دوباره</button>
+ </div>
+ <p class="section-note" id="gh-status" aria-live="polite">در حال دریافت فهرست پروژه‌ها…</p>
+ <div class="gh-grid" id="gh-projects"></div>
+</section>
+"""
+
     test_links = "".join([
         link("tested.txt", "اتصال‌سنجی · Base64", conn_total),
         link("tested-plain.txt", "اتصال‌سنجی · متن ساده"),
@@ -296,6 +323,24 @@ footer{{margin-top:30px;padding:20px;background:var(--panel);border:1px solid va
 .times{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}}.time{{background:#111c2d;border:1px solid var(--line);padding:10px 12px;border-radius:10px;overflow-wrap:anywhere}}.time b{{display:block;color:#c5d5e8;font-size:12px}}.time span{{font-size:11px;color:var(--muted);direction:ltr;display:block;text-align:right}}
 .app-groups{{display:grid;grid-template-columns:1fr;gap:14px}}.app-group{{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:15px}}.app-group h3{{margin:0 0 4px;font-size:16px}}.app-note{{color:var(--muted);font-size:12px;margin:0 0 12px}}.app-grid{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}.app-card{{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}}.app-card-heading{{display:flex;align-items:center;gap:10px;min-height:44px}}.app-icon{{width:42px;height:42px;flex:0 0 42px;object-fit:contain;border-radius:11px;background:var(--panel2);border:1px solid var(--line);padding:3px}}.app-card b{{display:block;color:var(--text);font-size:14px}}.app-card p{{margin:4px 0 10px;color:var(--muted);font-size:12px;line-height:1.7}}.app-actions{{display:flex;flex-wrap:wrap;gap:8px}}.app-actions a{{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:11px;background:var(--panel2)}}@media(max-width:520px){{.app-grid{{grid-template-columns:1fr}}}}
 
+.gh-controls{{display:grid;grid-template-columns:1.2fr 2fr 1.2fr auto;gap:9px;align-items:end;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}}
+.gh-field{{display:grid;gap:5px;color:var(--muted);font-size:11px;min-width:0}}
+.gh-field select,.gh-field input{{width:100%;min-width:0;font:inherit;font-size:12px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 10px}}
+.gh-refresh{{font:inherit;font-size:12px;font-weight:700;color:#fff;background:#075985;border:1px solid #0e7490;border-radius:9px;padding:9px 13px;cursor:pointer;white-space:nowrap}}
+.gh-grid{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}}
+.gh-card{{min-width:0;background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}}
+.gh-card-head{{display:flex;align-items:center;justify-content:space-between;gap:8px}}
+.gh-card h3{{font-size:15px;margin:0;overflow-wrap:anywhere}}
+.gh-owner{{font-size:10px;color:var(--muted);direction:ltr;text-align:left;overflow-wrap:anywhere}}
+.gh-desc{{font-size:12px;color:var(--muted);margin:0;line-height:1.8}}
+.gh-tags{{display:flex;flex-wrap:wrap;gap:5px}}
+.gh-tag{{font-size:10px;color:var(--link);background:#123047;border:1px solid var(--line);border-radius:20px;padding:2px 8px}}
+.gh-meta{{display:flex;flex-wrap:wrap;gap:7px 13px;color:var(--muted);font-size:10px}}
+.gh-quality{{font-size:10px;font-weight:700;color:#a5e5ff}}
+.gh-actions{{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}}
+.gh-actions a{{font-size:11px;font-weight:700;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:5px 10px}}
+@media(max-width:720px){{.gh-controls{{grid-template-columns:1fr 1fr}}.gh-search-field{{grid-column:1/-1}}.gh-grid{{grid-template-columns:1fr}}}}
+
 .main-nav{{position:sticky;top:8px;z-index:50;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:14px 0 4px;padding:8px;background:#101d30dd;backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:15px;box-shadow:0 8px 24px #02081733}}
 .main-nav::-webkit-scrollbar{{display:none}}
 .main-nav a{{flex:1 0 auto;text-align:center;padding:8px 16px;border-radius:10px;color:var(--muted);font-size:13px;font-weight:700;transition:background .18s,color .18s}}
@@ -338,7 +383,7 @@ html[data-theme="light"] .theme-select{{background:#fff}}
 </header>
 
 <nav class="main-nav" aria-label="بخش‌های سایت">
- <a href="#home">خانه</a><a href="#subscriptions">اشتراک‌ها</a><a href="#countries">کشورها</a><a href="#tools">ابزارها</a>
+ <a href="#home">خانه</a><a href="#subscriptions">اشتراک‌ها</a><a href="#countries">کشورها</a><a href="#tools">ابزارها</a><a href="#github-discovery">Check VPN GitHub</a>
 </nav>
 
 <div class="page-section" id="home">
@@ -422,6 +467,7 @@ html[data-theme="light"] .theme-select{{background:#fff}}
  {app_sections}
 </section>
 
+{github_projects_section}
 </div>
 
 <footer>
@@ -510,6 +556,77 @@ html[data-theme="light"] .theme-select{{background:#fff}}
     download.setAttribute("aria-disabled", "false");
     result.textContent = items.length.toLocaleString("fa-IR") + " کانفیگ از " + (names[this.value] || this.value) + " آماده دریافت است.";
   }});
+}})();
+
+(function(){{
+  const category = document.getElementById("gh-category");
+  const search = document.getElementById("gh-search");
+  const sort = document.getElementById("gh-sort");
+  const list = document.getElementById("gh-projects");
+  const status = document.getElementById("gh-status");
+  const updated = document.getElementById("gh-updated");
+  const refresh = document.getElementById("gh-refresh");
+  let projects = [];
+  const labels = {{wireguard:"WireGuard",warp:"WARP",masque:"MASQUE","sing-box":"sing-box",xray:"Xray",v2ray:"V2Ray",android:"اندروید",windows:"ویندوز",proxy:"پروکسی",previous:"معرفی‌شده قبلی"}};
+  function dateText(value) {{
+    if (!value) return "نامشخص";
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? "نامشخص" : new Intl.DateTimeFormat("fa-IR",{{dateStyle:"medium"}}).format(d);
+  }}
+  function render() {{
+    const selected = category.value;
+    const q = search.value.trim().toLocaleLowerCase();
+    let rows = projects.filter(p => {{
+      const matchCategory = selected === "all" || selected === "newest" || selected === "updated" || selected === "popular" || (p.categories || []).includes(selected);
+      const hay = [p.name,p.full_name,p.description_fa,(p.categories || []).join(" "), (p.topics || []).join(" ")].join(" ").toLocaleLowerCase();
+      return matchCategory && (!q || hay.includes(q));
+    }});
+    const order = selected === "newest" ? "newest" : selected === "updated" ? "updated" : selected === "popular" ? "popular" : sort.value;
+    rows.sort((a,b) => order === "newest" ? String(b.created_at).localeCompare(String(a.created_at)) : order === "updated" ? String(b.updated_at).localeCompare(String(a.updated_at)) : Number(b.stars||0)-Number(a.stars||0));
+    list.replaceChildren();
+    rows.forEach(p => {{
+      const card = document.createElement("article"); card.className = "gh-card";
+      const head = document.createElement("div"); head.className = "gh-card-head";
+      const title = document.createElement("h3"); title.textContent = p.name || p.full_name;
+      const owner = document.createElement("span"); owner.className = "gh-owner"; owner.textContent = p.full_name || "";
+      head.append(title,owner); card.append(head);
+      const desc = document.createElement("p"); desc.className = "gh-desc"; desc.textContent = p.description_fa || "اطلاعات تکمیلی در مخزن اصلی پروژه موجود است."; card.append(desc);
+      const tags = document.createElement("div"); tags.className = "gh-tags";
+      (p.categories || []).forEach(c => {{ if(labels[c]) {{ const t=document.createElement("span");t.className="gh-tag";t.textContent=labels[c];tags.append(t); }} }});
+      if(tags.childElementCount) card.append(tags);
+      const meta = document.createElement("div"); meta.className = "gh-meta";
+      [["★ " + Number(p.stars||0).toLocaleString("fa-IR") + " ستاره"],["زبان: " + (p.language || "مشخص نشده")],["ایجاد: " + dateText(p.created_at)],["آخرین فعالیت: " + dateText(p.updated_at)]].forEach(v => {{ const s=document.createElement("span");s.textContent=v[0];meta.append(s); }});
+      card.append(meta);
+      const quality = document.createElement("div"); quality.className = "gh-quality"; quality.textContent = p.quality || "وضعیت نامشخص"; card.append(quality);
+      const actions = document.createElement("div"); actions.className = "gh-actions";
+      [[p.url,"مخزن GitHub"],[p.releases_url,"دریافت / نسخه‌ها"]].forEach(pair => {{
+        if (!pair[0]) return; const a=document.createElement("a");a.href=pair[0];a.target="_blank";a.rel="noopener noreferrer";a.textContent=pair[1];actions.append(a);
+      }});
+      card.append(actions); list.append(card);
+    }});
+    status.textContent = rows.length.toLocaleString("fa-IR") + " پروژه نمایش داده می‌شود؛ موارد بایگانی‌شده یا کم‌فعالیت با وضعیت جداگانه مشخص شده‌اند.";
+    if (!rows.length) status.textContent = "موردی با این فیلتر پیدا نشد. دسته‌بندی یا عبارت جست‌وجو را تغییر دهید.";
+  }}
+  async function load() {{
+    refresh.disabled = true; refresh.textContent = "در حال دریافت…";
+    status.textContent = "در حال دریافت تازه‌ترین فهرست از GitHub…";
+    try {{
+      const response = await fetch("github-projects.json?cache=" + Date.now(),{{cache:"no-store"}});
+      if (!response.ok) throw new Error("catalogue unavailable");
+      const data = await response.json();
+      projects = Array.isArray(data.projects) ? data.projects : [];
+      updated.textContent = "آخرین گردآوری: " + dateText(data.generated_at) + " · " + projects.length.toLocaleString("fa-IR") + " پروژه";
+      render();
+    }} catch (_) {{
+      status.textContent = "فهرست فعلاً در دسترس نیست؛ پس از اجرای موفق گردش‌کار GitHub Actions دوباره تلاش کنید.";
+      list.replaceChildren();
+    }} finally {{
+      refresh.disabled = false; refresh.textContent = "بارگذاری دوباره";
+    }}
+  }}
+  [category,search,sort].forEach(el => el.addEventListener("input",render));
+  refresh.addEventListener("click",load);
+  load();
 }})();
 
 (function(){{
