@@ -372,8 +372,7 @@ def main() -> None:
   [category,search,sort].forEach(el => el.addEventListener("input",render));
   refresh.addEventListener("click",load);
   load();
-}})();""".replace("{{", "{").replace("}}", "}")
-    github_script = github_script.replace('fetch("github-projects.json?', 'fetch("../github-projects.json?')
+}})();""".replace("{{", "{").replace("}}", "}")    github_script = github_script.replace("\\\\\"", "\"").replace('fetch("github-projects.json?', 'fetch("../github-projects.json?')    github_script = github_script.replace('fetch("github-projects.json?', 'fetch("../github-projects.json?')
     github_styles = r"""
 :root{color-scheme:dark;--bg:#0b1220;--panel:#142238;--panel2:#1a2c44;--text:#e8eef8;--muted:#9aabc1;--line:#2b405a;--link:#7dd3fc}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -15%,#173653 0,transparent 42%),var(--bg);color:var(--text);font-family:Vazirmatn,Tahoma,Arial,sans-serif;line-height:1.7}
