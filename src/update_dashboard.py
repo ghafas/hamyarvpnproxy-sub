@@ -337,6 +337,10 @@ footer{{margin-top:30px;padding:20px;background:var(--panel);border:1px solid va
 .gh-tag{{font-size:10px;color:var(--link);background:#123047;border:1px solid var(--line);border-radius:20px;padding:2px 8px}}
 .gh-meta{{display:flex;flex-wrap:wrap;gap:7px 13px;color:var(--muted);font-size:10px}}
 .gh-quality{{font-size:10px;font-weight:700;color:#a5e5ff}}
+.gh-release{{font-size:11px;color:var(--text);background:#102f36;border:1px solid #17605c;border-radius:9px;padding:7px 9px;line-height:1.7}}
+.gh-release strong{{color:#8ee6c7}}
+.gh-new-badge{{display:inline-block;font-size:10px;font-weight:800;color:#fff;background:#9a3412;border-radius:20px;padding:3px 8px;margin-inline-start:5px}}
+.gh-prev-badge{{display:inline-block;font-size:10px;color:#b9d8ff;background:#17314c;border:1px solid #315778;border-radius:20px;padding:3px 8px}}
 .gh-actions{{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}}
 .gh-actions a{{font-size:11px;font-weight:700;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:5px 10px}}
 @media(max-width:720px){{.gh-controls{{grid-template-columns:1fr 1fr}}.gh-search-field{{grid-column:1/-1}}.gh-grid{{grid-template-columns:1fr}}}}
@@ -567,6 +571,7 @@ html[data-theme="light"] .theme-select{{background:#fff}}
   const updated = document.getElementById("gh-updated");
   const refresh = document.getElementById("gh-refresh");
   let projects = [];
+  const changedSinceLastVisit = new Set();
   const labels = {{wireguard:"WireGuard",warp:"WARP",masque:"MASQUE","sing-box":"sing-box",xray:"Xray",v2ray:"V2Ray",android:"اندروید",windows:"ویندوز",proxy:"پروکسی",previous:"معرفی‌شده قبلی"}};
   function dateText(value) {{
     if (!value) return "نامشخص";
@@ -598,6 +603,25 @@ html[data-theme="light"] .theme-select{{background:#fff}}
       [["★ " + Number(p.stars||0).toLocaleString("fa-IR") + " ستاره"],["زبان: " + (p.language || "مشخص نشده")],["ایجاد: " + dateText(p.created_at)],["آخرین فعالیت: " + dateText(p.updated_at)]].forEach(v => {{ const s=document.createElement("span");s.textContent=v[0];meta.append(s); }});
       card.append(meta);
       const quality = document.createElement("div"); quality.className = "gh-quality"; quality.textContent = p.quality || "وضعیت نامشخص"; card.append(quality);
+      if (p.previously_recommended) {{
+        const prev = document.createElement("span"); prev.className = "gh-prev-badge"; prev.textContent = "قبلاً معرفی شده"; card.append(prev);
+      }}
+      if (p.latest_version) {{
+        const release = document.createElement("div"); release.className = "gh-release";
+        const label = document.createElement("strong"); label.textContent = "آخرین نسخه رسمی: ";
+        const version = document.createElement("span"); version.textContent = p.latest_version;
+        release.append(label, version);
+        if (p.latest_release_published_at) {{
+          const date = document.createElement("span"); date.textContent = " · انتشار: " + dateText(p.latest_release_published_at); release.append(date);
+        }}
+        if (p.has_new_release_since_recommendation || changedSinceLastVisit.has(p.full_name)) {{
+          const badge = document.createElement("span"); badge.className = "gh-new-badge"; badge.textContent = "نسخه جدید";
+          release.append(badge);
+        }}
+        card.append(release);
+      }} else if (p.previously_recommended) {{
+        const release = document.createElement("div"); release.className = "gh-release"; release.textContent = "نسخه رسمی در بخش Releases گیت‌هاب ثبت نشده یا قابل دریافت نیست."; card.append(release);
+      }}
       const actions = document.createElement("div"); actions.className = "gh-actions";
       [[p.url,"مخزن GitHub"],[p.releases_url,"دریافت / نسخه‌ها"]].forEach(pair => {{
         if (!pair[0]) return; const a=document.createElement("a");a.href=pair[0];a.target="_blank";a.rel="noopener noreferrer";a.textContent=pair[1];actions.append(a);
@@ -615,6 +639,16 @@ html[data-theme="light"] .theme-select{{background:#fff}}
       if (!response.ok) throw new Error("catalogue unavailable");
       const data = await response.json();
       projects = Array.isArray(data.projects) ? data.projects : [];
+      changedSinceLastVisit.clear();
+      projects.forEach(p => {{
+        if (!p.previously_recommended || !p.latest_version || !p.full_name) return;
+        const key = "hamyar-release-seen:" + p.full_name;
+        try {{
+          const seen = localStorage.getItem(key);
+          if (seen && seen !== p.latest_version) changedSinceLastVisit.add(p.full_name);
+          localStorage.setItem(key, p.latest_version);
+        }} catch (_) {{}}
+      }});
       updated.textContent = "آخرین گردآوری: " + dateText(data.generated_at) + " · " + projects.length.toLocaleString("fa-IR") + " پروژه";
       render();
     }} catch (_) {{
