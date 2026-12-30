@@ -19,6 +19,10 @@ SEARCHES = [
     ("xray", "xray-core in:name,description,topics"),
     ("v2ray", "v2ray in:name,description,topics"),
     ("android", "vpn proxy client android in:name,description,topics"),
+    ("android", "android vpn client sing-box in:name,description,topics"),
+    ("android", "wireguard android client in:name,description,topics"),
+    ("android", "amneziawg android client in:name,description,topics"),
+    ("android", "warp masque android vpn in:name,description,topics"),
     ("windows", "vpn proxy client windows in:name,description,topics"),
     ("proxy", "proxy client vpn in:name,description,topics"),
     ("previous", "HacBox OR V4War in:name,description"),
@@ -40,6 +44,9 @@ TRACKED_PROJECTS = {
     "throneproj/ThroneForAndroid": {"name": "Throne for Android", "baseline": ""},
     "CluvexStudio/ZedSecure": {"name": "ZedSecure", "baseline": ""},
     "scripchenko/pingwin": {"name": "Pingwin", "baseline": ""},
+    "yamixdev/Etonify": {"name": "Etonify", "baseline": ""},
+    "justVisiting992/WayOut": {"name": "WayOut", "baseline": ""},
+    "wgtunnel/android": {"name": "WG Tunnel", "baseline": ""},
 }
 
 def get_json(url: str, token: str) -> dict:
@@ -55,7 +62,10 @@ def get_json(url: str, token: str) -> dict:
         return {}
 
 def latest_release(full_name: str, token: str) -> dict:
-    release = get_json(f"https://api.github.com/repos/{full_name}/releases/latest", token)
+    releases = get_json(f"https://api.github.com/repos/{full_name}/releases?per_page=30", token)
+    if not isinstance(releases, list):
+        releases = []
+    release = next((r for r in releases if r.get("tag_name") and not r.get("draft") and not r.get("prerelease")), {})
     if not release.get("tag_name"):
         return {}
     return {
@@ -179,6 +189,8 @@ def main() -> None:
         language = repo.get("language") or "مشخص نشده"
         tracked = TRACKED_PROJECTS.get(full_name)
         release = latest_release(full_name, token) if tracked else {}
+        all_releases = get_json(f"https://api.github.com/repos/{full_name}/releases?per_page=30", token) if tracked else []
+        prerelease = next((r for r in all_releases if isinstance(all_releases, list) and r.get("tag_name") and r.get("prerelease") and not r.get("draft")), {}) if isinstance(all_releases, list) else {}
         baseline = tracked.get("baseline", "") if tracked else ""
         current_version = release.get("version", "")
         baseline_clean = baseline.lstrip("vV")
@@ -207,6 +219,9 @@ def main() -> None:
             "latest_release_url": release.get("url", repo.get("html_url", "") + "/releases"),
             "latest_release_published_at": release.get("published_at", ""),
             "latest_release_prerelease": release.get("prerelease", False),
+            "latest_prerelease_version": str(prerelease.get("tag_name", "")),
+            "latest_prerelease_url": str(prerelease.get("html_url", "")),
+            "latest_prerelease_published_at": str(prerelease.get("published_at", "")),
             "has_new_release_since_recommendation": has_new_release,
         })
     projects.sort(key=lambda p: (p["stars"], p["updated_at"]), reverse=True)
