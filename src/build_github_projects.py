@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Discover VPN/proxy projects from GitHub and publish a Persian JSON catalogue."""
+from __future__ import annotations
+
+import json
+import os
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+OUT = Path("public/github-projects.json")
+API = "https://api.github.com/search/repositories"
+SEARCHES = [
+    ("wireguard", "wireguard in:name,description,topics"),
+    ("warp", "cloudflare warp in:name,description,topics"),
+    ("masque", "masque vpn in:name,description,topics"),
+    ("sing-box", "sing-box in:name,description,topics"),
+    ("xray", "xray-core in:name,description,topics"),
+    ("v2ray", "v2ray in:name,description,topics"),
+    ("android", "vpn proxy client android in:name,description,topics"),
+    ("windows", "vpn proxy client windows in:name,description,topics"),
+    ("proxy", "proxy client vpn in:name,description,topics"),
+    ("previous", "HacBox OR V4War in:name,description"),
+]
+CATEGORY_LABELS = {
+    "all": "همه پروژه‌ها", "newest": "جدیدترین پروژه‌ها",
+    "wireguard": "WireGuard", "warp": "WARP", "masque": "MASQUE",
+    "sing-box": "sing-box", "xray": "Xray", "v2ray": "V2Ray",
+    "android": "برنامه‌های اندروید", "windows": "برنامه‌های ویندوز",
+    "proxy": "ابزارهای پروکسی", "updated": "به‌تازگی به‌روزشده",
+    "popular": "پروژه‌های محبوب", "previous": "برنامه‌های معرفی‌شده قبلی",
+}
+LANG_FA = {
+    "Python": "پایتون", "Go": "گو", "Rust": "راست", "Kotlin": "کاتلین",
+    "Java": "جاوا", "Dart": "دارت", "JavaScript": "جاوااسکریپت",
+    "TypeScript": "تایپ‌اسکریپت", "C": "سی", "C++": "سی‌پلاس‌پلاس",
+    "C#": "سی‌شارپ", "Swift": "سوئیفت", "Shell": "شل", "HTML": "اچ‌تی‌ام‌ال",
+}
+
+def get_repos(query: str, token: str) -> list[dict]:
+    params = urllib.parse.urlencode({"q": query + " fork:false", "sort": "updated", "order": "desc", "per_page": 35})
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "HamyarVPNProxy-GitHub-Discovery"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    request = urllib.request.Request(API + "?" + params, headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=25) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        return payload.get("items", [])
+    except Exception as exc:
+        print(f"GitHub search failed for {query!r}: {exc}")
+        return []
+
+def categories_for(repo: dict, query_key: str) -> list[str]:
+    hay = " ".join([
+        str(repo.get("name", "")), str(repo.get("description", "")),
+        " ".join(repo.get("topics", []) or []),
+    ]).lower()
+    categories = set()
+    if query_key in CATEGORY_LABELS and query_key not in ("all", "newest", "updated", "popular", "previous"):
+        categories.add(query_key)
+    checks = {
+        "wireguard": ("wireguard", "wire-guard", "amneziawg"),
+        "warp": ("warp", "cloudflare"),
+        "masque": ("masque",),
+        "sing-box": ("sing-box", "singbox", "sagernet"),
+        "xray": ("xray", "xray-core"),
+        "v2ray": ("v2ray", "vless", "vmess"),
+        "android": ("android", "kotlin", "apk"),
+        "windows": ("windows", "win32", "win64"),
+        "proxy": ("proxy", "socks", "shadowsocks", "mihomo", "clash"),
+    }
+    for key, words in checks.items():
+        if any(word in hay for word in words):
+            categories.add(key)
+    if query_key == "previous" and any(x in repo.get("name", "").lower() for x in ("hacbox", "v4war")):
+        categories.add("previous")
+    if not categories:
+        categories.add("proxy")
+    return sorted(categories)
+
+def persian_summary(repo: dict, categories: list[str]) -> str:
+    labels = [CATEGORY_LABELS[c] for c in categories if c in CATEGORY_LABELS]
+    name = str(repo.get("name", "")).lower()
+    if "hacbox" in name:
+        return "پروژه‌ای برای ابزارهای اتصال و مدیریت VPN؛ برای جزئیات نسخه‌ها و روش راه‌اندازی، راهنمای مخزن را ببینید."
+    if "v4war" in name:
+        return "ابزار مرتبط با ساخت یا مدیریت اتصال VPN؛ سازگاری نسخه و روش استفاده را از مستندات مخزن بررسی کنید."
+    if "android" in categories:
+        purpose = "برنامه‌ای برای اندروید"
+    elif "windows" in categories:
+        purpose = "ابزار یا کلاینتی برای ویندوز"
+    else:
+        purpose = "ابزار متن‌باز شبکه و پراکسی"
+    joined = "، ".join(labels[:3]) if labels else "پروکسی"
+    return f"{purpose} در حوزه {joined}؛ جزئیات قابلیت‌ها و روش نصب در مخزن اصلی پروژه قرار دارد."
+
+def main() -> None:
+    token = os.environ.get("GITHUB_TOKEN", "")
+    found: dict[str, tuple[dict, str]] = {}
+    for key, query in SEARCHES:
+        for repo in get_repos(query, token):
+            full_name = repo.get("full_name")
+            if not full_name or repo.get("fork"):
+                continue
+            current = found.get(full_name)
+            if current is None or repo.get("updated_at", "") > current[0].get("updated_at", ""):
+                found[full_name] = (repo, key)
+
+    now = datetime.now(timezone.utc)
+    projects = []
+    for repo, query_key in found.values():
+        created = repo.get("created_at", "")
+        pushed = repo.get("pushed_at", "") or repo.get("updated_at", "")
+        categories = categories_for(repo, query_key)
+        if any(x in repo.get("name", "").lower() for x in ("hacbox", "v4war")):
+            categories.append("previous")
+        archived = bool(repo.get("archived"))
+        try:
+            updated_dt = datetime.fromisoformat(pushed.replace("Z", "+00:00"))
+            days_since_update = (now - updated_dt).days
+        except Exception:
+            days_since_update = 9999
+        stars = int(repo.get("stargazers_count", 0) or 0)
+        if archived:
+            quality = "بایگانی‌شده"
+        elif stars >= 1000 and days_since_update <= 365:
+            quality = "محبوب و فعال"
+        elif stars >= 100 and days_since_update <= 730:
+            quality = "شناخته‌شده"
+        elif days_since_update <= 365:
+            quality = "در حال توسعه"
+        else:
+            quality = "کم‌فعالیت"
+        language = repo.get("language") or "مشخص نشده"
+        projects.append({
+            "id": repo.get("id"),
+            "name": repo.get("name", ""),
+            "full_name": repo.get("full_name", ""),
+            "url": repo.get("html_url", ""),
+            "releases_url": repo.get("html_url", "") + "/releases",
+            "description_fa": persian_summary(repo, categories),
+            "created_at": created,
+            "updated_at": pushed,
+            "stars": stars,
+            "language": LANG_FA.get(language, language),
+            "categories": sorted(set(categories)),
+            "archived": archived,
+            "quality": quality,
+            "default_branch": repo.get("default_branch", "main"),
+            "topics": repo.get("topics", []) or [],
+        })
+    projects.sort(key=lambda p: (p["stars"], p["updated_at"]), reverse=True)
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps({
+        "generated_at": now.isoformat(),
+        "total": len(projects),
+        "categories": CATEGORY_LABELS,
+        "projects": projects,
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Published {len(projects)} unique GitHub VPN/proxy repositories to {OUT}")
+
+if __name__ == "__main__":
+    main()
