@@ -26,6 +26,21 @@ SEARCHES = [
     ("windows", "vpn proxy client windows in:name,description,topics"),
     ("proxy", "proxy client vpn in:name,description,topics"),
     ("previous", "HacBox OR V4War in:name,description"),
+    ("android", "topic:android topic:vpn"),
+    ("android", "topic:android topic:proxy"),
+    ("android", "topic:android topic:wireguard"),
+    ("android", "topic:android topic:sing-box"),
+    ("android", "topic:android topic:xray"),
+    ("wireguard", "amneziawg in:name,description,readme"),
+    ("warp", "cloudflare warp in:readme"),
+    ("masque", "masque in:readme"),
+    ("sing-box", "sing-box in:readme"),
+    ("xray", "xray vless vmess in:readme"),
+    ("proxy", "mihomo clash meta proxy in:name,description,topics"),
+    ("android", "vpn client android in:readme"),
+    ("windows", "vpn client windows in:readme"),
+    ("linux", "vpn client linux in:name,description,topics"),
+    ("macos", "vpn client macos in:name,description,topics"),
 ]
 CATEGORY_LABELS = {
     "all": "همه پروژه‌ها", "newest": "جدیدترین پروژه‌ها",
@@ -33,6 +48,7 @@ CATEGORY_LABELS = {
     "sing-box": "sing-box", "xray": "Xray", "v2ray": "V2Ray",
     "android": "برنامه‌های اندروید", "windows": "برنامه‌های ویندوز",
     "proxy": "ابزارهای پروکسی", "updated": "به‌تازگی به‌روزشده",
+    "linux": "لینوکس", "macos": "مک", "ios": "iOS", "desktop": "رایانه",
     "popular": "پروژه‌های محبوب", "previous": "برنامه‌های معرفی‌شده قبلی",
 }
 TRACKED_PROJECTS = {
@@ -47,11 +63,11 @@ TRACKED_PROJECTS = {
     "yamixdev/Etonify": {"name": "Etonify", "baseline": ""},
     "justVisiting992/WayOut": {"name": "WayOut", "baseline": ""},
     "wgtunnel/android": {"name": "WG Tunnel", "baseline": ""},
-    "KaringX/karing": {"name": "Karing", "baseline": ""},
-    "barcode-Tm/BarcodeVPN": {"name": "BarcodeVPN", "baseline": ""},
-    "Efah-Dev/NextBox-Android": {"name": "NextBox for Android", "baseline": ""},
-    "warpgen/varvara": {"name": "Varvara", "baseline": ""},
-    "luciferee6ih/blackdey": {"name": "Blackdey", "baseline": ""},
+    "KaringX/karing": {"name": "Karing", "baseline": "", "categories": ["android", "ios", "desktop"]},
+    "barcode-Tm/BarcodeVPN": {"name": "BarcodeVPN", "baseline": "", "categories": ["android"]},
+    "Efah-Dev/NextBox-Android": {"name": "NextBox for Android", "baseline": "", "categories": ["android", "sing-box"]},
+    "warpgen/varvara": {"name": "Varvara", "baseline": "", "categories": ["android", "warp"]},
+    "luciferee6ih/blackdey": {"name": "Blackdey", "baseline": "", "categories": ["android"]},
 }
 
 def get_json(url: str, token: str) -> dict:
@@ -90,7 +106,7 @@ LANG_FA = {
 }
 
 def get_repos(query: str, token: str) -> list[dict]:
-    params = urllib.parse.urlencode({"q": query + " fork:false", "sort": "updated", "order": "desc", "per_page": 35})
+    params = urllib.parse.urlencode({"q": query + " fork:false", "sort": "updated", "order": "desc", "per_page": 100})
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "HamyarVPNProxy-GitHub-Discovery"}
     if token:
         headers["Authorization"] = "Bearer " + token
@@ -121,6 +137,10 @@ def categories_for(repo: dict, query_key: str) -> list[str]:
         "android": ("android", "kotlin", "apk"),
         "windows": ("windows", "win32", "win64"),
         "proxy": ("proxy", "socks", "shadowsocks", "mihomo", "clash"),
+        "linux": ("linux", "ubuntu", "debian"),
+        "macos": ("macos", "mac os", "darwin"),
+        "ios": ("ios", "iphone", "ipad"),
+        "desktop": ("windows", "linux", "macos", "desktop"),
     }
     for key, words in checks.items():
         if any(word in hay for word in words):
@@ -174,6 +194,9 @@ def main() -> None:
         categories = categories_for(repo, query_key)
         if any(x in repo.get("name", "").lower() for x in ("hacbox", "v4war")):
             categories.append("previous")
+        tracked = TRACKED_PROJECTS.get(full_name)
+        if tracked:
+            categories.extend(tracked.get("categories", []))
         archived = bool(repo.get("archived"))
         try:
             updated_dt = datetime.fromisoformat(pushed.replace("Z", "+00:00"))
@@ -192,7 +215,6 @@ def main() -> None:
         else:
             quality = "کم‌فعالیت"
         language = repo.get("language") or "مشخص نشده"
-        tracked = TRACKED_PROJECTS.get(full_name)
         release = latest_release(full_name, token) if tracked else {}
         all_releases = get_json(f"https://api.github.com/repos/{full_name}/releases?per_page=30", token) if tracked else []
         prerelease = next((r for r in all_releases if isinstance(all_releases, list) and r.get("tag_name") and r.get("prerelease") and not r.get("draft")), {}) if isinstance(all_releases, list) else {}
