@@ -506,7 +506,7 @@ html[data-theme="light"] .time{{background:#f8fafd}}
 html[data-theme="light"] .time b{{color:#33445c}}
 html[data-theme="light"] a:hover{{color:#0369a1}}
 html[data-theme="light"] .link-card:hover{{background:#f1f6fc;border-color:#8bbbd0}}
-html[data-theme="light"] .theme-select{{background:#fff}}
+html[data-theme="light"] .theme-select{{background:#fff}}.theme-toggle{{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:8px 11px;cursor:pointer;font-size:16px}}
 @media(prefers-color-scheme:light){{html[data-theme="system"]{{color-scheme:light;--bg:#f3f6fb;--panel:#fff;--panel2:#eaf0f8;--muted:#58677c;--line:#d6deea;--link:#075985;--text:#172235;--accent:#0284c7}}html[data-theme="system"] body{{background:radial-gradient(ellipse at 85% -15%,#dcecf8 0,transparent 42%),var(--bg)}}html[data-theme="system"] header{{background:linear-gradient(120deg,#fff,#edf3fa)}}html[data-theme="system"] .status{{border-color:#a8d7e8;background:#e1f4fb;color:#07536c}}html[data-theme="system"] .count{{color:#07536c;background:#e1f4fb}}html[data-theme="system"] th{{background:#edf2f8}}html[data-theme="system"] .chip{{background:#f4f7fb;color:#43536a}}html[data-theme="system"] .time{{background:#f8fafd}}html[data-theme="system"] .time b{{color:#33445c}}}}
 @media(max-width:720px){{main{{width:min(100% - 20px,1120px);margin:12px auto 30px}}header{{padding:18px;border-radius:19px}}.stats{{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}.grid,.client-panel .grid{{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}.client-links{{padding:0 10px 12px}}.client-summary{{padding:14px}}.stat{{padding:11px}}.times{{grid-template-columns:1fr}}}}
 @media(max-width:390px){{.grid{{grid-template-columns:1fr}}.status{{display:none}}.fold-hint{{display:none}}.client-summary-copy small{{font-size:11px}}}}
@@ -516,7 +516,7 @@ html[data-theme="light"] .theme-select{{background:#fff}}
 <main>
 <header>
  <div class="brand"><div class="logo">H</div><div><h1>همیار وی‌پی‌ان پروکسی</h1><p class="subtitle">اشتراک‌های عمومی، آمار جمع‌آوری و سنجش کیفیت کانفیگ‌ها</p></div></div>
- <div class="header-actions"><a href="sources-manager/" class="status" style="text-decoration:none">⚙ مدیریت منابع</a><button type="button" id="qr-scan-open" class="qr-share" style="position:static">اسکن QR</button><label class="section-note" for="theme-choice">قالب</label><select id="theme-choice" class="theme-select" aria-label="انتخاب قالب"><option value="dark">تاریک</option><option value="light">روشن</option><option value="system">مطابق دستگاه</option></select><span class="status">● داشبورد آمار واقعی</span></div>
+ <div class="header-actions"><a href="sources-manager/" class="status" style="text-decoration:none">⚙ مدیریت منابع</a><button type="button" id="qr-scan-open" class="qr-share" style="position:static">اسکن QR</button><label class="section-note" for="theme-choice">قالب</label><select id="theme-choice" class="theme-select" aria-label="انتخاب قالب"><option value="dark">تاریک</option><option value="light">روشن</option><option value="system">مطابق دستگاه</option></select><button type="button" id="theme-toggle" class="theme-toggle" aria-label="تغییر سریع تم" title="تغییر سریع تم">☀️</button><span class="status">● داشبورد آمار واقعی</span></div>
 </header>
 
 <nav class="main-nav" aria-label="بخش‌های سایت">
@@ -702,12 +702,18 @@ html[data-theme="light"] .theme-select{{background:#fff}}
   if (!["dark", "light", "system"].includes(saved)) saved = "dark";
   document.documentElement.dataset.theme = saved;
   selector.value = saved;
-  selector.addEventListener("change", function() {{
-    const theme = this.value;
+  function applyTheme(theme) {{
     document.documentElement.dataset.theme = theme;
+    selector.value = theme;
     try {{ localStorage.setItem(key, theme); }} catch (_) {{}}
-    document.querySelector('meta[name="theme-color"]').content =
-      theme === "light" ? "#f3f6fb" : "#101827";
+    document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f3f6fb" : "#101827";
+    const toggle = document.getElementById("theme-toggle");
+    if (toggle) {{ toggle.textContent = theme === "light" ? "🌙" : "☀️"; toggle.title = theme === "light" ? "فعال‌کردن تم تاریک" : "فعال‌کردن تم روشن"; }}
+  }}
+  applyTheme(saved);
+  selector.addEventListener("change", function() {{ applyTheme(this.value); }});
+  document.getElementById("theme-toggle").addEventListener("click", function() {{
+    applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
   }});
 }})();
 (function(){{const modal=document.getElementById("qr-modal"),box=document.getElementById("qr-code"),val=document.getElementById("qr-value"),status=document.getElementById("qr-status"),video=document.getElementById("qr-video"),result=document.getElementById("qr-result");let stream=null;
