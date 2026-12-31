@@ -518,6 +518,14 @@ html[data-theme="light"] .main-nav{{background:#ffffffdd}}
 html[data-theme="light"] .page-section{{background:linear-gradient(145deg,#ffffff,#f5f8fc);border-color:var(--line)}}
 
 :root{{color-scheme:dark}}
+html[data-theme="light"] .main-nav{{background:#ffffffdd;color:#172235;border-color:#d6deea}}
+html[data-theme="light"] .main-nav a{{color:#075985}}
+html[data-theme="light"] .section,html[data-theme="light"] .page-section{{background:linear-gradient(145deg,#fff,#f5f8fc);border-color:#d6deea;color:#172235}}
+html[data-theme="light"] .time,html[data-theme="light"] .stat,html[data-theme="light"] .link-card,html[data-theme="light"] .client-summary,html[data-theme="light"] .client-links{{background:#fff;color:#172235;border-color:#d6deea}}
+html[data-theme="light"] .chip,html[data-theme="light"] .theme-select,html[data-theme="light"] input,html[data-theme="light"] select{{background:#f4f7fb;color:#172235;border-color:#d6deea}}
+html[data-theme="light"] .qr-box{{background:#fff;color:#172235}}
+html[data-theme="light"] .qr-value{{background:#f4f7fb;color:#172235;border-color:#d6deea}}
+
 html[data-theme="light"]{{color-scheme:light;--bg:#f3f6fb;--panel:#ffffff;--panel2:#eaf0f8;--muted:#58677c;--line:#d6deea;--link:#075985;--text:#172235;--accent:#0284c7}}
 html[data-theme="light"] body{{background:radial-gradient(ellipse at 85% -15%,#dcecf8 0,transparent 42%),var(--bg)}}
 html[data-theme="light"] header{{background:linear-gradient(120deg,#ffffff,#edf3fa)}}
@@ -763,27 +771,49 @@ html[data-theme="light"] .theme-select{{background:#fff}}.theme-toggle{{border:1
 }})();
 
 (function(){{
-  const key = "hamyar-dashboard-theme-v2";
+  const root = document.documentElement;
   const selector = document.getElementById("theme-choice");
-  let saved = "light";
-  try {{ saved = localStorage.getItem(key) || "light"; }} catch (_) {{}}
-  if (!["dark", "light", "system"].includes(saved)) saved = "light";
-  function applyTheme(theme) {{
-    if (!["dark", "light", "system"].includes(theme)) theme = "light";
-    document.documentElement.setAttribute("data-theme", theme);
-    document.documentElement.dataset.theme = theme;
-    selector.value = theme;
-    try {{ localStorage.setItem(key, theme); }} catch (_) {{}}
-    document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "light" ? "#f3f6fb" : "#101827");
-    const toggle = document.getElementById("theme-toggle");
-    if (toggle) {{ toggle.textContent = theme === "light" ? "🌙" : "☀️"; toggle.title = theme === "light" ? "فعال‌کردن تم تاریک" : "فعال‌کردن تم روشن"; }}
+  const toggle = document.getElementById("theme-toggle");
+  const key = "hamyar-dashboard-theme-v3";
+  const allowed = ["dark", "light", "system"];
+  function systemTheme() {{
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }}
-  applyTheme(saved);
-  selector.addEventListener("input", function() {{ applyTheme(this.value); }});
-  selector.addEventListener("change", function() {{ applyTheme(this.value); }});
-  document.getElementById("theme-toggle").addEventListener("click", function() {{
-    applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+  function applyTheme(value, persist = true) {{
+    const theme = allowed.includes(value) ? value : "system";
+    const resolved = theme === "system" ? systemTheme() : theme;
+    root.setAttribute("data-theme", theme);
+    root.style.colorScheme = resolved;
+    if (selector) selector.value = theme;
+    if (toggle) {{
+      toggle.textContent = resolved === "light" ? "🌙" : "☀️";
+      toggle.title = resolved === "light" ? "فعال‌کردن تم تاریک" : "فعال‌کردن تم روشن";
+      toggle.setAttribute("aria-pressed", resolved === "dark" ? "true" : "false");
+    }}
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", resolved === "light" ? "#f3f6fb" : "#101827");
+    if (persist) {{
+      try {{ localStorage.setItem(key, theme); }} catch (_) {{}}
+    }}
+  }}
+  let initial = "system";
+  try {{
+    initial = localStorage.getItem(key) || localStorage.getItem("hamyar-dashboard-theme-v2") || "system";
+  }} catch (_) {{}}
+  applyTheme(initial, false);
+  if (selector) {{
+    selector.addEventListener("change", function() {{ applyTheme(this.value); }});
+    selector.addEventListener("input", function() {{ applyTheme(this.value); }});
+  }}
+  if (toggle) toggle.addEventListener("click", function() {{
+    const current = root.getAttribute("data-theme");
+    applyTheme(current === "light" ? "dark" : "light");
   }});
+  if (window.matchMedia) {{
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", function() {{
+      if (root.getAttribute("data-theme") === "system") applyTheme("system", false);
+    }});
+  }}
 }})();
 (function(){{const modal=document.getElementById("qr-modal"),box=document.getElementById("qr-code"),val=document.getElementById("qr-value"),status=document.getElementById("qr-status"),video=document.getElementById("qr-video"),result=document.getElementById("qr-result");let stream=null;
 function stop(){{if(stream){{stream.getTracks().forEach(t=>t.stop());stream=null;}}video.pause();video.srcObject=null;video.style.display="none";}}
