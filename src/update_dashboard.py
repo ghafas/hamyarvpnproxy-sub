@@ -239,7 +239,7 @@ def main() -> None:
   <label class="gh-field">دسته‌بندی
    <select id="gh-category">
     <option value="all">همه پروژه‌ها</option><option value="newest">جدیدترین پروژه‌ها</option>
-    <option value="wireguard">WireGuard</option><option value="warp">WARP</option><option value="masque">MASQUE</option>
+    <option value="wireguard">WireGuard</option><option value="warp">WARP</option><option value="masque">MASQUE</option><option value="aether">Aether</option>
     <option value="sing-box">sing-box</option><option value="xray">Xray</option><option value="v2ray">V2Ray</option>
     <option value="android">برنامه‌های اندروید</option><option value="windows">برنامه‌های ویندوز</option>
     <option value="proxy">ابزارهای پروکسی</option><option value="updated">به‌تازگی به‌روزشده</option>
@@ -283,7 +283,7 @@ def main() -> None:
   const refresh = document.getElementById("gh-refresh");
   let projects = [];
   const changedSinceLastVisit = new Set();
-  const labels = {{wireguard:"WireGuard",warp:"WARP",masque:"MASQUE","sing-box":"sing-box",xray:"Xray",v2ray:"V2Ray",android:"اندروید",windows:"ویندوز",proxy:"پروکسی",previous:"معرفی‌شده قبلی"}};
+  const labels = {{wireguard:"WireGuard",warp:"WARP",masque:"MASQUE",aether:"Aether","sing-box":"sing-box",xray:"Xray",v2ray:"V2Ray",android:"اندروید",windows:"ویندوز",proxy:"پروکسی",previous:"معرفی‌شده قبلی"}};
   function dateText(value) {{
     if (!value) return "نامشخص";
     const d = new Date(value);
