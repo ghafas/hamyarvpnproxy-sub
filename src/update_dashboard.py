@@ -506,7 +506,7 @@ html[data-theme="light"] .time{{background:#f8fafd}}
 html[data-theme="light"] .time b{{color:#33445c}}
 html[data-theme="light"] a:hover{{color:#0369a1}}
 html[data-theme="light"] .link-card:hover{{background:#f1f6fc;border-color:#8bbbd0}}
-html[data-theme="light"] .theme-select{{background:#fff}}.theme-toggle{{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:8px 11px;cursor:pointer;font-size:16px}}
+html[data-theme="light"] .theme-select{{background:#fff}}.theme-toggle{{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:8px 11px;cursor:pointer;font-size:16px}}.history-chart{{display:flex;align-items:end;gap:5px;min-height:150px;padding:12px 4px 25px;border-bottom:1px solid var(--line);overflow-x:auto}}.history-bar{{flex:1 0 10px;min-width:10px;background:linear-gradient(180deg,#38bdf8,#0e7490);border-radius:5px 5px 0 0;position:relative}}.history-bar span{{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--muted);white-space:nowrap}}
 @media(prefers-color-scheme:light){{html[data-theme="system"]{{color-scheme:light;--bg:#f3f6fb;--panel:#fff;--panel2:#eaf0f8;--muted:#58677c;--line:#d6deea;--link:#075985;--text:#172235;--accent:#0284c7}}html[data-theme="system"] body{{background:radial-gradient(ellipse at 85% -15%,#dcecf8 0,transparent 42%),var(--bg)}}html[data-theme="system"] header{{background:linear-gradient(120deg,#fff,#edf3fa)}}html[data-theme="system"] .status{{border-color:#a8d7e8;background:#e1f4fb;color:#07536c}}html[data-theme="system"] .count{{color:#07536c;background:#e1f4fb}}html[data-theme="system"] th{{background:#edf2f8}}html[data-theme="system"] .chip{{background:#f4f7fb;color:#43536a}}html[data-theme="system"] .time{{background:#f8fafd}}html[data-theme="system"] .time b{{color:#33445c}}}}
 @media(max-width:720px){{main{{width:min(100% - 20px,1120px);margin:12px auto 30px}}header{{padding:18px;border-radius:19px}}.stats{{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}.grid,.client-panel .grid{{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}.client-links{{padding:0 10px 12px}}.client-summary{{padding:14px}}.stat{{padding:11px}}.times{{grid-template-columns:1fr}}}}
 @media(max-width:390px){{.grid{{grid-template-columns:1fr}}.status{{display:none}}.fold-hint{{display:none}}.client-summary-copy small{{font-size:11px}}}}
@@ -582,10 +582,16 @@ html[data-theme="light"] .theme-select{{background:#fff}}.theme-toggle{{border:1
 
 <section class="section">
  <div class="section-head"><h2>آمار تفکیکی پروتکل‌ها</h2><span class="section-note">برای دریافت، روی نام پروتکل بزنید</span></div>
- <div class="table-wrap"><table>
+ <label class="section-note" for="protocol-filter">نمایش: </label><select id="protocol-filter" class="theme-select"><option value="all">همه پروتکل‌ها</option><option value="vless">VLESS</option><option value="vmess">VMess</option><option value="trojan">Trojan</option><option value="ss">Shadowsocks</option><option value="ssr">ShadowsocksR</option><option value="hysteria">Hysteria</option><option value="hysteria2">Hysteria 2</option><option value="tuic">TUIC</option><option value="wireguard">WireGuard</option><option value="socks">SOCKS</option></select>
+ <div class="table-wrap"><table id="protocol-table">
  <thead><tr><th>پروتکل</th><th>جمع‌آوری</th><th>اتصال موفق</th><th>سرعت‌سنجی موفق</th></tr></thead>
  <tbody>{protocol_rows}</tbody>
  </table></div>
+</section>
+
+<section class="section" id="speed-history-panel">
+ <div class="section-head"><h2>روند کیفیت در تست‌های اخیر</h2><span class="section-note">بر اساس تعداد تست سرعت موفق</span></div>
+ <p id="history-summary" class="section-note">در حال بارگذاری تاریخچه…</p><div id="history-chart" class="history-chart" role="img" aria-label="روند تعداد تست‌های سرعت موفق"></div><a href="speed-history.json" target="_blank" rel="noopener">دریافت داده خام تاریخچه</a>
 </section>
 
 <section class="section">
@@ -596,6 +602,11 @@ html[data-theme="light"] .theme-select{{background:#fff}}.theme-toggle{{border:1
 <section class="section">
  <div class="section-head"><h2>منابع دریافت</h2><span class="section-note">{len(sources)} منبع پیکربندی‌شده</span></div>
  <div class="chips">{source_chips}</div>
+</section>
+
+<section class="section" id="latest-app-releases">
+ <div class="section-head"><h2>آخرین نسخه برنامه‌های VPN</h2><span class="section-note">انتشارهای پایدار پروژه‌های رصدشده در GitHub</span></div>
+ <div id="app-release-list" class="app-grid"><p class="section-note">در حال دریافت نسخه‌ها…</p></div>
 </section>
 
 <section class="section" id="recommended-apps">
@@ -692,6 +703,39 @@ html[data-theme="light"] .theme-select{{background:#fff}}.theme-toggle{{border:1
     download.setAttribute("aria-disabled", "false");
     result.textContent = items.length.toLocaleString("fa-IR") + " کانفیگ از " + (names[this.value] || this.value) + " آماده دریافت است.";
   }});
+}})();
+
+(function(){{ 
+  const filter = document.getElementById("protocol-filter");
+  const table = document.getElementById("protocol-table");
+  if (filter && table) filter.addEventListener("change", function() {{
+    Array.from(table.querySelectorAll("tbody tr")).forEach(row => {{
+      const label = row.cells[0].textContent.trim().toLowerCase();
+      const selected = Array.from(filter.options).find(option => option.textContent.trim().toLowerCase() === label);
+      row.hidden = filter.value !== "all" && (!selected || selected.value !== filter.value);
+    }});
+  }});
+}})();
+(function(){{ 
+  const chart = document.getElementById("history-chart"), summary = document.getElementById("history-summary");
+  fetch("speed-history.json", {{cache:"no-store"}}).then(r => {{if (!r.ok) throw Error(); return r.json();}}).then(data => {{
+    const rows = (data.snapshots || []).slice(-56);
+    if (!rows.length) throw Error();
+    const max = Math.max(1, ...rows.map(x => Number(x.passed_count || 0)));
+    chart.innerHTML = rows.map(x => {{
+      const count = Number(x.passed_count || 0), height = Math.max(5, count / max * 125);
+      return '<div class="history-bar" style="height:'+height+'px" title="'+String(x.tested_at || "").slice(0,16)+' · '+count+' موفق"><span>'+String(x.tested_at || "").slice(5,10)+'</span></div>';
+    }}).join("");
+    summary.textContent = rows.length+" نوبت ثبت شده · تعداد تست‌های موفق از "+Number(rows[0].passed_count || 0)+" به "+Number(rows[rows.length-1].passed_count || 0)+" رسیده است.";
+  }}).catch(() => {{summary.textContent="تاریخچه هنوز داده‌ای ندارد یا فایل آن در دسترس نیست."; }});
+}})();
+(function(){{ 
+  const target = document.getElementById("app-release-list");
+  fetch("github-projects.json", {{cache:"no-store"}}).then(r => {{if (!r.ok) throw Error(); return r.json();}}).then(data => {{
+    const rows = (data.projects || []).filter(p => p.latest_version && p.latest_release_url).sort((a,b) => String(b.latest_release_published_at).localeCompare(String(a.latest_release_published_at))).slice(0,12);
+    if (!rows.length) throw Error();
+    target.innerHTML = rows.map(p => '<article class="app-card"><div class="app-card-heading"><b>'+String(p.name || p.full_name).replace(/[&<>"]/g,"")+'</b></div><p>نسخه پایدار: <strong>'+String(p.latest_version).replace(/[&<>"]/g,"")+'</strong></p><p class="app-note">'+(p.latest_release_published_at ? new Date(p.latest_release_published_at).toLocaleDateString("fa-IR") : "تاریخ نامشخص")+'</p><div class="app-actions"><a href="'+p.latest_release_url+'" target="_blank" rel="noopener">دریافت نسخه</a><a href="'+p.url+'" target="_blank" rel="noopener">مخزن پروژه</a></div></article>').join("");
+  }}).catch(() => {{target.innerHTML='<p class="section-note">اطلاعات انتشارها فعلاً در دسترس نیست.</p>'; }});
 }})();
 
 (function(){{
