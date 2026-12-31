@@ -741,20 +741,21 @@ html[data-theme="light"] .theme-select{{background:#fff}}.theme-toggle{{border:1
 (function(){{
   const key = "hamyar-dashboard-theme";
   const selector = document.getElementById("theme-choice");
-  let saved = "dark";
-  try {{ saved = localStorage.getItem(key) || "dark"; }} catch (_) {{}}
-  if (!["dark", "light", "system"].includes(saved)) saved = "dark";
-  document.documentElement.dataset.theme = saved;
-  selector.value = saved;
+  let saved = "light";
+  try {{ saved = localStorage.getItem(key) || "light"; }} catch (_) {{}}
+  if (!["dark", "light", "system"].includes(saved)) saved = "light";
   function applyTheme(theme) {{
+    if (!["dark", "light", "system"].includes(theme)) theme = "light";
+    document.documentElement.setAttribute("data-theme", theme);
     document.documentElement.dataset.theme = theme;
     selector.value = theme;
     try {{ localStorage.setItem(key, theme); }} catch (_) {{}}
-    document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f3f6fb" : "#101827";
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "light" ? "#f3f6fb" : "#101827");
     const toggle = document.getElementById("theme-toggle");
     if (toggle) {{ toggle.textContent = theme === "light" ? "🌙" : "☀️"; toggle.title = theme === "light" ? "فعال‌کردن تم تاریک" : "فعال‌کردن تم روشن"; }}
   }}
   applyTheme(saved);
+  selector.addEventListener("input", function() {{ applyTheme(this.value); }});
   selector.addEventListener("change", function() {{ applyTheme(this.value); }});
   document.getElementById("theme-toggle").addEventListener("click", function() {{
     applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
