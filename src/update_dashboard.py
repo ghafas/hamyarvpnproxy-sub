@@ -252,10 +252,14 @@ def main() -> None:
   <label class="gh-field">مرتب‌سازی
    <select id="gh-sort"><option value="popular">محبوب‌ترین</option><option value="newest">جدیدترین</option><option value="updated">آخرین به‌روزرسانی</option></select>
   </label>
+  <label class="gh-field">تعداد در هر صفحه
+   <select id="gh-page-size"><option value="15" selected>۱۵ مورد</option><option value="30">۳۰ مورد</option><option value="50">۵۰ مورد</option><option value="100">۱۰۰ مورد</option></select>
+  </label>
   <button type="button" id="gh-refresh" class="gh-refresh">بارگذاری دوباره</button>
  </div>
  <p class="section-note" id="gh-status" aria-live="polite">در حال دریافت فهرست پروژه‌ها…</p>
  <div class="gh-grid" id="gh-projects"></div>
+ <div class="gh-pagination" id="gh-pagination" aria-label="صفحه‌بندی پروژه‌ها"><button type="button" id="gh-prev" disabled>صفحه قبل</button><span id="gh-page-info">صفحه ۱ از ۱</span><button type="button" id="gh-next" disabled>صفحه بعد</button></div>
 </section>
 """
 
@@ -281,6 +285,12 @@ def main() -> None:
   const status = document.getElementById("gh-status");
   const updated = document.getElementById("gh-updated");
   const refresh = document.getElementById("gh-refresh");
+  const pageSizeSelect = document.getElementById("gh-page-size");
+  const pagination = document.getElementById("gh-pagination");
+  const prevButton = document.getElementById("gh-prev");
+  const nextButton = document.getElementById("gh-next");
+  const pageInfo = document.getElementById("gh-page-info");
+  let currentPage = 1;
   let projects = [];
   const changedSinceLastVisit = new Set();
   const labels = {{wireguard:"WireGuard",warp:"WARP",masque:"MASQUE",aether:"Aether","sing-box":"sing-box",xray:"Xray",v2ray:"V2Ray",android:"اندروید",windows:"ویندوز",proxy:"پروکسی",previous:"معرفی‌شده قبلی"}};
@@ -299,8 +309,12 @@ def main() -> None:
     }});
     const order = selected === "newest" ? "newest" : selected === "updated" ? "updated" : selected === "popular" ? "popular" : sort.value;
     rows.sort((a,b) => order === "newest" ? String(b.created_at).localeCompare(String(a.created_at)) : order === "updated" ? String(b.updated_at).localeCompare(String(a.updated_at)) : Number(b.stars||0)-Number(a.stars||0));
+    const pageSize = Math.max(1, Number(pageSizeSelect.value) || 15);
+    const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+    currentPage = Math.min(Math.max(1, currentPage), pageCount);
+    const pageRows = rows.slice((currentPage - 1) * pageSize, currentPage * pageSize);
     list.replaceChildren();
-    rows.forEach(p => {{
+    pageRows.forEach(p => {{
       const card = document.createElement("article"); card.className = "gh-card";
       const head = document.createElement("div"); head.className = "gh-card-head";
       const title = document.createElement("h3"); title.textContent = p.name || p.full_name;
@@ -348,7 +362,11 @@ def main() -> None:
       }});
       card.append(actions); list.append(card);
     }});
-    status.textContent = rows.length.toLocaleString("fa-IR") + " پروژه نمایش داده می‌شود؛ موارد بایگانی‌شده یا کم‌فعالیت با وضعیت جداگانه مشخص شده‌اند.";
+    status.textContent = rows.length.toLocaleString("fa-IR") + " پروژه پیدا شد؛ نمایش " + pageRows.length.toLocaleString("fa-IR") + " مورد در این صفحه.";
+    pageInfo.textContent = "صفحه " + currentPage.toLocaleString("fa-IR") + " از " + pageCount.toLocaleString("fa-IR");
+    prevButton.disabled = currentPage <= 1;
+    nextButton.disabled = currentPage >= pageCount;
+    pagination.hidden = rows.length <= pageSize;
     if (!rows.length) status.textContent = "موردی با این فیلتر پیدا نشد. دسته‌بندی یا عبارت جست‌وجو را تغییر دهید.";
   }}
   async function load() {{
@@ -378,7 +396,10 @@ def main() -> None:
       refresh.disabled = false; refresh.textContent = "بارگذاری دوباره";
     }}
   }}
-  [category,search,sort].forEach(el => el.addEventListener("input",render));
+  [category,search,sort].forEach(el => el.addEventListener("input",() => {{ currentPage = 1; render(); }}));
+  pageSizeSelect.addEventListener("change",() => {{ currentPage = 1; render(); }});
+  prevButton.addEventListener("click",() => {{ if (currentPage > 1) {{ currentPage--; render(); list.scrollIntoView({{behavior:"smooth",block:"start"}}); }} }});
+  nextButton.addEventListener("click",() => {{ currentPage++; render(); list.scrollIntoView({{behavior:"smooth",block:"start"}}); }});
   refresh.addEventListener("click",load);
   load();
  }})();""".replace("{{", "{").replace("}}", "}")
@@ -391,7 +412,7 @@ h1{font-size:clamp(20px,4vw,27px);margin:0}.subtitle{margin:2px 0 0;color:var(--
 a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}.main-nav{position:sticky;top:7px;z-index:10;display:flex;gap:7px;overflow-x:auto;margin:12px 0;padding:8px;background:#101d30ed;border:1px solid var(--line);border-radius:14px}.main-nav a{white-space:nowrap;padding:7px 13px;border-radius:9px;font-size:12px;font-weight:700}.main-nav a:first-child{background:#0e7490;color:white}
 .section{margin-top:18px;padding:18px;background:linear-gradient(145deg,#122137,#0e1929);border:1px solid var(--line);border-radius:20px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.section-head h2{font-size:19px;margin:0}.section-note{font-size:11px;color:var(--muted)}
 .gh-controls{display:grid;grid-template-columns:1.2fr 2fr 1.2fr auto;gap:9px;align-items:end;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}.gh-field{display:grid;gap:5px;color:var(--muted);font-size:11px;min-width:0}.gh-field select,.gh-field input{width:100%;min-width:0;font:inherit;font-size:12px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 10px}.gh-refresh{font:inherit;font-size:12px;font-weight:700;color:#fff;background:#075985;border:1px solid #0e7490;border-radius:9px;padding:9px 13px;cursor:pointer;white-space:nowrap}
-.gh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.gh-card{min-width:0;background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}.gh-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.gh-card h3{font-size:15px;margin:0;overflow-wrap:anywhere}.gh-owner{font-size:10px;color:var(--muted);direction:ltr;text-align:left;overflow-wrap:anywhere}.gh-desc{font-size:12px;color:var(--muted);margin:0;line-height:1.8}.gh-tags{display:flex;flex-wrap:wrap;gap:5px}.gh-tag{font-size:10px;color:var(--link);background:#123047;border:1px solid var(--line);border-radius:20px;padding:2px 8px}.gh-meta{display:flex;flex-wrap:wrap;gap:7px 13px;color:var(--muted);font-size:10px}.gh-quality{font-size:10px;font-weight:700;color:#a5e5ff}.gh-release{font-size:11px;color:var(--text);background:#102f36;border:1px solid #17605c;border-radius:9px;padding:7px 9px;line-height:1.7}.gh-release strong{color:#8ee6c7}.gh-new-badge{display:inline-block;font-size:10px;font-weight:800;color:#fff;background:#9a3412;border-radius:20px;padding:3px 8px;margin-inline-start:5px}.gh-prev-badge{display:inline-block;font-size:10px;color:#b9d8ff;background:#17314c;border:1px solid #315778;border-radius:20px;padding:3px 8px}.gh-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}.gh-actions a{font-size:11px;font-weight:700;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:5px 10px}
+.gh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.gh-pagination{display:flex;justify-content:center;align-items:center;gap:14px;margin:18px 0 4px}.gh-pagination button{font:inherit;font-size:12px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 14px;cursor:pointer}.gh-pagination button:disabled{opacity:.4;cursor:not-allowed}.gh-pagination span{font-size:12px;color:var(--muted)}.gh-pagination[hidden]{display:none}.gh-card{min-width:0;background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}.gh-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.gh-card h3{font-size:15px;margin:0;overflow-wrap:anywhere}.gh-owner{font-size:10px;color:var(--muted);direction:ltr;text-align:left;overflow-wrap:anywhere}.gh-desc{font-size:12px;color:var(--muted);margin:0;line-height:1.8}.gh-tags{display:flex;flex-wrap:wrap;gap:5px}.gh-tag{font-size:10px;color:var(--link);background:#123047;border:1px solid var(--line);border-radius:20px;padding:2px 8px}.gh-meta{display:flex;flex-wrap:wrap;gap:7px 13px;color:var(--muted);font-size:10px}.gh-quality{font-size:10px;font-weight:700;color:#a5e5ff}.gh-release{font-size:11px;color:var(--text);background:#102f36;border:1px solid #17605c;border-radius:9px;padding:7px 9px;line-height:1.7}.gh-release strong{color:#8ee6c7}.gh-new-badge{display:inline-block;font-size:10px;font-weight:800;color:#fff;background:#9a3412;border-radius:20px;padding:3px 8px;margin-inline-start:5px}.gh-prev-badge{display:inline-block;font-size:10px;color:#b9d8ff;background:#17314c;border:1px solid #315778;border-radius:20px;padding:3px 8px}.gh-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}.gh-actions a{font-size:11px;font-weight:700;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:5px 10px}
 @media(max-width:720px){main{width:calc(100% - 18px);margin:10px auto 25px}header{padding:14px}.section{padding:12px}.gh-controls{grid-template-columns:1fr 1fr}.gh-search-field{grid-column:1/-1}.gh-grid{grid-template-columns:1fr}}
 """ 
     github_page_doc = """<!doctype html>
