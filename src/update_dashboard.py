@@ -739,7 +739,7 @@ html[data-theme="light"] .theme-select{{background:#fff}}.theme-toggle{{border:1
 }})();
 
 (function(){{
-  const key = "hamyar-dashboard-theme";
+  const key = "hamyar-dashboard-theme-v2";
   const selector = document.getElementById("theme-choice");
   let saved = "light";
   try {{ saved = localStorage.getItem(key) || "light"; }} catch (_) {{}}
