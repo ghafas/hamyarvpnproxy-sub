@@ -15,6 +15,7 @@ SEARCHES = [
     ("wireguard", "wireguard in:name,description,topics"),
     ("warp", "cloudflare warp in:name,description,topics"),
     ("masque", "masque vpn in:name,description,topics"),
+    ("aether", "Aether VPN in:name,description,topics"),
     ("sing-box", "sing-box in:name,description,topics"),
     ("xray", "xray-core in:name,description,topics"),
     ("v2ray", "v2ray in:name,description,topics"),
@@ -44,7 +45,7 @@ SEARCHES = [
 ]
 CATEGORY_LABELS = {
     "all": "همه پروژه‌ها", "newest": "جدیدترین پروژه‌ها",
-    "wireguard": "WireGuard", "warp": "WARP", "masque": "MASQUE",
+    "wireguard": "WireGuard", "warp": "WARP", "masque": "MASQUE", "aether": "Aether",
     "sing-box": "sing-box", "xray": "Xray", "v2ray": "V2Ray",
     "android": "برنامه‌های اندروید", "windows": "برنامه‌های ویندوز",
     "proxy": "ابزارهای پروکسی", "updated": "به‌تازگی به‌روزشده",
@@ -59,6 +60,7 @@ TRACKED_PROJECTS = {
     "theyusa/V4War": {"name": "V4War", "baseline": ""},
     "throneproj/ThroneForAndroid": {"name": "Throne for Android", "baseline": ""},
     "CluvexStudio/ZedSecure": {"name": "ZedSecure", "baseline": ""},
+    "CluvexStudio/Aether": {"name": "Aether", "baseline": "", "categories": ["aether", "warp", "masque", "wireguard"]},
     "scripchenko/pingwin": {"name": "Pingwin", "baseline": ""},
     "yamixdev/Etonify": {"name": "Etonify", "baseline": ""},
     "justVisiting992/WayOut": {"name": "WayOut", "baseline": ""},
@@ -140,6 +142,7 @@ def categories_for(repo: dict, query_key: str) -> list[str]:
         "wireguard": ("wireguard", "wire-guard", "amneziawg"),
         "warp": ("warp", "cloudflare"),
         "masque": ("masque",),
+        "aether": ("aether",),
         "sing-box": ("sing-box", "singbox", "sagernet"),
         "xray": ("xray", "xray-core"),
         "v2ray": ("v2ray", "vless", "vmess"),
