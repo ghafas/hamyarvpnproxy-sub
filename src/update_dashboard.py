@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import html
 import json
+import shutil
 from pathlib import Path
 
 from build_subscriptions import make_singbox
@@ -70,6 +71,8 @@ def main() -> None:
     speed = load_json("speedtest.json")
     history = load_json("speed-history.json")
     history_count = len(history.get("snapshots", []))
+    # Bundle QR generation locally so share codes do not depend on a third-party CDN.
+    shutil.copyfile(Path(__file__).with_name("qrcode.min.js"), PUBLIC / "qrcode.min.js")
     # Build the advertised speed-ranked Sing-box profile from nodes that actually
     # passed three real HTTPS download samples. Keep the canonical feed untouched.
     speed_results = [
@@ -649,7 +652,7 @@ html[data-theme="light"] .theme-select{{background:#fff}}.theme-toggle{{border:1
 </footer>
 <div class="qr-modal" id="qr-modal"><div class="qr-box"><h3 id="qr-title">اشتراک‌گذاری با QR</h3><div id="qr-code" class="qr-code"></div><textarea id="qr-value" class="qr-value" readonly></textarea><div class="qr-actions"><button id="qr-copy" type="button">کپی متن</button><button id="qr-share" type="button">اشتراک‌گذاری</button><button id="qr-save" type="button">ذخیره QR</button><button id="qr-scan" type="button">اسکن دوربین</button><label>خواندن تصویر<input id="qr-image" type="file" accept="image/*" hidden></label><button id="qr-close" type="button">بستن</button></div><video id="qr-video" playsinline style="display:none;width:100%"></video><p id="qr-status" class="section-note"></p><textarea id="qr-result" class="qr-value" readonly></textarea></div></div>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="qrcode.min.js"></script>
 <script>
 (function(){{
   const links = Array.from(document.querySelectorAll(".main-nav a"));
