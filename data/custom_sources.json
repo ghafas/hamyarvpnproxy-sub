@@ -28,6 +28,10 @@
     {
       "name": "Argh94-Hysteria2",
       "url": "https://raw.githubusercontent.com/Argh94/V2RayAutoConfig/refs/heads/main/configs/Hysteria2.txt"
+    },
+    {
+      "name": "xsparvin",
+      "url": "https://raw.githubusercontent.com/xsparvin/xsparvin-config/main/configs.txt"
     }
   ]
 }
