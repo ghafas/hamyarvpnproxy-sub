@@ -87,7 +87,8 @@ def resolve_public_ip(host: str) -> str | None:
 
 
 def lookup_country_flags(uris: list[str]) -> dict[str, str]:
-    """Batch geolocate endpoint IPs and convert country codes to flag emoji."""
+    """Batch geolocate endpoint IPs; fall back to HTTPS lookups if batch API fails."""
+    from concurrent.futures import ThreadPoolExecutor
     hosts = {host for uri in uris if (host := server_host(uri))}
     ip_to_hosts: dict[str, set[str]] = defaultdict(set)
     for host in hosts:
@@ -96,9 +97,9 @@ def lookup_country_flags(uris: list[str]) -> dict[str, str]:
             ip_to_hosts[ip].add(host)
     ips = list(ip_to_hosts)
     result: dict[str, str] = {}
-    # ip-api's batch endpoint accepts up to 100 IPs per request.
-    for start in range(0, len(ips), 100):
-        batch = ips[start:start + 100]
+
+    for offset in range(0, len(ips), 100):
+        batch = ips[offset:offset + 100]
         try:
             response = requests.post(
                 "http://ip-api.com/batch?fields=status,query,countryCode",
@@ -116,9 +117,36 @@ def lookup_country_flags(uris: list[str]) -> dict[str, str]:
                 for host in ip_to_hosts.get(str(row.get("query")), ()):
                     result[host] = flag
         except (requests.RequestException, ValueError, TypeError) as exc:
-            print(f"Country lookup batch failed; keeping unflagged names: {type(exc).__name__}")
-    return result
+            print(f"Country batch lookup failed: {type(exc).__name__}")
 
+    mapped_ips = {ip for ip, mapped_hosts in ip_to_hosts.items() if any(host in result for host in mapped_hosts)}
+    missing = [ip for ip in ips if ip not in mapped_ips]
+    if missing:
+        def lookup_one(ip: str) -> tuple[str, str | None]:
+            try:
+                response = requests.get(
+                    f"https://ipwho.is/{ip}",
+                    params={"fields": "success,country_code"},
+                    timeout=12,
+                )
+                response.raise_for_status()
+                payload = response.json()
+                code = str(payload.get("country_code") or "").upper()
+                if payload.get("success") and len(code) == 2 and code.isalpha():
+                    return ip, code
+            except (requests.RequestException, ValueError, TypeError):
+                pass
+            return ip, None
+
+        with ThreadPoolExecutor(max_workers=12) as pool:
+            for ip, code in pool.map(lookup_one, missing):
+                if not code:
+                    continue
+                flag = "".join(chr(0x1F1E6 + ord(ch) - ord("A")) for ch in code)
+                for host in ip_to_hosts.get(ip, ()):
+                    result[host] = flag
+    print(f"Country lookup: {len(result)} of {len(hosts)} hosts mapped.")
+    return result
 
 def clean_uri(value: str) -> str:
     return value.rstrip(TRAILING)
@@ -1334,6 +1362,20 @@ def main() -> None:
     # and removes unsupported "merge" finalmask entries while preserving the node.
     (OUTPUT_DIR / "all-plain.txt").write_text(
         "\n".join(xray_safe_combined) + ("\n" if xray_safe_combined else ""),
+        encoding="utf-8",
+    )
+
+    country_index: dict[str, list[str]] = defaultdict(list)
+    for uri in xray_safe_combined:
+        host = server_host(uri)
+        flag = COUNTRY_FLAGS.get(host or "")
+        if not flag:
+            continue
+        code = "".join(chr(ord(ch) - 0x1F1E6 + ord("A")) for ch in flag)
+        if len(code) == 2 and code.isalpha():
+            country_index[code].append(uri)
+    (OUTPUT_DIR / "country-configs.json").write_text(
+        json.dumps({"countries": dict(country_index)}, ensure_ascii=False),
         encoding="utf-8",
     )
     # Separate combined feeds without the Shadowsocks (ss://) protocol.
