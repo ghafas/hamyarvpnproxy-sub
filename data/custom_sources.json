@@ -32,6 +32,10 @@
     {
       "name": "xsparvin",
       "url": "https://raw.githubusercontent.com/xsparvin/xsparvin-config/main/configs.txt"
+    },
+    {
+      "name": "0xRadikal",
+      "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/refs/heads/main/iran/configs.txt"
     }
   ]
 }
