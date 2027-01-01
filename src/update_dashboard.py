@@ -691,7 +691,7 @@ html[data-theme="light"] .theme-select{{background:#fff}}.theme-toggle{{border:1
     return r.text();
   }}).then(raw => {{
     const lines = raw.split(/\\r?\\n/).filter(line => line.trim());
-    const flagPattern = /[\u{{1F1E6}}-\u{{1F1FF}}]{{2}}/u;
+    const flagPattern = /[\\u{{1F1E6}}-\\u{{1F1FF}}]{{2}}/u;
     lines.forEach(line => {{
       let remark = line;
       const hashAt = line.indexOf("#");
