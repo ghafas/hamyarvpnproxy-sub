@@ -664,7 +664,7 @@ html[data-theme="light"] .theme-select{{background:#fff}}.theme-toggle{{border:1
 <script>
 (function(){{
   const links = Array.from(document.querySelectorAll(".main-nav a"));
-  const sections = links.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  const sections = links.filter(a => a.getAttribute("href").startsWith("#")).map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
   if ("IntersectionObserver" in window) {{
     const observer = new IntersectionObserver(entries => {{
       entries.forEach(entry => {{
