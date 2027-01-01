@@ -517,7 +517,7 @@ footer{{margin-top:30px;padding:20px;background:var(--panel);border:1px solid va
 html[data-theme="light"] .main-nav{{background:#ffffffdd}}
 html[data-theme="light"] .page-section{{background:linear-gradient(145deg,#ffffff,#f5f8fc);border-color:var(--line)}}
 
-:root{{color-scheme:dark}}
+html[data-theme="dark"]{{color-scheme:dark}}
 html[data-theme="light"] .main-nav{{background:#ffffffdd;color:#172235;border-color:#d6deea}}
 html[data-theme="light"] .main-nav a{{color:#075985}}
 html[data-theme="light"] .section,html[data-theme="light"] .page-section{{background:linear-gradient(145deg,#fff,#f5f8fc);border-color:#d6deea;color:#172235}}
@@ -660,7 +660,7 @@ html[data-theme="light"] .theme-select{{background:#fff}}.theme-toggle{{border:1
 </footer>
 <div class="qr-modal" id="qr-modal"><div class="qr-box"><h3 id="qr-title">اشتراک‌گذاری با QR</h3><div id="qr-code" class="qr-code"></div><textarea id="qr-value" class="qr-value" readonly></textarea><div class="qr-actions"><button id="qr-copy" type="button">کپی متن</button><button id="qr-share" type="button">اشتراک‌گذاری</button><button id="qr-save" type="button">ذخیره QR</button><button id="qr-scan" type="button">اسکن دوربین</button><label>خواندن تصویر<input id="qr-image" type="file" accept="image/*" hidden></label><button id="qr-close" type="button">بستن</button></div><video id="qr-video" playsinline style="display:none;width:100%"></video><p id="qr-status" class="section-note"></p><textarea id="qr-result" class="qr-value" readonly></textarea></div></div>
 </main>
-<script src="qrcode.min.js"></script>
+<script src="./qrcode.min.js" defer></script>
 <script>
 (function(){{
   const links = Array.from(document.querySelectorAll(".main-nav a"));
@@ -774,17 +774,21 @@ html[data-theme="light"] .theme-select{{background:#fff}}.theme-toggle{{border:1
   const root = document.documentElement;
   const selector = document.getElementById("theme-choice");
   const toggle = document.getElementById("theme-toggle");
-  const key = "hamyar-dashboard-theme-v3";
-  const allowed = ["dark", "light", "system"];
-  function systemTheme() {{
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  const key = "hamyar-dashboard-theme-v4";
+  const media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  const valid = ["dark", "light", "system"];
+  let mode = "system";
+
+  function resolve(value) {{
+    return value === "system" ? (media && media.matches ? "dark" : "light") : value;
   }}
-  function applyTheme(value, persist = true) {{
-    const theme = allowed.includes(value) ? value : "system";
-    const resolved = theme === "system" ? systemTheme() : theme;
-    root.setAttribute("data-theme", theme);
+  function apply(value, persist = true) {{
+    mode = valid.includes(value) ? value : "system";
+    const resolved = resolve(mode);
+    root.setAttribute("data-theme-mode", mode);
+    root.setAttribute("data-theme", resolved);
     root.style.colorScheme = resolved;
-    if (selector) selector.value = theme;
+    if (selector) selector.value = mode;
     if (toggle) {{
       toggle.textContent = resolved === "light" ? "🌙" : "☀️";
       toggle.title = resolved === "light" ? "فعال‌کردن تم تاریک" : "فعال‌کردن تم روشن";
@@ -793,38 +797,195 @@ html[data-theme="light"] .theme-select{{background:#fff}}.theme-toggle{{border:1
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", resolved === "light" ? "#f3f6fb" : "#101827");
     if (persist) {{
-      try {{ localStorage.setItem(key, theme); }} catch (_) {{}}
+      try {{ localStorage.setItem(key, mode); }} catch (_) {{}}
     }}
   }}
-  let initial = "system";
+
   try {{
-    initial = localStorage.getItem(key) || localStorage.getItem("hamyar-dashboard-theme-v2") || "system";
+    const saved = localStorage.getItem(key) || localStorage.getItem("hamyar-dashboard-theme-v3") ||
+      localStorage.getItem("hamyar-dashboard-theme-v2");
+    if (saved && valid.includes(saved)) mode = saved;
   }} catch (_) {{}}
-  applyTheme(initial, false);
-  if (selector) {{
-    selector.addEventListener("change", function() {{ applyTheme(this.value); }});
-    selector.addEventListener("input", function() {{ applyTheme(this.value); }});
-  }}
-  if (toggle) toggle.addEventListener("click", function() {{
+  apply(mode, false);
+
+  if (selector) selector.addEventListener("change", () => apply(selector.value));
+  if (toggle) toggle.addEventListener("click", () => {{
     const current = root.getAttribute("data-theme");
-    applyTheme(current === "light" ? "dark" : "light");
+    apply(current === "light" ? "dark" : "light");
   }});
-  if (window.matchMedia) {{
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", function() {{
-      if (root.getAttribute("data-theme") === "system") applyTheme("system", false);
-    }});
+  if (media) {{
+    const onSystemChange = () => {{ if (mode === "system") apply("system", false); }};
+    if (media.addEventListener) media.addEventListener("change", onSystemChange);
+    else if (media.addListener) media.addListener(onSystemChange);
   }}
 }})();
-(function(){{const modal=document.getElementById("qr-modal"),box=document.getElementById("qr-code"),val=document.getElementById("qr-value"),status=document.getElementById("qr-status"),video=document.getElementById("qr-video"),result=document.getElementById("qr-result");let stream=null;
-function stop(){{if(stream){{stream.getTracks().forEach(t=>t.stop());stream=null;}}video.pause();video.srcObject=null;video.style.display="none";}}
-function show(t,title){{val.value=t;document.getElementById("qr-title").textContent=title||"اشتراک‌گذاری با QR";box.innerHTML="";result.value="";modal.classList.add("open");if(window.QRCode)new QRCode(box,{{text:t,width:220,height:220}});else status.textContent="ساخت QR در دسترس نیست؛ متن را کپی کنید.";}}
-function scanned(t){{result.value=t;status.textContent="QR خوانده شد.";stop();}}
-document.querySelectorAll("[data-qr-href]").forEach(x=>x.addEventListener("click",()=>show(new URL(x.dataset.qrHref,location.href).href,x.dataset.qrTitle)));
-document.getElementById("qr-scan-open").onclick=()=>show(location.href,"لینک سایت");document.getElementById("qr-close").onclick=()=>{{stop();modal.classList.remove("open");}};
-document.getElementById("qr-copy").onclick=()=>navigator.clipboard.writeText(val.value);document.getElementById("qr-share").onclick=()=>navigator.share?navigator.share({{title:"همیار VPN Proxy",text:val.value}}):navigator.clipboard.writeText(val.value);
-document.getElementById("qr-save").onclick=()=>{{const c=box.querySelector("canvas");if(!c)return;const a=document.createElement("a");a.href=c.toDataURL();a.download="hamyar-qr.png";a.click();}};
-document.getElementById("qr-scan").onclick=async()=>{{try{{if(!("BarcodeDetector"in window))throw Error();stream=await navigator.mediaDevices.getUserMedia({{video:{{facingMode:"environment"}}}});video.srcObject=stream;video.style.display="block";await video.play();const d=new BarcodeDetector({{formats:["qr_code"]}});const tick=async()=>{{if(!stream)return;const r=await d.detect(video);if(r.length){{scanned(r[0].rawValue);return;}}requestAnimationFrame(tick);}};tick();}}catch(e){{status.textContent="اسکن دوربین پشتیبانی نشد یا مجوز دوربین داده نشد.";}}}};
-document.getElementById("qr-image").onchange=async e=>{{try{{const im=await createImageBitmap(e.target.files[0]);const r=await new BarcodeDetector({{formats:["qr_code"]}}).detect(im);if(r.length)scanned(r[0].rawValue);else status.textContent="QR پیدا نشد.";}}catch(e){{status.textContent="خواندن تصویر ممکن نیست.";}}}};
+(function(){{
+  const modal = document.getElementById("qr-modal");
+  const box = document.getElementById("qr-code");
+  const value = document.getElementById("qr-value");
+  const title = document.getElementById("qr-title");
+  const status = document.getElementById("qr-status");
+  const video = document.getElementById("qr-video");
+  const result = document.getElementById("qr-result");
+  const imageInput = document.getElementById("qr-image");
+  let stream = null;
+  let scanFrame = 0;
+
+  if (!modal || !box || !value || !status) return;
+  const message = (text) => {{ status.textContent = text || ""; }};
+
+  function stopCamera() {{
+    if (scanFrame) cancelAnimationFrame(scanFrame);
+    scanFrame = 0;
+    if (stream) {{
+      stream.getTracks().forEach(track => track.stop());
+      stream = null;
+    }}
+    if (video) {{
+      video.pause();
+      video.srcObject = null;
+      video.style.display = "none";
+    }}
+  }}
+  function closeModal() {{
+    stopCamera();
+    modal.classList.remove("open");
+  }}
+  function showQr(text, label) {{
+    const target = String(text || "").trim();
+    if (!target) {{ message("این لینک خالی است."); return; }}
+    value.value = target;
+    if (title) title.textContent = label || "اشتراک‌گذاری با QR";
+    box.replaceChildren();
+    if (result) result.value = "";
+    message("");
+    modal.classList.add("open");
+
+    try {{
+      if (typeof window.QRCode !== "function") {{
+        throw new Error("کتابخانه QR بارگذاری نشده است");
+      }}
+      new window.QRCode(box, {{
+        text: target,
+        width: 240,
+        height: 240,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : 0
+      }});
+      if (!box.querySelector("canvas, img")) {{
+        throw new Error("تصویر QR ساخته نشد");
+      }}
+      message("کد QR آماده است.");
+    }} catch (error) {{
+      box.replaceChildren();
+      message("ساخت QR ناموفق بود. متن لینک را می‌توانید کپی کنید. " + (error && error.message ? error.message : ""));
+    }}
+  }}
+  function scanned(text) {{
+    if (result) result.value = text;
+    message("QR با موفقیت خوانده شد.");
+    stopCamera();
+  }}
+
+  document.addEventListener("click", (event) => {{
+    const button = event.target.closest("[data-qr-href]");
+    if (!button) return;
+    event.preventDefault();
+    try {{
+      showQr(new URL(button.getAttribute("data-qr-href"), document.baseURI).href,
+        button.getAttribute("data-qr-title"));
+    }} catch (_) {{
+      message("لینک این مورد معتبر نیست.");
+    }}
+  }});
+
+  const scanOpen = document.getElementById("qr-scan-open");
+  const close = document.getElementById("qr-close");
+  const copy = document.getElementById("qr-copy");
+  const share = document.getElementById("qr-share");
+  const save = document.getElementById("qr-save");
+  const scan = document.getElementById("qr-scan");
+
+  if (scanOpen) scanOpen.addEventListener("click", () => showQr(location.href, "لینک سایت"));
+  if (close) close.addEventListener("click", closeModal);
+  modal.addEventListener("click", (event) => {{ if (event.target === modal) closeModal(); }});
+  document.addEventListener("keydown", (event) => {{ if (event.key === "Escape") closeModal(); }});
+
+  if (copy) copy.addEventListener("click", async () => {{
+    try {{
+      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(value.value);
+      else {{ value.focus(); value.select(); document.execCommand("copy"); }}
+      message("لینک کپی شد.");
+    }} catch (_) {{ message("کپی خودکار ممکن نیست؛ متن را انتخاب و کپی کنید."); }}
+  }});
+  if (share) share.addEventListener("click", async () => {{
+    try {{
+      if (navigator.share) await navigator.share({{title: "همیار VPN Proxy", text: value.value, url: value.value}});
+      else if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(value.value);
+      else {{ value.focus(); value.select(); document.execCommand("copy"); }}
+    }} catch (error) {{ if (error && error.name !== "AbortError") message("اشتراک‌گذاری در این مرورگر پشتیبانی نشد."); }}
+  }});
+  if (save) save.addEventListener("click", () => {{
+    const canvas = box.querySelector("canvas");
+    const img = box.querySelector("img");
+    let url = "";
+    try {{
+      if (canvas) url = canvas.toDataURL("image/png");
+      else if (img && img.src) url = img.src;
+      if (!url) throw new Error("QR آماده نیست");
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "hamyar-qr.png";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+    }} catch (_) {{ message("ابتدا باید کد QR ساخته شود."); }}
+  }});
+
+  if (scan) scan.addEventListener("click", async () => {{
+    try {{
+      if (!("BarcodeDetector" in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+        throw new Error("اسکن QR در این مرورگر پشتیبانی نمی‌شود");
+      stopCamera();
+      stream = await navigator.mediaDevices.getUserMedia({{video: {{facingMode: {{ideal: "environment"}}}}}});
+      video.srcObject = stream;
+      video.style.display = "block";
+      await video.play();
+      const detector = new BarcodeDetector({{formats: ["qr_code"]}});
+      const tick = async () => {{
+        if (!stream) return;
+        try {{
+          const codes = await detector.detect(video);
+          if (codes.length) {{ scanned(codes[0].rawValue); return; }}
+        }} catch (_) {{}}
+        scanFrame = requestAnimationFrame(tick);
+      }};
+      tick();
+      message("دوربین فعال است؛ کد QR را مقابل دوربین بگیرید.");
+    }} catch (error) {{
+      stopCamera();
+      message(error && error.message ? error.message : "دسترسی به دوربین ممکن نشد.");
+    }}
+  }});
+
+  if (imageInput) imageInput.addEventListener("change", async (event) => {{
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    try {{
+      if (!("BarcodeDetector" in window)) throw new Error("خواندن QR از تصویر در این مرورگر پشتیبانی نمی‌شود");
+      const bitmap = await createImageBitmap(file);
+      const detector = new BarcodeDetector({{formats: ["qr_code"]}});
+      const codes = await detector.detect(bitmap);
+      if (codes.length) scanned(codes[0].rawValue);
+      else message("در تصویر، کد QR پیدا نشد.");
+      bitmap.close && bitmap.close();
+    }} catch (error) {{
+      message(error && error.message ? error.message : "خواندن تصویر ممکن نیست.");
+    }} finally {{
+      imageInput.value = "";
+    }}
+  }});
 }})();
 </script>
 </body>
