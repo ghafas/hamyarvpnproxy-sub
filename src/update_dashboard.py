@@ -686,34 +686,34 @@ html[data-theme="light"] .theme-select{{background:#fff}}.theme-toggle{{border:1
   const names = {{US:"آمریکا",GB:"بریتانیا",DE:"آلمان",NL:"هلند",FR:"فرانسه",CA:"کانادا",SG:"سنگاپور",JP:"ژاپن",KR:"کره جنوبی",HK:"هنگ‌کنگ",TW:"تایوان",TR:"ترکیه",IR:"ایران",RU:"روسیه",FI:"فنلاند",SE:"سوئد",NO:"نروژ",CH:"سوئیس",IT:"ایتالیا",ES:"اسپانیا",PL:"لهستان",RO:"رومانی",CZ:"جمهوری چک",AT:"اتریش",BE:"بلژیک",UA:"اوکراین",IN:"هند",BR:"برزیل",AU:"استرالیا",AE:"امارات",ID:"اندونزی",TH:"تایلند",VN:"ویتنام",MY:"مالزی",PH:"فیلیپین",KZ:"قزاقستان",GE:"گرجستان",AM:"ارمنستان",AZ:"آذربایجان",IL:"اسرائیل",SA:"عربستان",MX:"مکزیک",AR:"آرژانتین",ZA:"آفریقای جنوبی",IS:"ایسلند",LU:"لوکزامبورگ",GR:"یونان",PT:"پرتغال",BG:"بلغارستان",HR:"کرواسی",RS:"صربستان",SK:"اسلواکی",DK:"دانمارک",IE:"ایرلند",NZ:"نیوزیلند"}};
   let groups = new Map();
   let objectUrl = null;
-  fetch("./country-configs.json", {cache:"no-store"})
-    .then(response => {
+  fetch("./country-configs.json", {{cache:"no-store"}})
+    .then(response => {{
       if (!response.ok) throw new Error("country index unavailable");
       return response.json();
-    })
-    .then(data => {
-      const countries = data && data.countries && typeof data.countries === "object" ? data.countries : {};
-      Object.entries(countries).forEach(([code, items]) => {
-        if (/^[A-Z]{2}$/.test(code) && Array.isArray(items) && items.length) {
+    }})
+    .then(data => {{
+      const countries = data && data.countries && typeof data.countries === "object" ? data.countries : {{}};
+      Object.entries(countries).forEach(([code, items]) => {{
+        if (/^[A-Z]{{2}}$/.test(code) && Array.isArray(items) && items.length) {{
           groups.set(code, items.filter(item => typeof item === "string" && item.trim()));
-        }
-      });
+        }}
+      }});
       select.innerHTML = '<option value="">انتخاب کشور…</option>';
-      Array.from(groups.keys()).sort((a,b) => groups.get(b).length-groups.get(a).length || a.localeCompare(b)).forEach(code => {
+      Array.from(groups.keys()).sort((a,b) => groups.get(b).length-groups.get(a).length || a.localeCompare(b)).forEach(code => {{
         const option = document.createElement("option");
         option.value = code;
         option.textContent = code + " · " + (names[code] || code) + " · " + groups.get(code).length.toLocaleString("fa-IR") + " کانفیگ";
         select.appendChild(option);
-      });
+      }});
       const total = Array.from(groups.values()).reduce((sum, items) => sum + items.length, 0);
       result.textContent = groups.size
         ? groups.size.toLocaleString("fa-IR") + " کشور شناسایی شد · " + total.toLocaleString("fa-IR") + " کانفیگ دارای کشور"
         : "فعلاً اطلاعات کشور برای کانفیگ‌ها دریافت نشده است؛ پس از بروزرسانی بعدی دوباره بررسی کنید.";
-    })
-    .catch(() => {
+    }})
+    .catch(() => {{
       select.innerHTML = '<option value="">فهرست کشورها در دسترس نیست</option>';
       result.textContent = "بارگذاری فهرست کشورها ناموفق بود؛ صفحه را دوباره بارگذاری کنید.";
-    });
+    }});
   select.addEventListener("change", function() {{
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = null;
